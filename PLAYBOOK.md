@@ -19,6 +19,16 @@ Termos usados:
 - **ML-DSA**: padrão do NIST para assinatura. Substitui RSA, ECDSA e Ed25519.
 - **Híbrido**: clássico e pós-quântico juntos. Para abrir, o atacante precisa quebrar os dois.
 - **HNDL** ("colher agora, decifrar depois"): alguém grava hoje o tráfego cifrado e abre quando tiver máquina para isso.
+- **Aperto de mão (handshake):** a conversa inicial em que cliente e servidor combinam a chave da conexão. No TLS, o "grupo" é o algoritmo dessa combinação (ex.: `X25519MLKEM768`).
+- **sntrup761x25519:** troca de chave híbrida do OpenSSH, mais antiga (NTRU Prime + X25519). Também é pós-quântica.
+- **OAEP:** o modo padrão de cifrar com RSA. Onde aparece, há cifra RSA.
+- **HKDF:** função que transforma segredos em uma chave de tamanho certo.
+- **AES-256-GCM:** cifra simétrica que também detecta adulteração. Não precisa trocar.
+- **HPKE (RFC 9180):** formato padronizado de "cifrar para a chave pública de alguém". É o que usar em produção no lugar do formato da demo.
+- **Regra de Mosca:** se o tempo que o dado precisa ficar secreto, somado ao tempo da migração, passa do tempo até a quebra, você já está atrasado.
+- **ESM:** módulo JavaScript moderno (`import`/`export`, arquivo `.mjs`).
+- **stdout/stderr:** as duas saídas de texto de um comando, a normal e a de mensagens. Alguns comandos escrevem a versão na segunda.
+- **CBOM:** inventário de criptografia (*Cryptography Bill of Materials*), a lista de onde cada algoritmo é usado.
 
 ## 2. Antes de começar
 
@@ -55,6 +65,12 @@ pos-quantico/
 ```
 
 ## 4. Passos
+
+Os arquivos grandes estão no repositório. Há dois caminhos:
+- **Copiar:** `git clone https://github.com/inematds/pos-quantico` e conferir passo a passo.
+- **Construir com agente:** usar o prompt de cada passo. O arquivo do repo serve de gabarito: compare o seu com o dele.
+
+Os passos 4, 5 e 8 precisam de internet (eles conectam em cloudflare.com e github.com).
 
 ### Passo 1: criar a pasta
 🧠 você
@@ -116,6 +132,9 @@ const cl = await aperto(host, porta, 'X25519:P-256:P-384');      // 2) clássico
 cl.ok ? → vulneravel : → nao-testado
 ```
 
+Prompt:
+> Crie `kit/checa-tls.mjs` (Node 24, sem dependências). Uso: `host[:porta] ... [--saida arq.json]`. Para cada alvo: 1) `tls.connect` com `ecdhCurve: 'X25519MLKEM768'`, `servername`, timeout de 8 s e `rejectUnauthorized:false` (só medimos, não confiamos); se conectar, leia `getEphemeralKeyInfo().name`, `getProtocol()`, `getCipher().name` e a chave de `getPeerX509Certificate()`. 2) Se falhar, tente `'X25519:P-256:P-384'`; se conectar, é clássico. 3) Se nada conectar, é `nao-testado`. Se o Node não tiver ML-KEM (`generateKeyPairSync('ml-kem-768')` falha), responda `nao-testado` para todos. Classifique com `classifica()`, imprima uma linha por alvo no stderr e grave `{kit:"pos-quantico", tipo:"tls", itens}`.
+
 O grupo negociado vem de `socket.getEphemeralKeyInfo().name`. Se o Node não tiver ML-KEM, responda `nao-testado` e nunca `vulneravel`, para não acusar um site sem ter medido.
 
 Conferência: `node kit/checa-tls.mjs cloudflare.com nao-existe.invalid >/dev/null`
@@ -129,6 +148,9 @@ nao-testado  nao-existe.invalid:443           ?
 🤖 Claude Code · arquivo `kit/checa-ssh.sh` (38 linhas, no repo)
 
 O script roda `ssh -vv` com `PreferredAuthentications=none`, `BatchMode=yes` e `UserKnownHostsFile=/dev/null`. Assim ele para antes do login e não grava nada. Depois lê a linha `kex: algorithm:`.
+
+Prompt:
+> Crie `kit/checa-ssh.sh` (bash). Uso: `host[:porta] ... [--saida arq.json]`. Para cada alvo, rode `timeout 15 ssh -vv -p PORTA -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null -o PreferredAuthentications=none HOST true`. Extraia `kex: algorithm:` e `kex: host key algorithm:`. Sem kex = `nao-testado` (com o motivo: refused, timed out ou resolve). Kex com mlkem ou sntrup = `pq-hibrido`/info. Outro kex = `vulneravel`/alta, e se `ssh -Q kex` local não tiver mlkem768x25519, avise que o servidor pode ter. Imprima uma linha por alvo no stderr e grave JSON `{kit:"pos-quantico", tipo:"ssh", itens}`.
 
 O trecho que mais pega: o log do ssh traz `\r`, que quebra o JSON. Limpe na entrada.
 ```bash
@@ -157,6 +179,9 @@ const k = crypto.hkdfSync('sha256', Buffer.concat([ssX, ssK]), Buffer.concat([ct
 ```
 A assinatura usa `crypto.sign(null, dados, chaveMlDsa65)`.
 
+Prompt:
+> Crie `kit/demo-pqc.mjs` (Node 24.7+, sem dependências) com os subcomandos: `gerar <dir>` (pares ML-KEM-768, X25519 e ML-DSA-65 em PEM; chave privada com permissão 600); `cifrar <dir> <arq> <saida>` (encapsulate ML-KEM + X25519 efêmero; HKDF-SHA256 sobre os dois segredos, com salt = ciphertext ML-KEM + chave pública efêmera; AES-256-GCM; grava JSON com eph, ct_kem, iv, tag e dados em base64); `decifrar <dir> <entrada> <saida>`; `assinar` e `verificar` com ML-DSA-65 (verificar sai com código 1 se a assinatura for inválida); `comparar` (tabela Markdown de RSA-3072 OAEP × ML-KEM-768 e Ed25519 × ML-DSA-65, com tamanho da chave pública, do cifrado/assinatura e tempos). Sem ML-KEM no Node, saia com código 3 e uma mensagem.
+
 Conferência:
 ```bash
 node kit/demo-pqc.mjs gerar /tmp/ch && echo oi > /tmp/a && node kit/demo-pqc.mjs cifrar /tmp/ch /tmp/a /tmp/a.pqc \
@@ -166,6 +191,9 @@ node kit/demo-pqc.mjs gerar /tmp/ch && echo oi > /tmp/a && node kit/demo-pqc.mjs
 
 ### Passo 8: o comando único
 🤖 Claude Code · arquivo `pqc` (53 linhas, no repo)
+
+Prompt:
+> Crie o script bash `pqc` na raiz. Subcomandos: `diagnostico [--sites a,b] [--ssh h1,h2] [--codigo DIR] [--certs DIR] [--ssh-dir DIR]`, `site`, `ssh`, `demo` (gera chaves numa pasta temporária, cifra, decifra, assina, verifica e compara) e `teste`. Avise no stderr se o Node não tiver ML-KEM. Sem subcomando, mostre a ajuda.
 
 O subcomando `diagnostico` cria `saida/AAAAMMDD-HHMM/`, roda o inventário (repassando `--codigo`, `--certs` e `--ssh-dir`), roda `checa-tls` com `--sites a,b` e `checa-ssh` com `--ssh h1,h2`, e no fim roda o relatório.
 
@@ -189,7 +217,10 @@ printf 'Host *\n KexAlgorithms mlkem768x25519-sha256\n' > /tmp/c && ssh -G -F /t
 
 Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados RSA e EC, e código com `publicEncrypt`, `createECDH`, `RS256` e `ML-KEM`. Depois conferem a classificação, os casos `nao-testado`, a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura e o relatório.
 
-Conferência: `./pqc teste --rede` → `21/21 ok`
+Prompt:
+> Crie `testes/rodar.sh`. Use `mktemp -d` com `trap` para apagar a pasta no fim. Gere chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados autoassinados RSA-2048 e EC P-256, e um código JS com publicEncrypt, createECDH e RS256, um .py com ML-KEM e um node_modules/ que deve ser ignorado. Rode o inventário com `--sem-sistema` e confira a prioridade de cada item. Confira também `nao-testado` em host inexistente (TLS e SSH), a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura válida, a assinatura de arquivo alterado e as seções do relatório. Com `--rede`, confira que cloudflare.com e github.com dão `pq-hibrido`. Imprima `N/T ok` e saia com código diferente de zero se algo falhar.
+
+Conferência sem internet: `./pqc teste` → `19/19 ok`. Com internet: `./pqc teste --rede` → `21/21 ok`.
 
 ## 5. Agendamento e monitoramento
 
@@ -209,7 +240,9 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 ```
-Para ligar: `systemctl --user daemon-reload && systemctl --user enable --now pqc.timer`. Para ver se rodou: `ls saida/` e `journalctl --user -u pqc`. Para parar: `systemctl --user disable --now pqc.timer`.
+Para ligar: `systemctl --user daemon-reload && systemctl --user enable --now pqc.timer`. Para o timer rodar mesmo sem ninguém logado: `loginctl enable-linger $USER`.
+
+Conferência: `systemctl --user list-timers pqc.timer` → uma linha com a próxima execução em 01/01 ou 01/07, às 09:00. Para ver se rodou: `ls saida/` e `journalctl --user -u pqc`. Para parar: `systemctl --user disable --now pqc.timer`.
 
 ## 6. Quando der errado
 
