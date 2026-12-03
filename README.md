@@ -21,7 +21,7 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 | `configs/` | SSH (servidor e cliente) e TLS (nginx, Apache, HAProxy, Caddy, Node) prontos para copiar |
 | `modelos/plano-migracao.md` | plano em 5 fases (0 a 4) com a regra de Mosca e os prazos do NIST |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 21 testes (19 sem rede + 2 com `--rede`) |
+| `testes/rodar.sh` | 26 testes: 24 sem internet (incluindo 5 servidores TLS locais: híbrido, híbrido NIST, X25519, TLS 1.2 RSA e DHE) + 2 com `--rede` |
 
 ## Como ler o resultado
 
@@ -40,13 +40,13 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste --rede` → `21/21 ok` | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `24/24 ok` (com `--rede`: `26/26`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` | 🧠 |
 | 5 | Diagnóstico de cada máquina, site, servidor SSH e repositório | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` | ⚙️ |
 | 6 | Mandar o questionário para os fornecedores | `modelos/perguntas-fornecedor.md` | 🧠 |
 | 7 | Priorizar: copiar os itens 🔴 do relatório para a fase 2 do plano | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
-| 8 | Atualizar OpenSSL (≥ 3.5) e OpenSSH (≥ 9.9) nos servidores | gerenciador de pacotes do sistema | 🧠 |
+| 8 | Atualizar OpenSSL (≥ 3.5) e OpenSSH (≥ 9.9) nos servidores. No Ubuntu 24.04 o `apt` não chega lá (fica em 3.0 e 9.6); as rotas estão em "Como atualizar" abaixo | `do-release-upgrade` (→ 26.04) ou proxy na frente | 🧠 |
 | 9 | Aplicar TLS e SSH híbridos (com sessão aberta de reserva) | `configs/tls/nginx-pqc.conf`, `configs/ssh/sshd-pqc.conf`, depois `sudo sshd -t` / `nginx -t` | 🧠 |
 | 10 | Trocar a cifra RSA no código por KEM híbrido | modelo em `kit/demo-pqc.mjs` | 🧠 |
 | 11 | Medir de novo: tudo que era 🔴 tem que virar `pq-hibrido` | `./pqc diagnostico …` (mesmos alvos) | ⚙️ |
@@ -79,9 +79,18 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - O inventário é **local**: rode em cada servidor.
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
-- O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) ou a API da sua plataforma.
-- Certificado pós-quântico na Web pública ainda não existe: o kit não tenta trocar certificados.
+- O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (o HPKE clássico usa só X25519/P-256), ou a API da sua plataforma.
+- Certificado pós-quântico ainda não está em produção na Web pública (o Chrome prefere Merkle Tree Certificates; o Let's Encrypt prevê produção em 2027). O kit não tenta trocar certificados.
+
+## Como atualizar quando o sistema é antigo
+
+| Situação | Rota | Resultado |
+|---|---|---|
+| Ubuntu 24.04 (OpenSSL 3.0, OpenSSH 9.6) | atualizar para **Ubuntu 26.04 LTS** (`do-release-upgrade`) | OpenSSH 10.2 com `mlkem768x25519` padrão e OpenSSL 3.5 |
+| Não dá para atualizar o sistema agora | pôr na frente um proxy que já fala PQ: Caddy (Go 1.24+), um nginx compilado com OpenSSL 3.5, ou uma CDN (Cloudflare) | o lado visitante fica PQ; a ligação proxy → aplicação deve ficar na mesma máquina ou rede privada |
+| SSH em servidor antigo | mesmo no 9.6 já dá `sntrup761x25519` (híbrido). Conferir com `./pqc ssh host` | PQ híbrido sem atualizar |
+| Aplicação Node | Node 24.7+ já traz OpenSSL 3.5: `ecdhCurve: 'X25519MLKEM768:X25519:P-256'` | PQ sem depender do OpenSSL do sistema |
 
 ## Requisitos
 
-Node 24.7+ · bash · `ssh`/`ssh-keygen` (OpenSSH) · `openssl` (qualquer versão, só para os testes) · `gpg` (opcional).
+Node 24.7+ (ML-KEM e ML-DSA chegaram no 24.7.0; testado no 24.22.3) · bash · `ssh`/`ssh-keygen` (OpenSSH) · `openssl` (qualquer versão, só para os testes) · `gpg` (opcional).

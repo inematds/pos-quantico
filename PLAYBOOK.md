@@ -24,7 +24,7 @@ Termos usados:
 - **OAEP:** o modo padrão de cifrar com RSA. Onde aparece, há cifra RSA.
 - **HKDF:** função que transforma segredos em uma chave de tamanho certo.
 - **AES-256-GCM:** cifra simétrica que também detecta adulteração. Não precisa trocar.
-- **HPKE (RFC 9180):** formato padronizado de "cifrar para a chave pública de alguém". É o que usar em produção no lugar do formato da demo.
+- **HPKE (RFC 9180):** formato padronizado de "cifrar para a chave pública de alguém". Em produção, use HPKE **com KEM híbrido ou ML-KEM** no lugar do formato da demo (o HPKE clássico usa só X25519/P-256).
 - **Regra de Mosca:** se o tempo que o dado precisa ficar secreto, somado ao tempo da migração, passa do tempo até a quebra, você já está atrasado.
 - **ESM:** módulo JavaScript moderno (`import`/`export`, arquivo `.mjs`).
 - **stdout/stderr:** as duas saídas de texto de um comando, a normal e a de mensagens. Alguns comandos escrevem a versão na segunda.
@@ -58,7 +58,8 @@ pos-quantico/
 ├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
 ├── modelos/                    plano-migracao.md, perguntas-fornecedor.md
-├── testes/rodar.sh             21 testes (2 deles com --rede)
+├── testes/rodar.sh             26 testes (2 deles com --rede)
+├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
 ├── saida/                      relatórios gerados (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
 └── .gitignore
@@ -67,7 +68,7 @@ pos-quantico/
 ## 4. Passos
 
 Os arquivos grandes estão no repositório. Há dois caminhos:
-- **Copiar:** `git clone https://github.com/inematds/pos-quantico` e conferir passo a passo.
+- **Copiar:** clonar o repositório do kit (`git clone <URL-do-repo>`) e conferir passo a passo.
 - **Construir com agente:** usar o prompt de cada passo. O arquivo do repo serve de gabarito: compare o seu com o dele.
 
 Os passos 4, 5 e 8 precisam de internet (eles conectam em cloudflare.com e github.com).
@@ -126,14 +127,14 @@ Conferência: `node kit/inventario.mjs --saida /tmp/inv.json` → `inventário: 
 A ideia é oferecer **só** o grupo híbrido. Se o aperto de mão fechar, o servidor é pós-quântico. Se não fechar, tente o clássico para separar "servidor clássico" de "sem conexão".
 
 ```js
-const pq = await aperto(host, porta, 'X25519MLKEM768');           // 1) só o híbrido
+const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024'); // 1) só híbridos
 if (pq.ok) → pq-hibrido
-const cl = await aperto(host, porta, 'X25519:P-256:P-384');      // 2) clássico
+const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072');   // 2) clássico
 cl.ok ? → vulneravel : → nao-testado
 ```
 
 Prompt:
-> Crie `kit/checa-tls.mjs` (Node 24, sem dependências). Uso: `host[:porta] ... [--saida arq.json]`. Para cada alvo: 1) `tls.connect` com `ecdhCurve: 'X25519MLKEM768'`, `servername`, timeout de 8 s e `rejectUnauthorized:false` (só medimos, não confiamos); se conectar, leia `getEphemeralKeyInfo().name`, `getProtocol()`, `getCipher().name` e a chave de `getPeerX509Certificate()`. 2) Se falhar, tente `'X25519:P-256:P-384'`; se conectar, é clássico. 3) Se nada conectar, é `nao-testado`. Se o Node não tiver ML-KEM (`generateKeyPairSync('ml-kem-768')` falha), responda `nao-testado` para todos. Classifique com `classifica()`, imprima uma linha por alvo no stderr e grave `{kit:"pos-quantico", tipo:"tls", itens}`.
+> Crie `kit/checa-tls.mjs` (Node 24, sem dependências). Uso: `host[:porta] ... [--saida arq.json]`. Para cada alvo: 1) `tls.connect` com `ecdhCurve: 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024'`, `servername`, timeout de 8 s e `rejectUnauthorized:false` (só medimos, não confiamos); se conectar, leia `getEphemeralKeyInfo().name`, `getProtocol()`, `getCipher().name` e a chave de `getPeerX509Certificate()`. 2) Se falhar, tente `'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072'`; se conectar, é clássico. No TLS 1.2 o grupo pode vir vazio: cifra `DHE-` = `dh`, `ECDHE-` = `ecdh`, e sem chave efêmera = `rsa (transporte de chave)`, o pior caso. 3) Se nada conectar, é `nao-testado`. Se o Node não tiver ML-KEM (`generateKeyPairSync('ml-kem-768')` falha), responda `nao-testado` para todos. Classifique com `classifica()`, imprima uma linha por alvo no stderr e grave `{kit:"pos-quantico", tipo:"tls", itens}`.
 
 O grupo negociado vem de `socket.getEphemeralKeyInfo().name`. Se o Node não tiver ML-KEM, responda `nao-testado` e nunca `vulneravel`, para não acusar um site sem ter medido.
 
@@ -220,7 +221,9 @@ Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, 
 Prompt:
 > Crie `testes/rodar.sh`. Use `mktemp -d` com `trap` para apagar a pasta no fim. Gere chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados autoassinados RSA-2048 e EC P-256, e um código JS com publicEncrypt, createECDH e RS256, um .py com ML-KEM e um node_modules/ que deve ser ignorado. Rode o inventário com `--sem-sistema` e confira a prioridade de cada item. Confira também `nao-testado` em host inexistente (TLS e SSH), a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura válida, a assinatura de arquivo alterado e as seções do relatório. Com `--rede`, confira que cloudflare.com e github.com dão `pq-hibrido`. Imprima `N/T ok` e saia com código diferente de zero se algo falhar.
 
-Conferência sem internet: `./pqc teste` → `19/19 ok`. Com internet: `./pqc teste --rede` → `21/21 ok`.
+Inclua também os servidores TLS locais (`testes/servidor-tls.mjs`, no repo): cinco modos em 127.0.0.1 (X25519MLKEM768, SecP256r1MLKEM768, X25519, TLS 1.2 com RSA e TLS 1.2 com DHE). Com eles, o caminho "vulnerável" do checa-tls é testado sem internet.
+
+Conferência sem internet: `./pqc teste` → `24/24 ok`. Com internet: `./pqc teste --rede` → `26/26 ok`.
 
 ## 5. Agendamento e monitoramento
 
@@ -255,6 +258,8 @@ Estes erros aconteceram de verdade na construção:
 | todo site aparece "clássico" | o `openssl` do sistema é 3.0, sem ML-KEM | medir pelo Node 24 (OpenSSL 3.5 embutido); sem ML-KEM, responder `nao-testado` |
 | `Bad SSH2 KexAlgorithms` | linha do OpenSSH 9.9+ usada num 9.6 | usar a linha 9.0–9.8 da config |
 | regex marca "spec" como curva elíptica | padrão `ec` sem limite de palavra | `\bec\b` e `\bdh\b` |
+| site TLS 1.2 com RSA aparece `nao-testado` | `getEphemeralKeyInfo()` vem sem nome quando não há chave efêmera | deduzir pelo nome da cifra (`DHE-`, `ECDHE-`, senão RSA) |
+| servidor com híbrido de curva NIST aparece clássico | só `X25519MLKEM768` era oferecido | oferecer também `SecP256r1MLKEM768` e `SecP384r1MLKEM1024` |
 
 ## 7. Próximos passos
 

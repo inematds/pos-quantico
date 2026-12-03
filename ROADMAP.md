@@ -55,8 +55,9 @@ O que **não** está confirmado: que alguma IA tenha quebrado RSA na prática. O
 | OpenSSH | PQ híbrido por padrão desde 9.0 (2022); `mlkem768x25519` padrão no 10.0 (abr/2025); 10.1 avisa quando a conexão não é PQ |
 | OpenSSL 3.5 (abr/2025) | ML-KEM, ML-DSA, SLH-DSA nativos; X25519MLKEM768 na lista padrão |
 | Node 24.7+ | ML-KEM e ML-DSA em `node:crypto` |
-| Go 1.24+ / Caddy 2.10+ | X25519MLKEM768 por padrão |
-| Certificados na Web pública | **ainda clássicos** (RSA/ECDSA). ML-DSA em certificado ainda não chegou às autoridades públicas |
+| Go 1.24+ (e o Caddy compilado com ele) | X25519MLKEM768 por padrão |
+| Certificados na Web pública | **ainda clássicos** (RSA/ECDSA). O Chrome prefere Merkle Tree Certificates a X.509 com ML-DSA; o Let's Encrypt prevê teste no fim de 2026 e produção em 2027 |
+| Ubuntu 26.04 LTS | OpenSSH 10.2 (`mlkem768x25519` padrão) e OpenSSL 3.5 |
 
 Conclusão prática: para pessoas comuns, **manter tudo atualizado** já resolve a maior parte. Para quem tem servidor, código ou dados de vida longa, é este kit.
 
@@ -70,5 +71,7 @@ Ir para o [README](README.md) → "O processo, do início ao fim".
 - NIST IR 8547 (final, 2026): https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
 - Declaração conjunta das empresas (02/12/2026): https://www.anthropic.com/news/joint-statement-post-quantum-cryptography · https://openai.com/index/joint-statement-post-quantum-cryptography/
 - Cobertura: https://9to5mac.com/2026/12/02/apple-and-other-tech-giants-back-us-governments-new-encryption-guidance/
+- Ubuntu 26.04 e PQ: https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840
+- Let's Encrypt e certificados PQ: https://letsencrypt.org/2026/06/03/pq-certs.html
 - OpenSSH e pós-quântico: https://www.openssh.com/pq.html · notas do 10.0: https://www.openssh.com/txt/release-10.0
 - Resumo da versão final do IR 8547 (CSA): https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/

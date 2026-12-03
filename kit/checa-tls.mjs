@@ -26,7 +26,10 @@ function aperto(host, porta, grupos) {
   return new Promise((ok) => {
     let fim = false;
     const s = tls.connect({ host, port: porta, servername: host, ecdhCurve: grupos, timeout: 8000, rejectUnauthorized: false }, () => {
-      const r = { protocolo: s.getProtocol(), grupo: (s.getEphemeralKeyInfo() || {}).name || null, cifra: s.getCipher()?.name };
+      const ek = s.getEphemeralKeyInfo() || {}; const cifra = s.getCipher()?.name || '';
+      // TLS 1.2 sem grupo nomeado: DHE = Diffie-Hellman; sem efêmera nenhuma = RSA transportando a chave (o pior caso)
+      const grupo = ek.name || (ek.type === 'DH' || /^DHE-/.test(cifra) ? `dh-${ek.size || '?'}` : /^ECDHE-/.test(cifra) ? 'ecdh' : 'rsa (transporte de chave)');
+      const r = { protocolo: s.getProtocol(), grupo, cifra };
       const c = s.getPeerX509Certificate?.();
       if (c) { const d = c.publicKey.asymmetricKeyDetails || {}; r.cert = { chave: c.publicKey.asymmetricKeyType === 'ec' ? `ecdsa-${d.namedCurve}` : c.publicKey.asymmetricKeyType, bits: d.modulusLength || null, vence: new Date(c.validTo).toISOString().slice(0, 10) }; }
       fim = true; s.end(); ok({ ok: true, ...r });
@@ -42,12 +45,12 @@ for (const alvo of alvos) {
   const porta = Number(p || 443);
   const base = { tipo: 'tls', local: `${host}:${porta}`, uso: 'troca-de-chave' };
   if (!clientePq) { itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `este Node (${process.version}, OpenSSL ${process.versions.openssl}) não tem ML-KEM; use Node 24.7+` }); continue; }
-  // 1) oferece SÓ o híbrido: se fechar, o servidor suporta PQ.
-  const pq = await aperto(host, porta, 'X25519MLKEM768');
+  // 1) oferece SÓ os híbridos (X25519 e curvas NIST): se fechar, o servidor suporta PQ.
+  const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024');
   if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}`, cert: pq.cert }); continue; }
   // 2) não fechou: tenta clássico para separar "servidor clássico" de "não consegui conectar".
-  const cl = await aperto(host, porta, 'X25519:P-256:P-384');
-  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra} · recusou X25519MLKEM768 (${pq.erro})`, cert: cl.cert });
+  const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072');
+  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert });
   else itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `sem conexão: ${cl.erro}` });
 }
 

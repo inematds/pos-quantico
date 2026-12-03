@@ -47,6 +47,19 @@ confere "TLS sem conexão = nao-testado"    '[ "$(campo $T/tls.json nao-existe p
 "$RAIZ/kit/checa-ssh.sh" nao-existe.invalid --saida "$T/ssh.json" 2>/dev/null
 confere "SSH sem conexão = nao-testado"    '[ "$(campo $T/ssh.json nao-existe estado)" = nao-testado ]'
 
+echo "== TLS contra servidores locais (sem internet)"
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/srv.key" -subj /CN=localhost -days 2 -out "$T/srv.crt" 2>/dev/null
+P=$((20000 + RANDOM % 20000))
+node "$RAIZ/testes/servidor-tls.mjs" "$T/srv.crt" "$T/srv.key" $P > "$T/srv.log" 2>&1 & SRV=$!
+for _ in $(seq 50); do grep -q pronto "$T/srv.log" 2>/dev/null && break; sleep 0.1; done
+node "$RAIZ/kit/checa-tls.mjs" 127.0.0.1:$P 127.0.0.1:$((P+1)) 127.0.0.1:$((P+2)) 127.0.0.1:$((P+3)) 127.0.0.1:$((P+4)) --saida "$T/tlsl.json" 2>/dev/null
+kill $SRV 2>/dev/null
+confere "X25519MLKEM768 = pq-hibrido"            '[ "$(campo $T/tlsl.json :$P estado)" = pq-hibrido ]'
+confere "SecP256r1MLKEM768 = pq-hibrido"         '[ "$(campo $T/tlsl.json :$((P+1)) estado)" = pq-hibrido ]'
+confere "X25519 sozinho = vulnerável/alta"       '[ "$(campo $T/tlsl.json :$((P+2)) prioridade)" = alta ]'
+confere "TLS 1.2 RSA = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+3)) prioridade)" = alta ]'
+confere "TLS 1.2 DHE = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+4)) prioridade)" = alta ]'
+
 echo "== demo pós-quântica"
 node "$RAIZ/kit/demo-pqc.mjs" gerar "$T/ch" >/dev/null
 head -c 5000 /dev/urandom > "$T/dado.bin"
