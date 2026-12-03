@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Kit pós-quântico: um comando para o diagnóstico inteiro.
+#
+#   ./pqc diagnostico [--sites a.com,b.com] [--ssh host1,host2] [--codigo DIR] [--certs DIR]
+#        → saida/<data-hora>/{inventario,tls,ssh}.json + relatorio.md
+#   ./pqc site   a.com [b.com ...]       só TLS
+#   ./pqc ssh    host  [host2 ...]       só SSH
+#   ./pqc demo                           cifra híbrida + assinatura ML-DSA + comparação com RSA
+#   ./pqc teste [--rede]                 roda a suíte
+#
+# Tudo é só leitura. Nada aqui muda configuração da máquina.
+set -euo pipefail
+RAIZ="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+K="$RAIZ/kit"
+
+node -e 'require("crypto").generateKeyPairSync("ml-kem-768")' 2>/dev/null \
+  || echo "aviso: este Node ($(node -v)) não tem ML-KEM; checa-tls e demo vão responder nao-testado. Use Node 24.7+." >&2
+
+cmd="${1:-ajuda}"; shift || true
+case "$cmd" in
+  diagnostico)
+    sites=""; hosts=""; inv_args=()
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --sites) sites="$2"; shift 2;;
+        --ssh) hosts="$2"; shift 2;;
+        --codigo|--certs|--ssh-dir) inv_args+=("$1" "$2"); shift 2;;
+        *) echo "opção desconhecida: $1" >&2; exit 2;;
+      esac
+    done
+    D="$RAIZ/saida/$(date +%Y%m%d-%H%M)"; mkdir -p "$D"
+    node "$K/inventario.mjs" "${inv_args[@]}" --saida "$D/inventario.json"
+    [ -n "$sites" ] && node "$K/checa-tls.mjs" ${sites//,/ } --saida "$D/tls.json"
+    [ -n "$hosts" ] && "$K/checa-ssh.sh" ${hosts//,/ } --saida "$D/ssh.json"
+    node "$K/relatorio.mjs" "$D"/*.json --saida "$D/relatorio.md"
+    echo "pronto: $D/relatorio.md"
+    ;;
+  site) node "$K/checa-tls.mjs" "$@" >/dev/null ;;
+  ssh)  "$K/checa-ssh.sh" "$@" >/dev/null ;;
+  demo)
+    T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+    node "$K/demo-pqc.mjs" gerar "$T/chaves"
+    echo "contrato confidencial que precisa ficar secreto até 2045" > "$T/contrato.txt"
+    node "$K/demo-pqc.mjs" cifrar "$T/chaves" "$T/contrato.txt" "$T/contrato.pqc"
+    node "$K/demo-pqc.mjs" decifrar "$T/chaves" "$T/contrato.pqc" "$T/de-volta.txt"
+    echo "conteúdo de volta: $(cat "$T/de-volta.txt")"
+    node "$K/demo-pqc.mjs" assinar "$T/chaves" "$T/contrato.txt" "$T/contrato.sig"
+    node "$K/demo-pqc.mjs" verificar "$T/chaves" "$T/contrato.txt" "$T/contrato.sig"
+    echo; node "$K/demo-pqc.mjs" comparar
+    ;;
+  teste) "$RAIZ/testes/rodar.sh" "$@" ;;
+  *) sed -n '2,13p' "$0" ;;
+esac

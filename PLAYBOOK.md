@@ -1,0 +1,231 @@
+# Playbook: construir o kit pós-quântico a partir de uma pasta vazia
+
+Este manual mostra como montar, do zero, as ferramentas que encontram RSA e curvas elípticas na sua máquina, nos seus sites e no seu código, e que medem o que já está protegido. Para operar o kit pronto, use o [README](README.md). Para entender o assunto, use o [ROADMAP](ROADMAP.md).
+
+## 1. O que você vai construir
+
+Você vai construir um comando, `./pqc diagnostico`, que entrega um relatório de migração com as pendências em ordem de prioridade. Ele roda na hora, na sua máquina, sem instalar biblioteca.
+
+```
+ máquina ──► inventario.mjs ──┐
+ sites ────► checa-tls.mjs ───┼──► *.json ──► relatorio.mjs ──► relatorio.md
+ SSH ──────► checa-ssh.sh ────┤        (todos usam lib/classifica.mjs)
+ código ───► inventario.mjs ──┘
+ demo-pqc.mjs: modelo de código para trocar RSA por X25519 + ML-KEM-768
+```
+
+Termos usados:
+- **ML-KEM**: padrão do NIST para combinar uma chave secreta (troca de chave). Substitui RSA-OAEP e ECDH.
+- **ML-DSA**: padrão do NIST para assinatura. Substitui RSA, ECDSA e Ed25519.
+- **Híbrido**: clássico e pós-quântico juntos. Para abrir, o atacante precisa quebrar os dois.
+- **HNDL** ("colher agora, decifrar depois"): alguém grava hoje o tráfego cifrado e abre quando tiver máquina para isso.
+
+## 2. Antes de começar
+
+| Precisa | Versão | Conferir |
+|---|---|---|
+| Node | 24.7 ou mais novo (testado no 24.22.3) | `node -e 'require("crypto").generateKeyPairSync("ml-kem-768")' && echo ok` → `ok` |
+| OpenSSH | qualquer (9.0+ para ver híbrido) | `ssh -Q kex \| grep -E 'mlkem\|sntrup'` |
+| openssl | qualquer (só nos testes) | `openssl version` |
+| bash, Python 3 | do sistema | |
+
+Custo: R$ 0. Não usa API nem modelo. Testado em Ubuntu 24.04 (OpenSSL 3.0.13, OpenSSH 9.6), em 03/12/2026.
+
+Por que Node: o Node 24 traz o próprio OpenSSL 3.5. Assim você mede TLS pós-quântico mesmo que o `openssl` do sistema seja antigo, como o 3.0 do Ubuntu 24.04.
+
+## 3. A árvore final
+
+```
+pos-quantico/
+├── pqc                         comando único: diagnostico, site, ssh, demo, teste
+├── kit/
+│   ├── lib/classifica.mjs      regra de prioridade (troca de chave = alta, assinatura = média)
+│   ├── inventario.mjs          versões, chaves SSH, sshd_config, certificados, GPG, código
+│   ├── checa-tls.mjs           o site aceita X25519MLKEM768?
+│   ├── checa-ssh.sh            qual troca de chave o servidor SSH negocia
+│   ├── relatorio.mjs           junta os JSON em relatorio.md
+│   └── demo-pqc.mjs            cifra híbrida, assinatura ML-DSA, comparação com RSA
+├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
+├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
+├── modelos/                    plano-migracao.md, perguntas-fornecedor.md
+├── testes/rodar.sh             21 testes (2 deles com --rede)
+├── saida/                      relatórios gerados (fora do git)
+├── README.md · ROADMAP.md · PLAYBOOK.md
+└── .gitignore
+```
+
+## 4. Passos
+
+### Passo 1: criar a pasta
+🧠 você
+
+```bash
+mkdir -p ~/projetos/pos-quantico/{kit/lib,configs/ssh,configs/tls,modelos,testes} && cd ~/projetos/pos-quantico
+git init && printf 'saida/\nnode_modules/\n' > .gitignore
+```
+Conferência: `ls` → `configs  kit  modelos  testes`
+
+### Passo 2: a regra de prioridade
+🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (47 linhas, no repo)
+
+Este é o coração do kit. Uma única função decide o estado e a prioridade de qualquer achado:
+
+```js
+if (classico) {
+  if (uso === 'troca-de-chave' || uso === 'cifra')
+    return { estado: 'vulneravel', prioridade: 'alta', motivo: '... (HNDL)' };
+  return { estado: 'vulneravel', prioridade: 'media', motivo: '... até 2030 (NIST IR 8547)' };
+}
+```
+
+Antes disso, a função já trata os casos especiais: híbrido (ML-KEM com X25519) vira `pq-hibrido`, DSA e RSA com menos de 2048 bits viram `alta`, e AES-256/SHA-256 viram `ok`.
+
+Prompt:
+> Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Exporte também `ORDEM_PRIORIDADE`.
+
+Conferência:
+```bash
+node -e 'import("./kit/lib/classifica.mjs").then(m=>console.log(m.classifica({algoritmo:"ed25519",uso:"assinatura"}).prioridade, m.classifica({algoritmo:"X25519MLKEM768",uso:"troca-de-chave"}).estado))'
+```
+→ `media pq-hibrido`
+
+### Passo 3: o inventário
+🤖 Claude Code · arquivo `kit/inventario.mjs` (190 linhas, no repo)
+
+Prompt:
+> Crie `kit/inventario.mjs` (Node 24, sem dependências, só leitura). Opções: `--ssh-dir`, `--certs DIR` (repetível), `--codigo DIR` (repetível), `--sem-sistema`, `--saida arq.json`. Com sistema: versão do openssl (ML-KEM só a partir de 3.5), `ssh -V` e `ssh -Q kex` (escreve no stderr: junte stdout e stderr), suporte a ML-KEM no Node, host keys em /etc/ssh via `ssh-keygen -lf`, linha KexAlgorithms do sshd_config e do sshd_config.d, chaves GPG (`--with-colons`, o campo 12 com "e" quer dizer cifra), certificados em /etc/letsencrypt/live, /etc/nginx, /etc/apache2 e /etc/caddy. Sempre: chaves .pub e authorized_keys do --ssh-dir. Certificados com `crypto.X509Certificate`. Código: busca por padrões (publicEncrypt/OAEP = cifra; createECDH/DiffieHellman = troca de chave; RS256/generateKeyPair rsa = assinatura; ES256/Ed25519 = assinatura; ml-kem/liboqs = já PQ), pulando node_modules, .git, dist, build, vendor e venv. Classifique cada item com `classifica()`, ordene por prioridade e grave `{kit:"pos-quantico", tipo:"inventario", capacidade, resumo, itens}`.
+
+O trecho que mais pega:
+```js
+// o `ssh -V` escreve no stderr: sem isso o OpenSSH some do relatório
+const roda = (cmd, a) => { const r = spawnSync(cmd, a, { encoding: 'utf8', timeout: 15000 });
+  if (r.error) return null; return ((r.stdout || '') + (r.stderr || '')) || null; };
+```
+
+Conferência: `node kit/inventario.mjs --saida /tmp/inv.json` → `inventário: N itens · alta X · média Y → /tmp/inv.json`
+
+### Passo 4: checagem de TLS
+🤖 Claude Code · arquivo `kit/checa-tls.mjs` (56 linhas, no repo)
+
+A ideia é oferecer **só** o grupo híbrido. Se o aperto de mão fechar, o servidor é pós-quântico. Se não fechar, tente o clássico para separar "servidor clássico" de "sem conexão".
+
+```js
+const pq = await aperto(host, porta, 'X25519MLKEM768');           // 1) só o híbrido
+if (pq.ok) → pq-hibrido
+const cl = await aperto(host, porta, 'X25519:P-256:P-384');      // 2) clássico
+cl.ok ? → vulneravel : → nao-testado
+```
+
+O grupo negociado vem de `socket.getEphemeralKeyInfo().name`. Se o Node não tiver ML-KEM, responda `nao-testado` e nunca `vulneravel`, para não acusar um site sem ter medido.
+
+Conferência: `node kit/checa-tls.mjs cloudflare.com nao-existe.invalid >/dev/null`
+→
+```
+pq-hibrido   cloudflare.com:443               X25519MLKEM768  · cert ecdsa-prime256v1
+nao-testado  nao-existe.invalid:443           ?
+```
+
+### Passo 5: checagem de SSH
+🤖 Claude Code · arquivo `kit/checa-ssh.sh` (38 linhas, no repo)
+
+O script roda `ssh -vv` com `PreferredAuthentications=none`, `BatchMode=yes` e `UserKnownHostsFile=/dev/null`. Assim ele para antes do login e não grava nada. Depois lê a linha `kex: algorithm:`.
+
+O trecho que mais pega: o log do ssh traz `\r`, que quebra o JSON. Limpe na entrada.
+```bash
+log=$(timeout 15 ssh -vv ... "$host" true 2>&1 | tr -d '\r\"')
+```
+
+Conferência: `kit/checa-ssh.sh github.com >/dev/null` → `pq-hibrido   github.com:22   sntrup761x25519-sha512@openssh.com …`
+
+### Passo 6: o relatório
+🤖 Claude Code · arquivo `kit/relatorio.mjs` (84 linhas, no repo)
+
+Prompt:
+> Crie `kit/relatorio.mjs`. Ele lê N arquivos JSON com `kit:"pos-quantico"`, junta os `itens` e gera Markdown com: placar (alta, média, já PQ/híbrido, não testado), "como ler", ferramentas da máquina (de `capacidade`), uma tabela por prioridade (tipo, onde, algoritmo, estado, por quê) e "O que fazer", com uma ação por tipo de achado (ferramenta, tls, ssh, sshd-kex, ssh-host-key, ssh-chave-usuario, ssh-authorized-keys, certificado, gpg, codigo). Use a opção `--saida`.
+
+Conferência: `node kit/relatorio.mjs /tmp/inv.json | head -3` → `# Relatório de migração pós-quântica`
+
+### Passo 7: a demo de código
+🤖 Claude Code · arquivo `kit/demo-pqc.mjs` (103 linhas, no repo)
+
+Esta é a peça que mostra como trocar RSA **no seu código**. A cifra híbrida em 4 linhas:
+```js
+const { sharedKey: ssK, ciphertext: ctK } = crypto.encapsulate(pubMlkem);        // ML-KEM-768
+const ssX = crypto.diffieHellman({ privateKey: eph.privateKey, publicKey: pubX }); // X25519
+const k = crypto.hkdfSync('sha256', Buffer.concat([ssX, ssK]), Buffer.concat([ctK, ephPub]), 'inema-pqc-demo-v1', 32);
+// k → AES-256-GCM
+```
+A assinatura usa `crypto.sign(null, dados, chaveMlDsa65)`.
+
+Conferência:
+```bash
+node kit/demo-pqc.mjs gerar /tmp/ch && echo oi > /tmp/a && node kit/demo-pqc.mjs cifrar /tmp/ch /tmp/a /tmp/a.pqc \
+ && node kit/demo-pqc.mjs decifrar /tmp/ch /tmp/a.pqc /tmp/b && cmp /tmp/a /tmp/b && echo IGUAL
+```
+→ última linha `IGUAL`
+
+### Passo 8: o comando único
+🤖 Claude Code · arquivo `pqc` (53 linhas, no repo)
+
+O subcomando `diagnostico` cria `saida/AAAAMMDD-HHMM/`, roda o inventário (repassando `--codigo`, `--certs` e `--ssh-dir`), roda `checa-tls` com `--sites a,b` e `checa-ssh` com `--ssh h1,h2`, e no fim roda o relatório.
+
+Conferência: `chmod +x pqc kit/*.sh kit/*.mjs && ./pqc diagnostico --sites cloudflare.com` → `pronto: …/saida/…/relatorio.md`
+
+### Passo 9: configs e modelos
+🧠 você · arquivos `configs/` e `modelos/` (no repo)
+
+- `configs/ssh/sshd-pqc.conf` e `configs/ssh/cliente-pqc.conf` têm uma linha para OpenSSH 9.9 ou mais novo e outra para 9.0 a 9.8. A linha com `mlkem768x25519-sha256` **quebra** o OpenSSH antigo.
+- `configs/tls/nginx-pqc.conf` usa `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;`, que só funciona com OpenSSL 3.5 ou mais novo.
+- `modelos/plano-migracao.md` traz as fases 0 a 4 e a regra de Mosca. `modelos/perguntas-fornecedor.md` traz 8 perguntas e como avaliar as respostas.
+
+Conferência (OpenSSH 9.6):
+```bash
+printf 'Host *\n KexAlgorithms mlkem768x25519-sha256\n' > /tmp/c && ssh -G -F /tmp/c x
+```
+→ `Bad SSH2 KexAlgorithms`. Isso prova que a escolha da linha certa importa.
+
+### Passo 10: os testes
+🤖 Claude Code · arquivo `testes/rodar.sh` (77 linhas, no repo)
+
+Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados RSA e EC, e código com `publicEncrypt`, `createECDH`, `RS256` e `ML-KEM`. Depois conferem a classificação, os casos `nao-testado`, a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura e o relatório.
+
+Conferência: `./pqc teste --rede` → `21/21 ok`
+
+## 5. Agendamento e monitoramento
+
+Rode o diagnóstico a cada 6 meses, ou depois de atualizar o servidor. Exemplo com timer do systemd (usuário):
+
+```ini
+# ~/.config/systemd/user/pqc.service
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projetos/pos-quantico
+ExecStart=%h/projetos/pos-quantico/pqc diagnostico --sites seusite.com.br --ssh seu-servidor
+
+# ~/.config/systemd/user/pqc.timer
+[Timer]
+OnCalendar=*-01,07-01 09:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+```
+Para ligar: `systemctl --user daemon-reload && systemctl --user enable --now pqc.timer`. Para ver se rodou: `ls saida/` e `journalctl --user -u pqc`. Para parar: `systemctl --user disable --now pqc.timer`.
+
+## 6. Quando der errado
+
+Estes erros aconteceram de verdade na construção:
+
+| Sintoma | Causa | Correção |
+|---|---|---|
+| OpenSSH some do relatório | `ssh -V` escreve no stderr, e o código lia só o stdout | juntar stdout e stderr (`spawnSync`) |
+| `SyntaxError: Bad control character` no JSON do SSH | o log do `ssh -vv` traz `\r` | `tr -d '\r\"'` no log |
+| todo site aparece "clássico" | o `openssl` do sistema é 3.0, sem ML-KEM | medir pelo Node 24 (OpenSSL 3.5 embutido); sem ML-KEM, responder `nao-testado` |
+| `Bad SSH2 KexAlgorithms` | linha do OpenSSH 9.9+ usada num 9.6 | usar a linha 9.0–9.8 da config |
+| regex marca "spec" como curva elíptica | padrão `ec` sem limite de palavra | `\bec\b` e `\bdh\b` |
+
+## 7. Próximos passos
+
+- **Escala:** rode `./pqc diagnostico` em cada servidor e junte os JSON num relatório só: `node kit/relatorio.mjs srv1/*.json srv2/*.json`.
+- **CI:** rode `node kit/inventario.mjs --sem-sistema --codigo . --saida cbom.json` no pipeline e falhe o build se surgir `prioridade: "alta"`.
+- **Produção:** troque o formato didático da demo por HPKE (RFC 9180) quando a sua plataforma tiver.
+- **Assinaturas:** quando as autoridades públicas emitirem certificados ML-DSA, inclua a checagem do algoritmo de assinatura em `checa-tls.mjs`.
