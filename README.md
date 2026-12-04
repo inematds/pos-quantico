@@ -24,6 +24,36 @@ Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md
 
 > **Por que agora?** Em 02/12/2026 o governo dos EUA e oito grandes empresas de tecnologia pediram para acelerar a migração. O motivo principal é o risco "colher agora, decifrar depois": o tráfego gravado hoje pode ser aberto quando houver máquina para isso. Não está confirmado que alguma IA já tenha quebrado RSA. Contexto completo e fontes em [ROADMAP.md](ROADMAP.md).
 
+## O que o governo pede, como vai ser na prática e o que o kit não faz
+
+**Não existe kit oficial para baixar.** O governo dos EUA publicou ordens para ele mesmo e listas do que comprar:
+
+- **Ordem executiva 14412 (22/06/2026):** os sistemas sensíveis do governo trocam a troca de chave até 31/12/2030 e as assinaturas até 31/12/2031. Vale para órgãos federais e fornecedores do governo americano, não para empresas brasileiras.
+- **OMB M-26-15 (24/06/2026):** cada órgão faz o inventário automático de onde usa criptografia (a "lista de materiais criptográficos", CBOM). O kit faz isso em escala pequena.
+- **Lista da CISA (23/01/2026):** tipos de produto que já têm opção pós-quântica (nuvem, software web, rede, proteção de computadores). Nesses tipos, o governo só compra o que for pós-quântico.
+- **Declaração de 02/12/2026** (NSA, CISA, Casa Branca e as 8 empresas): pede para acelerar. Não traz regra nova.
+- **O que ainda vem:** o guia oficial do conteúdo mínimo do CBOM (NIST e CISA, previsto para por volta de março de 2027) e uma lista da CISA com produtos específicos.
+- **Brasil:** até 04/12/2026 não há norma do Banco Central sobre o tema; o BC diz que estuda.
+
+**Na prática:**
+
+| Quem | O que acontece | O que você faz |
+|---|---|---|
+| Banco, grandes sites, navegador, celular, nuvem | trocam do lado deles, por atualização (Google e Cloudflare já usam o híbrido) | manter tudo atualizado; ignorar mensagem pedindo para "ativar proteção quântica" (é golpe) |
+| A sua empresa | servidor próprio, VPN, acesso remoto, sistemas internos e fornecedores **não** trocam sozinhos | inventário (o kit), plano, e cobrar os fornecedores |
+
+**O que o kit não faz:**
+
+- não muda nada sozinho: só lê, e cada troca passa pelo seu sim;
+- não descobre sozinho tudo o que existe na rede: mede o que você aponta;
+- não vê por dentro de aparelhos e programas fechados (VPN de fábrica, firewall, HSM, firmware, sistema de terceiro): para esses, use o e-mail de `modelos/perguntas-fornecedor.md`;
+- mede HTTPS direto e SSH; não mede e-mail (STARTTLS) nem VPN IPsec;
+- não troca certificados (o certificado pós-quântico para a Web pública está previsto para 2027);
+- não é certificação de conformidade com a ordem americana nem com o FIPS;
+- não protege o que já foi gravado: protege daqui para frente.
+
+Fontes: [CISA, lista de categorias](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [prazos da ordem (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [ordem e M-26-15 (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare sobre a ordem](https://blog.cloudflare.com/post-quantum-eo-2026) · [Banco Central estuda o tema (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
+
 ---
 
 ## Instalação técnica

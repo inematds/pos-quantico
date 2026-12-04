@@ -76,3 +76,6 @@ Ir para o [README](README.md) → "O processo, do início ao fim".
 - Let's Encrypt e certificados PQ: https://letsencrypt.org/2026/06/03/pq-certs.html
 - OpenSSH e pós-quântico: https://www.openssh.com/pq.html · notas do 10.0: https://www.openssh.com/txt/release-10.0
 - Resumo da versão final do IR 8547 (CSA): https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/
+- CISA, lista de categorias de produto com PQC (23/01/2026): https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president
+- Ordem executiva 14412 e OMB M-26-15 (junho de 2026): https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography · https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/
+- Banco Central do Brasil estuda o tema, sem norma (Finsiders): https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/
