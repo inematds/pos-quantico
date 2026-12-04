@@ -1,17 +1,22 @@
-# Por quanto tempo o dado que passa por cada alvo precisa ficar secreto (X, em anos).
+# Por quanto tempo o dado que passa por cada alvo precisa ficar secreto, ou a chave de assinatura precisa continuar valendo (X, em anos).
 # Copie para segredo.txt na raiz do kit (fica fora do git) e troque pelos seus alvos.
 # O ./pqc diagnostico usa o segredo.txt sozinho quando ele existe.
 #
 # Formato: <trecho do local> <anos>
 #   O trecho é comparado com a coluna "Onde" do relatório (site:porta, host:22, caminho do arquivo).
 #   Se dois trechos servirem, vale o mais comprido (o mais específico).
+#   Cuidado com trecho genérico: "minhaempresa.com.br 1" vale para TODOS os subdomínios
+#   sem linha própria (inclusive a VPN). Prefira o nome completo, ou host:porta.
 #   Alvo que não aparece aqui fica com a prioridade pelo tipo, como sem este arquivo.
 #
-# Vale só para troca de chave e cifra (o risco "colher agora, decifrar depois").
-# Assinatura não muda: ela não pode ser falsificada no passado.
+# Troca de chave e cifra: X = anos que o dado precisa ficar secreto.
+#   X + Y > Z sobe para o topo; X + Y ≤ Z desce para média.
+# Assinatura (certificado, chave SSH, CA interna, firmware): X = anos que a chave precisa
+#   continuar valendo. X + Y > Z sobe para alta; assinatura nunca desce.
 
 prontuario.minhaclinica.com.br  25   # prontuário: 20 anos depois do último atendimento
 api.minhaempresa.com.br         10   # contratos e dados pessoais (LGPD)
 vpn.minhaempresa.com.br         10
 loja.minhaempresa.com.br        1    # carrinho e sessão de login
 /srv/backup                     30   # backup cifrado com segredo industrial
+/etc/pki/ca-interna             15   # chave de assinatura da CA interna

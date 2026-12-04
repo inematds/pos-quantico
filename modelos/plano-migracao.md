@@ -27,7 +27,7 @@ Preencha para o seu caso:
 |---|---|---|---|---|
 | | | | | |
 
-Leve o X para o diagnóstico: copie `modelos/segredo.exemplo.txt` para `segredo.txt` (na raiz do kit, fora do git) com uma linha por site, servidor ou pasta, no formato `<trecho do local> <anos>`. O `./pqc diagnostico` aplica a regra alvo por alvo: troca de chave com X + Y > Z vai para o topo como "já atrasado", e a de dado de vida curta (X + Y ≤ Z) desce para média. O Y padrão é 2 anos e a quebra padrão é 2030; mude com `--migracao` e `--quebra`.
+Leve o X para o diagnóstico: copie `modelos/segredo.exemplo.txt` para `segredo.txt` (na raiz do kit, fora do git) com uma linha por site, servidor ou pasta, no formato `<trecho do local> <anos>`. O `./pqc diagnostico` aplica a regra alvo por alvo: troca de chave com X + Y > Z vai para o topo como "já atrasado", e a de dado de vida curta (X + Y ≤ Z) desce para média. Para chave de assinatura (CA interna, firmware), o X é o tempo que ela precisa continuar valendo: se passar, sobe para alta; assinatura nunca desce. O Y padrão é 2 anos e a quebra padrão é 2030; mude com `--migracao` e `--quebra`.
 
 ## Fase 1: Inventário (o que usa RSA/ECC hoje)
 

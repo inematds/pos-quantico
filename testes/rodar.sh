@@ -85,6 +85,7 @@ cat > "$T/segredo.txt" <<EOS
 127.0.0.1:$((P+2)) 1
 127.0.0.1:$((P+3)) 25
 rsa3072.pub 50
+ec.pub 1
 rsa1024.pub 0
 EOS
 node "$RAIZ/kit/relatorio.mjs" "$T/inv.json" "$T/tlsl.json" --segredo "$T/segredo.txt" --migracao 2 --quebra $Q --saida "$T/relm.md" 2>/dev/null
@@ -92,10 +93,11 @@ linha() { grep -F "$1" "$T/relm.md" | head -1; }
 secao() { awk -v a="$1" '/^## /{s=$0} index($0,a){print s; exit}' "$T/relm.md"; }
 confere "dado de 1 ano (1+2 ≤ 4) cai para média"   '[[ "$(secao ":$((P+2))\`")" == *"média"* ]] && [[ "$(linha ":$((P+2))\`")" == *"cabe no ciclo normal"* ]]'
 confere "dado de 25 anos (25+2 > 4) fica alta e atrasado" '[[ "$(secao ":$((P+3))\`")" == *"alta"* ]] && [[ "$(linha ":$((P+3))\`")" == *"já atrasado"* ]]'
-confere "atrasado vem primeiro na prioridade alta" '[[ "$(grep -A4 "Prioridade alta" "$T/relm.md" | tail -1)" == *"já atrasado"* ]]'
-confere "assinatura não muda com prazo longo"      '[[ "$(secao rsa3072.pub)" == *"média"* ]] && [[ "$(linha rsa3072.pub)" != *"Mosca"* ]]'
+confere "atrasado ou fraco hoje vem primeiro na alta" '[[ "$(grep -A4 "Prioridade alta" "$T/relm.md" | tail -1)" == *@(já atrasado|fraco hoje)* ]]'
+confere "assinatura de vida longa (50+2 > 4) sobe"  '[[ "$(secao rsa3072.pub)" == *"alta"* ]] && [[ "$(linha rsa3072.pub)" == *"vida longa"* ]]'
+confere "assinatura de prazo curto nunca desce"    '[[ "$(secao ec.pub)" == *"média"* ]] && [[ "$(linha ec.pub)" != *"Mosca"* ]]'
 confere "fraco hoje (RSA-1024) não cai com X = 0"  '[[ "$(secao rsa1024.pub)" == *"alta"* ]] && [[ "$(linha rsa1024.pub)" != *"Mosca"* ]]'
-confere "resumo da regra no topo"                  'grep -q "1\*\* já atrasado" "$T/relm.md"'
+confere "resumo da regra no topo"                  'grep -q "2\*\* já atrasado" "$T/relm.md"'
 node "$RAIZ/kit/relatorio.mjs" "$T/inv.json" "$T/tlsl.json" --saida "$T/rel0.md" 2>/dev/null
 confere "sem --segredo nada muda"                  '! grep -q "Mosca" "$T/rel0.md" && [ "$(grep -c "| vulneravel |" "$T/rel0.md")" = "$(grep -c "| vulneravel |" "$T/relm.md")" ]'
 echo "linha sem anos" > "$T/ruim.txt"

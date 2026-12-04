@@ -49,8 +49,10 @@ export const ORDEM_PRIORIDADE = { alta: 0, media: 1, baixa: 2, info: 3 };
 // ---- Regra de Mosca: X + Y > Z → já atrasado ----
 // X = anos que o dado que passa por aquele alvo precisa ficar secreto (você informa, por alvo)
 // Y = anos que a sua migração vai levar     Z = anos até a quebra (ninguém sabe; planeje com 2030–2035)
-// Só vale para troca de chave e cifra (o risco "colher agora"). Assinatura, item já protegido,
-// não testado e o que é fraco hoje (DSA, RSA < 2048) nunca mudam.
+// Troca de chave e cifra (o risco "colher agora"): X + Y > Z sobe para o topo; X + Y ≤ Z desce para média.
+// Assinatura/autenticação: X = anos que a chave precisa continuar confiável (CA interna, firmware).
+// X + Y > Z sobe para alta; prazo curto nunca desce. Item já protegido, não testado e o que é
+// fraco hoje (DSA, RSA < 2048) nunca mudam.
 
 // Arquivo de prazos: uma linha por alvo, "<trecho do local> <anos>". '#' é comentário.
 export function lePrazos(texto) {
@@ -67,11 +69,18 @@ export function lePrazos(texto) {
 
 export function aplicaMosca(item, regras, { migracao, quebra, anoAtual = new Date().getFullYear() }) {
   if (item.estado !== ESTADO.VULNERAVEL || item.fraco_hoje) return item;
-  if (item.uso !== 'troca-de-chave' && item.uso !== 'cifra') return item;
+  const kex = item.uso === 'troca-de-chave' || item.uso === 'cifra';
+  const assin = item.uso === 'assinatura' || item.uso === 'autenticacao';
+  if (!kex && !assin) return item;
   const r = regras.find(r => String(item.local).includes(r.trecho));
   if (!r) return item;
   const X = r.anos, Y = migracao, Z = quebra - anoAtual;
   const conta = `X ${X} + Y ${Y} = ${X + Y} ${X + Y > Z ? '>' : '≤'} Z ${Z} (quebra em ${quebra})`;
+  if (assin) {
+    if (X + Y <= Z) return item; // assinatura nunca desce: ela já está no ciclo normal
+    return { ...item, prioridade: PRIORIDADE.ALTA, mosca: 'atrasado', segredo_anos: X,
+      motivo: `chave de assinatura de vida longa: ainda vai valer quando o cadeado antigo cair. Regra de Mosca: ${conta}: já atrasado` };
+  }
   if (X + Y > Z) {
     return { ...item, prioridade: PRIORIDADE.ALTA, mosca: 'atrasado', segredo_anos: X,
       motivo: `${item.motivo}. Regra de Mosca: ${conta}: já atrasado` };

@@ -17,7 +17,7 @@ Full guide (what it is, who it's for, how to get started): **https://inematds.gi
 Open Claude Code or Codex in any folder and paste:
 
 ```text
-Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my websites, my SSH servers and my code folders, run the diagnosis (it only reads) and explain the report to me in plain language: what is urgent (key exchange and cipher swap), what can wait (signatures), what is already protected and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and a test before applying, and run the diagnosis again at the end to prove that each item became post-quantum.
+Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers, and my code folders, for how many years the data passing through each one needs to stay secret, and for how many years each signing key needs to remain valid (record this in segredo.txt, based on modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the diagnosis (it only reads) and explain the report to me in plain language: what is urgent (key exchange and cipher swap), what can wait (signatures), what is already protected and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and a test before applying, and run the diagnosis again at the end to prove that each item became post-quantum.
 ```
 
 Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the subject: [ROADMAP.md](ROADMAP.md) (in Portuguese)
@@ -65,7 +65,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 32/32 ok (with --rede: 34/34)
+./pqc teste          # → 33/33 ok (with --rede: 35/35)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -83,7 +83,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `modelos/plano-migracao.md` | 5-phase plan (0 to 4) with Mosca's rule and the NIST deadlines |
 | `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 34 tests: 32 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA, and DHE; plus 8 for Mosca's rule) + 2 with `--rede` |
+| `testes/rodar.sh` | 35 tests: 33 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA, and DHE; plus 9 for Mosca's rule) + 2 with `--rede` |
 
 ## How to read the result
 
@@ -95,6 +95,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | RSA < 2048 or DSA | weak **today**, even without quantum | 🔴 high |
 | with `segredo.txt`: key exchange with **X + Y > Z** | already late by Mosca's rule; moves to the top | 🔴 high, first |
 | with `segredo.txt`: key exchange with **X + Y ≤ Z** | the data is short-lived; fits in the normal cycle | 🟡 medium |
+| with `segredo.txt`: signature with **X + Y > Z** (internal CA, firmware) | the key will still be valid when the old lock falls; a signature never goes down | 🔴 high, first |
 | `nao-testado` | could not be measured; never counts as good or bad | informational |
 
 ## The process, start to finish
@@ -104,7 +105,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `32/32 ok` (with `--rede`: `34/34`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `33/33 ok` (with `--rede`: `35/35`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
 | 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
 | 5 | Diagnostic of each machine, site, SSH server, and repository | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (uses `segredo.txt` on its own; `--migracao` and `--quebra` change the Y and the break year) | ⚙️ |

@@ -29,8 +29,9 @@ for (const a of arqs) {
   itens.push(...j.itens);
 }
 if (regras) for (let k = 0; k < itens.length; k++) itens[k] = aplicaMosca(itens[k], regras, { migracao, quebra });
-// dentro da prioridade alta, o que a regra de Mosca marcou como atrasado vem primeiro
-itens.sort((a, b) => ORDEM_PRIORIDADE[a.prioridade] - ORDEM_PRIORIDADE[b.prioridade] || (b.mosca === 'atrasado') - (a.mosca === 'atrasado'));
+// dentro da prioridade alta, vêm primeiro o que já é fraco hoje e o que a regra de Mosca marcou como atrasado
+const topo = i => (i.fraco_hoje || i.mosca === 'atrasado') ? 1 : 0;
+itens.sort((a, b) => ORDEM_PRIORIDADE[a.prioridade] - ORDEM_PRIORIDADE[b.prioridade] || topo(b) - topo(a));
 
 // O que fazer com cada tipo de achado. Curto, acionável.
 const ACAO = {
@@ -59,11 +60,11 @@ L.push(`| **${prio.alta || 0}** | ${prio.media || 0} | ${(cont['pos-quantico'] |
 L.push('');
 if (regras) {
   const atrasado = itens.filter(i => i.mosca === 'atrasado').length, noPrazo = itens.filter(i => i.mosca === 'no-prazo').length;
-  const semX = itens.filter(i => i.estado === 'vulneravel' && !i.fraco_hoje && (i.uso === 'troca-de-chave' || i.uso === 'cifra') && !i.mosca).length;
+  const semX = itens.filter(i => i.estado === 'vulneravel' && !i.fraco_hoje && ['troca-de-chave', 'cifra', 'assinatura', 'autenticacao'].includes(i.uso) && !i.mosca && !regras.some(r => String(i.local).includes(r.trecho))).length;
   L.push(`**Regra de Mosca** (X + Y > Z = já atrasado) com Y = ${migracao} ano(s) de migração e quebra em ${quebra} (Z = ${quebra - new Date().getFullYear()} anos; ninguém sabe a data, o NIST planeja com 2030–2035): **${atrasado}** já atrasado(s), ${noPrazo} cabe(m) no ciclo normal porque o dado é de vida curta, ${semX} sem prazo informado (ficam na prioridade pelo tipo). Prazos em \`${segredo}\`.`);
   L.push('');
 }
-L.push('> **Como ler:** *alta* = troca de chave ou cifra clássica. O dado que passa por ali hoje pode ser guardado e aberto no futuro ("colher agora, decifrar depois"). *média* = assinatura/autenticação clássica: só cai quando o atacante tiver a máquina no momento do ataque, então entra no ciclo normal de troca até 2030. *não testado* nunca conta como bom nem como ruim.' + (regras ? ' Com a regra de Mosca ligada, a troca de chave cujo dado é de vida curta (X + Y ≤ Z) desce para *média*, e a que já está atrasada (X + Y > Z) vem no topo da *alta*.' : ''));
+L.push('> **Como ler:** *alta* = troca de chave ou cifra clássica. O dado que passa por ali hoje pode ser guardado e aberto no futuro ("colher agora, decifrar depois"). *média* = assinatura/autenticação clássica: só cai quando o atacante tiver a máquina no momento do ataque, então entra no ciclo normal de troca até 2030. *não testado* nunca conta como bom nem como ruim.' + (regras ? ' Com a regra de Mosca ligada, a troca de chave cujo dado é de vida curta (X + Y ≤ Z) desce para *média*, e a que já está atrasada (X + Y > Z) vem no topo da *alta*. Chave de assinatura que precisa valer além da quebra também sobe para *alta*; assinatura nunca desce.' : ''));
 L.push('');
 if (capacidade) {
   L.push('## Ferramentas desta máquina');
