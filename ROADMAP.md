@@ -41,6 +41,7 @@ Regra de Mosca: se *anos que o dado precisa ficar secreto* + *anos da migração
 - **30/11/2026:** a Anthropic publicou quatro artigos teóricos sobre criptografia de reticulados e disse que eles "não têm consequências práticas para os sistemas de segurança atuais".
 - **02/12/2026:** NSA, CISA e Office of the National Cyber Director publicaram declaração conjunta: avanços recentes de IA "não representam ameaça imediata e generalizada" à criptografia atual, mas recomendam acelerar a migração.
 - **02/12/2026:** Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI e Oracle (a página da Anthropic lista também a Meta) publicaram apoio à orientação do governo americano.
+- **Prazo do governo dos EUA para sistemas críticos:** troca de chave pós-quântica até 31/12/2030 e assinatura pós-quântica até 31/12/2031 (Executive Order 14412, segundo a cobertura de 9to5Mac/CSA; não li o texto da ordem).
 - **NIST IR 8547 final (27/10/2026):** RSA, ECDSA, ECDH e DH **depreciados após 2030** e **proibidos após 2035** para uso federal nos EUA. A versão final tirou a folga que o rascunho de 2024 dava a RSA-3072, P-256 e Ed25519.
 
 O que **não** está confirmado: que alguma IA tenha quebrado RSA na prática. Os vídeos que dizem isso exageram. O motivo da pressa é prudência, e o kit não depende disso: faz sentido mesmo se a quebra demorar décadas.
