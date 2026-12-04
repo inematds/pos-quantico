@@ -393,7 +393,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 35 tests pass, and the kit measures real sites.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 36 tests pass, and the kit measures real sites.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -519,7 +519,7 @@
       <p class="num">Group 2 · can wait</p>
       <h3>Signature and authentication</h3>
       <p class="bom">It is what proves who is who: the site's certificate, the server access key.</p>
-      <p>A fake signature only works at the moment of the attack. You cannot record today and forge the past. That is why it goes into the normal swap cycle, by 2030. The exception is a key that will last 10 years or more (the master certificate of whoever issues certificates, the built-in software of a device): that one moves up to group 1.</p>
+      <p>A forged signature only works at the moment of the attack. You cannot record it today and forge the past. That is why it goes into the normal switchover cycle, through 2030. The exception is a key that will still be in use when the old lock falls (the root certificate of whoever issues certificates, a device's internal firmware): that one moves up to group 1.</p>
       <p class="analogia"><b>In everyday terms:</b> the company badge. When someone invents how to copy badges, you swap. The badge a person used yesterday does not let that person in again yesterday.</p>
       <ul class="chips"><li>certificates</li><li>SSH access keys</li><li>document signing</li><li>login tokens</li></ul>
       <p class="origem">Careful: swapping RSA for Ed25519 does not solve it. It is another classic lock, and it falls together.</p>
@@ -570,23 +570,23 @@
 </div></section>
 
 <section id="prazo"><div class="wrap">
-  <p class="kicker">The secrecy deadline</p>
+  <p class="kicker">The secrecy window</p>
   <h2>For how many years does your data need to stay secret?</h2>
-  <p class="sub">Two companies with the same server can have different levels of urgency. What decides it is the data passing through: a store's shopping cart loses its value in days, while a clinic's medical records need confidentiality for decades. A calculation with three numbers, Mosca's rule, tells one case from the other.</p>
+  <p class="sub">If you keep medical records, contracts, or trade secrets, you are probably already behind: what gets recorded today will still be valuable when the old lock falls. A store's shopping cart is different, because it loses its value in days. A three-number calculation, Mosca's rule, shows which side each of your systems is on.</p>
   <div class="numeros">
     <div class="numero"><b>X</b><span>years the data needs to stay secret. Only you know: medical records, contracts, trade secrets, login sessions.</span></div>
     <div class="numero"><b>Y</b><span>years your switchover will take: updating servers, chasing vendors, testing. The kit assumes 2 years, and you can change it.</span></div>
-    <div class="numero"><b>Z</b><span>years until someone can break the old lock. Nobody knows. The kit uses 2030, when NIST begins to discourage the old lock (its plan runs through 2035), and you can change it. In 2026, Z = 4.</span></div>
-    <div class="numero"><b>X + Y &gt; Z</b><span>Does it exceed Z? Then you're already late. Whatever is recorded today will still be valuable when the old lock falls.</span></div>
+    <div class="numero"><b>Z</b><span>years until someone can break the old lock. Nobody knows. The kit uses 2030, when NIST (the US standards agency) starts discouraging the old lock (its plan runs to 2035), and you can change it. In 2026, Z = 4.</span></div>
+    <div class="numero"><b>X + Y &gt; Z</b><span>Does it exceed Z? Then you are already behind. What gets recorded today will still be valuable when the old lock falls.</span></div>
   </div>
   <div class="tabela-wrap">
   <table class="tabela prazo-t">
     <thead><tr><th>Data</th><th>In the report</th><th>Secret for (X)</th><th>The math in 2026 (Z = 4)</th></tr></thead>
     <tbody>
-      <tr><th>Medical records, legal cases, trade secrets</th><td>already late, at the top</td><td>20 years or more</td><td>20 + 2 = 22, exceeds 4</td></tr>
-      <tr><th>Contracts, payroll, personal data (LGPD, Brazil's data-protection law)</th><td>already late, at the top</td><td>5 to 10 years</td><td>even at the minimum, 5 + 2 = 7 exceeds 4</td></tr>
+      <tr><th>Medical records, legal cases, trade secrets</th><td>already behind, at the top</td><td>20 years or more</td><td>20 + 2 = 22, exceeds 4</td></tr>
+      <tr><th>Contracts, payroll, personal data (LGPD, Brazil's data-protection law)</th><td>already behind, at the top</td><td>5 to 10 years</td><td>even at the minimum, 5 + 2 = 7 exceeds 4</td></tr>
       <tr><th>Shopping cart, login session</th><td>can wait for the normal cycle</td><td>days, up to 1 year</td><td>1 + 2 = 3, does not exceed 4</td></tr>
-      <tr><th>Internal CA key, a device's firmware</th><td>signature that moves to the top</td><td>10 years or more (as long as the key stays valid)</td><td>10 + 2 = 12, exceeds 4</td></tr>
+      <tr><th>The company's root certificate (internal CA), a device's firmware</th><td>"assinatura" that moves to the top</td><td>as long as the key needs to stay valid, for example 15 years</td><td>15 + 2 = 17, exceeds 4</td></tr>
     </tbody>
   </table>
   </div>
@@ -594,22 +594,22 @@
     <div class="bloco">
       <h3>What the kit does with this calculation</h3>
       <ul class="lista sim">
-        <li><div><strong>The AI asks for the X of each site, server, and folder.</strong><span>You answer in years, in your own words: "the clinic's site, 25; the store, 1; the internal CA key, 15".</span></div></li>
-        <li><div><strong>What is already late moves to the top.</strong><span>Among the urgent items, these come first, with the calculation written next to them.</span></div></li>
-        <li><div><strong>Short-lived data drops to the normal cycle.</strong><span>Only when you've given the deadline and the math works out. With no answer, the item stays urgent.</span></div></li>
+        <li><div><strong>The AI asks for the X of each site, server, and folder.</strong><span>You answer in years, in your own words: "the clinic's site, 25; the store, 1". And, separately, how long each signing key stays valid: "the root certificate, 15". These are two different windows, and the kit does not mix one with the other.</span></div></li>
+        <li><div><strong>What is already behind moves to the top.</strong><span>Among the urgent items, these come first, with the calculation written next to them.</span></div></li>
+        <li><div><strong>Short-lived data drops to the normal cycle.</strong><span>Only when you gave the window and the math works out. A key exchange with no answer stays urgent; a signature with no answer stays in the normal cycle.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
-      <h3>What the calculation doesn't change</h3>
+      <h3>What the calculation does not change</h3>
       <ul class="lista">
-        <li><div><strong>A signature never moves down.</strong><span>It can't be forged in the past, so it only moves up: when you say the key needs to stay valid beyond the break (an internal CA's, a device's), it goes to the top, as in group 2.</span></div></li>
-        <li><div><strong>What is already weak today.</strong><span>Short RSA and DSA stay urgent, whatever the deadline.</span></div></li>
-        <li><div><strong>The uncertainty of Z.</strong><span>If the break only comes in 2035, Z becomes 9 and a 10-year contract still exceeds it. The calculation helps with ordering; it doesn't promise a date.</span></div></li>
+        <li><div><strong>A signature never drops down.</strong><span>It cannot be forged retroactively, so it only moves up: when you say the key needs to stay valid past the break (the root certificate's, a device's), it goes to the top, like the group 2 exception that moves up to group 1.</span></div></li>
+        <li><div><strong>What is already weak today.</strong><span>Short RSA and DSA stay urgent, with any window.</span></div></li>
+        <li><div><strong>The uncertainty of Z.</strong><span>If the break only comes in 2035, Z becomes 9 and a 10-year contract still exceeds it. The calculation helps with ordering; it does not promise a date.</span></div></li>
       </ul>
     </div>
   </div>
-  <p class="analogia"><b>Like everyday life:</b> a note that only matters until Friday doesn't need a safe. The deed to your house does, and the safe has to be in place before the thief learns to pick the old lock.</p>
-  <p class="sub">Ten years is not a cutoff. It's just the question at the end of this page. What decides it is your own calculation, target by target. The rule is named after the Canadian researcher Michele Mosca, of the University of Waterloo.</p>
+  <p class="analogia"><b>Like in everyday life:</b> a note that only matters until Friday does not need a safe. The deed to your house does, and the safe has to arrive before the thief learns to pick the old lock.</p>
+  <p class="sub">Ten years is not a cutoff. It is just the question at the end of this page. What decides is your own calculation, target by target. The rule is named after the Canadian researcher Michele Mosca, of the University of Waterloo.</p>
 </div></section>
 
 <section id="importantes"><div class="wrap">
@@ -728,7 +728,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers, and my code folders, for how many years the data passing through each one needs to stay secret, and for how many years each signing key needs to remain valid (record this in segredo.txt, based on modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the diagnostic (it only reads) and explain the report to me in plain language: what is urgent (key and cipher swaps), what can wait (signatures), what is already protected, and what could not be measured. Don't change any configuration or code before I say yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and test before applying, and run the diagnostic again at the end to prove that each item has become post-quantum.</pre>
+<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers, and my code folders, for how many years the data passing through each one needs to stay secret, and for how many years each signing key needs to stay valid (record this in segredo.txt, with separate "assinatura" lines for the keys, starting from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the diagnostic (it only reads) and explain the report to me in plain language: what is urgent (key exchange and cipher), what can wait (signatures, except long-lived keys), what is already protected, and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one switchover at a time with a backup and test before applying, and run the diagnostic again at the end to prove that each item became post-quantum.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -749,7 +749,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>35</b><span>tests pass: keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
+    <div class="numero"><b>36</b><span>tests pass: keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>

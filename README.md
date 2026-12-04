@@ -17,7 +17,7 @@ Guia completo (o que é, para quem, como começar): **https://inematds.github.io
 Abra o Claude Code ou o Codex numa pasta qualquer e cole:
 
 ```text
-Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.
+Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, com linhas "assinatura" separadas para as chaves, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas, menos as chaves de vida longa), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.
 ```
 
 Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md](ROADMAP.md)
@@ -65,7 +65,7 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 33/33 ok (com --rede: 35/35)
+./pqc teste          # → 34/34 ok (com --rede: 36/36)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -83,7 +83,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `modelos/plano-migracao.md` | plano em 5 fases (0 a 4) com a regra de Mosca e os prazos do NIST |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 35 testes: 33 sem internet (incluindo 5 servidores TLS locais: híbrido, híbrido NIST, X25519, TLS 1.2 RSA e DHE; mais 9 da regra de Mosca) + 2 com `--rede` |
+| `testes/rodar.sh` | 36 testes: 34 sem internet (incluindo 5 servidores TLS locais: híbrido, híbrido NIST, X25519, TLS 1.2 RSA e DHE; mais 10 da regra de Mosca) + 2 com `--rede` |
 
 ## Como ler o resultado
 
@@ -95,7 +95,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | RSA < 2048 ou DSA | fraco **hoje**, mesmo sem quântico | 🔴 alta |
 | com `segredo.txt`: troca de chave com **X + Y > Z** | já atrasado pela regra de Mosca; sobe para o topo | 🔴 alta, primeiro |
 | com `segredo.txt`: troca de chave com **X + Y ≤ Z** | o dado é de vida curta; cabe no ciclo normal | 🟡 média |
-| com `segredo.txt`: assinatura com **X + Y > Z** (CA interna, firmware) | a chave ainda vai valer quando o cadeado antigo cair; assinatura nunca desce | 🔴 alta, primeiro |
+| linha `assinatura <trecho> <anos>` no `segredo.txt`, com **X + Y > Z** (CA interna, firmware) | a chave ainda vai valer quando o cadeado antigo cair; assinatura nunca desce | 🔴 alta, primeiro |
 | `nao-testado` | não deu para medir; nunca conta como bom nem como ruim | informativo |
 
 ## O processo, do início ao fim
@@ -105,7 +105,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `33/33 ok` (com `--rede`: `35/35`) | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `34/34 ok` (com `--rede`: `36/36`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` e copiar `modelos/segredo.exemplo.txt` para `segredo.txt`, com o X de cada alvo | 🧠 |
 | 5 | Diagnóstico de cada máquina, site, servidor SSH e repositório | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (usa o `segredo.txt` sozinho; `--migracao` e `--quebra` mudam o Y e o ano da quebra) | ⚙️ |

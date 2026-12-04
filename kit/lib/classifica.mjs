@@ -50,11 +50,14 @@ export const ORDEM_PRIORIDADE = { alta: 0, media: 1, baixa: 2, info: 3 };
 // X = anos que o dado que passa por aquele alvo precisa ficar secreto (você informa, por alvo)
 // Y = anos que a sua migração vai levar     Z = anos até a quebra (ninguém sabe; planeje com 2030–2035)
 // Troca de chave e cifra (o risco "colher agora"): X + Y > Z sobe para o topo; X + Y ≤ Z desce para média.
-// Assinatura/autenticação: X = anos que a chave precisa continuar confiável (CA interna, firmware).
+// Assinatura/autenticação: X = anos que a CHAVE precisa continuar valendo (CA interna, firmware),
+// informado numa linha própria, "assinatura <trecho> <anos>" — o prazo do dado não vale para chave.
 // X + Y > Z sobe para alta; prazo curto nunca desce. Item já protegido, não testado e o que é
 // fraco hoje (DSA, RSA < 2048) nunca mudam.
 
-// Arquivo de prazos: uma linha por alvo, "<trecho do local> <anos>". '#' é comentário.
+// Arquivo de prazos: uma linha por alvo. '#' é comentário.
+//   <trecho do local> <anos>              prazo do DADO (troca de chave e cifra)
+//   assinatura <trecho do local> <anos>   vida da CHAVE de assinatura
 export function lePrazos(texto) {
   const regras = [];
   for (const linha of String(texto).split('\n')) {
@@ -62,7 +65,8 @@ export function lePrazos(texto) {
     if (!l) continue;
     const m = l.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)$/);
     if (!m) throw new Error(`linha inválida no arquivo de prazos: "${linha.trim()}" (formato: <trecho do local> <anos>)`);
-    regras.push({ trecho: m[1].trim(), anos: Number(m[2].replace(',', '.')) });
+    const a = m[1].trim().match(/^assinatura\s+(.+)$/i);
+    regras.push({ tipo: a ? 'assinatura' : 'dado', trecho: (a ? a[1] : m[1]).trim(), anos: Number(m[2].replace(',', '.')) });
   }
   return regras.sort((a, b) => b.trecho.length - a.trecho.length); // o trecho mais específico vence
 }
@@ -72,7 +76,7 @@ export function aplicaMosca(item, regras, { migracao, quebra, anoAtual = new Dat
   const kex = item.uso === 'troca-de-chave' || item.uso === 'cifra';
   const assin = item.uso === 'assinatura' || item.uso === 'autenticacao';
   if (!kex && !assin) return item;
-  const r = regras.find(r => String(item.local).includes(r.trecho));
+  const r = regras.find(r => r.tipo === (assin ? 'assinatura' : 'dado') && String(item.local).includes(r.trecho));
   if (!r) return item;
   const X = r.anos, Y = migracao, Z = quebra - anoAtual;
   const conta = `X ${X} + Y ${Y} = ${X + Y} ${X + Y > Z ? '>' : '≤'} Z ${Z} (quebra em ${quebra})`;
