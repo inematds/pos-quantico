@@ -31,7 +31,7 @@ Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the
 **There is no official kit to download.** The US government published orders for itself and lists of what to buy:
 
 - **Executive Order 14412 (22/06/2026):** federal agencies' high-value systems must switch their key exchange by 31/12/2030 and their signatures by 31/12/2031. For government suppliers, the order calls for a procurement rule (FAR) requiring post-quantum standards by 31/12/2030, still a proposal. None of this applies to Brazilian companies.
-- **OMB M-26-15 (24/06/2026):** each agency does an automatic inventory of where it uses cryptography (the "cryptographic bill of materials", CBOM). The kit does this on a small scale.
+- **OMB M-26-15 (24/06/2026), the memo that puts the order into practice:** each agency does an automatic inventory of where it uses cryptography (the "cryptographic bill of materials", CBOM). The kit does this on a small scale.
 - **CISA list (23/01/2026, under the earlier order, EO 14306 of 2025):** product types that already have a post-quantum option (cloud, web software, network, computer protection). For these types, the government only buys what is post-quantum.
 - **Statement of 02/12/2026** (NSA, CISA, the White House and the 8 companies): asks to speed up. It brings no new rule.
 - **What is still coming:** the official guide on the minimum content of the CBOM (NIST and CISA, expected around March 2027) and a CISA list with specific products.
@@ -41,7 +41,7 @@ Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the
 
 | Who | What happens | What you do |
 |---|---|---|
-| Bank, large sites, browser, phone, cloud | they switch on their side, by update and without notifying the customer (Google and Cloudflare already use the hybrid) | keep everything updated; ignore any message asking you to "enable quantum protection" (it's a scam) |
+| Bank, large sites, browser, phone, cloud | they switch on their side, by update and usually without notifying the customer (Google and Cloudflare already use the hybrid) | keep everything updated; ignore any message asking you to "enable quantum protection" (it's a scam) |
 | Your company | your own server, VPN, remote access, internal systems and suppliers do **not** switch on their own | inventory (the kit), plan, and press your suppliers |
 
 **What the kit does not do:**

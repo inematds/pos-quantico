@@ -31,7 +31,7 @@ Construir desde cero: [PLAYBOOK.md](PLAYBOOK.md) (en portugués) · Entender el 
 **No existe un kit oficial para descargar.** El gobierno de EE. UU. publicó órdenes para sí mismo y listas de lo que debe comprar:
 
 - **Orden ejecutiva 14412 (22/06/2026):** los sistemas de alto valor de los órganos federales cambian el intercambio de claves hasta 31/12/2030 y las firmas hasta 31/12/2031. Para los proveedores del gobierno, la orden manda crear una regla de contratación (FAR) que exija los estándares poscuánticos hasta 31/12/2030, todavía en propuesta. Nada de esto vale para empresas brasileñas.
-- **OMB M-26-15 (24/06/2026):** cada órgano hace el inventario automático de dónde usa criptografía (la "lista de materiales criptográficos", CBOM). El kit hace esto a pequeña escala.
+- **OMB M-26-15 (24/06/2026), el memorando que pone la orden en práctica:** cada órgano hace el inventario automático de dónde usa criptografía (la "lista de materiales criptográficos", CBOM). El kit hace esto a pequeña escala.
 - **Lista de la CISA (23/01/2026, por la orden anterior, EO 14306 de 2025):** tipos de producto que ya tienen opción poscuántica (nube, software web, red, protección de computadores). En esos tipos, el gobierno solo compra lo que sea poscuántico.
 - **Declaración de 02/12/2026** (NSA, CISA, Casa Blanca y las 8 empresas): pide acelerar. No trae una regla nueva.
 - **Lo que aún viene:** la guía oficial del contenido mínimo del CBOM (NIST y CISA, prevista para alrededor de marzo de 2027) y una lista de la CISA con productos específicos.
@@ -41,7 +41,7 @@ Construir desde cero: [PLAYBOOK.md](PLAYBOOK.md) (en portugués) · Entender el 
 
 | Quién | Qué pasa | Qué haces tú |
 |---|---|---|
-| Banco, grandes sitios, navegador, celular, nube | cambian de su lado, por actualización y sin aviso al cliente (Google y Cloudflare ya usan el híbrido) | mantener todo actualizado; ignorar el mensaje que pide "activar protección cuántica" (es una estafa) |
+| Banco, grandes sitios, navegador, celular, nube | cambian de su lado, por actualización y, en general, sin aviso al cliente (Google y Cloudflare ya usan el híbrido) | mantener todo actualizado; ignorar el mensaje que pide "activar protección cuántica" (es una estafa) |
 | Tu empresa | servidor propio, VPN, acceso remoto, sistemas internos y proveedores **no** cambian solos | inventario (el kit), plan, y exigir a los proveedores |
 
 **Lo que el kit no hace:**

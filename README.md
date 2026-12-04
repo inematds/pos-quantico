@@ -30,8 +30,8 @@ Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md
 
 **Não existe kit oficial para baixar.** O governo dos EUA publicou ordens para ele mesmo e listas do que comprar:
 
-- **Ordem executiva 14412 (22/06/2026):** os sistemas de alto valor dos órgãos federais trocam a troca de chave até 31/12/2030 e as assinaturas até 31/12/2031. Para os fornecedores do governo, a ordem manda criar uma regra de contratação (FAR) exigindo os padrões pós-quânticos até 31/12/2030, ainda em proposta. Nada disso vale para empresas brasileiras.
-- **OMB M-26-15 (24/06/2026):** cada órgão faz o inventário automático de onde usa criptografia (a "lista de materiais criptográficos", CBOM). O kit faz isso em escala pequena.
+- **Ordem executiva 14412 (22/06/2026):** os sistemas de alto valor dos órgãos federais passam a troca de chave para o padrão novo até 31/12/2030 e as assinaturas até 31/12/2031. Para os fornecedores do governo, a ordem manda criar uma regra de contratação (FAR) exigindo os padrões pós-quânticos até 31/12/2030, ainda em proposta. Nada disso vale para empresas brasileiras.
+- **OMB M-26-15 (24/06/2026), o memorando que põe a ordem em prática:** cada órgão faz o inventário automático de onde usa criptografia (a "lista de materiais criptográficos", CBOM). O kit faz isso em escala pequena.
 - **Lista da CISA (23/01/2026, pela ordem anterior, EO 14306 de 2025):** tipos de produto que já têm opção pós-quântica (nuvem, software web, rede, proteção de computadores). Nesses tipos, o governo só compra o que for pós-quântico.
 - **Declaração de 02/12/2026** (NSA, CISA, Casa Branca e as 8 empresas): pede para acelerar. Não traz regra nova.
 - **O que ainda vem:** o guia oficial do conteúdo mínimo do CBOM (NIST e CISA, previsto para por volta de março de 2027) e uma lista da CISA com produtos específicos.
@@ -41,7 +41,7 @@ Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md
 
 | Quem | O que acontece | O que você faz |
 |---|---|---|
-| Banco, grandes sites, navegador, celular, nuvem | trocam do lado deles, por atualização e sem aviso ao cliente (Google e Cloudflare já usam o híbrido) | manter tudo atualizado; ignorar mensagem pedindo para "ativar proteção quântica" (é golpe) |
+| Banco, grandes sites, navegador, celular, nuvem | trocam do lado deles, por atualização e, em geral, sem aviso ao cliente (Google e Cloudflare já usam o híbrido) | manter tudo atualizado; ignorar mensagem pedindo para "ativar proteção quântica" (é golpe) |
 | A sua empresa | servidor próprio, VPN, acesso remoto, sistemas internos e fornecedores **não** trocam sozinhos | inventário (o kit), plano, e cobrar os fornecedores |
 
 **O que o kit não faz:**
