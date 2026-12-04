@@ -65,7 +65,7 @@ Sin bibliotecas que instalar: usa Node 24.7+ (que trae OpenSSL 3.5, con ML-KEM y
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 24/24 ok (con --rede: 26/26)
+./pqc teste          # → 32/32 ok (con --rede: 34/34)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -77,12 +77,13 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `kit/inventario.mjs` | versiones (OpenSSL, OpenSSH, Node), claves de host y de usuario SSH, `authorized_keys`, `sshd_config`, certificados, claves GPG y uso de RSA/ECDH/ECDSA en el código |
 | `kit/checa-tls.mjs` | ¿el sitio acepta `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` o `nao-testado` |
 | `kit/checa-ssh.sh` | qué intercambio de claves negocia el servidor SSH (se detiene antes del login) |
-| `kit/relatorio.mjs` | reúne todo en Markdown, por prioridad, con lo que hay que hacer |
+| `kit/relatorio.mjs` | junta todo en Markdown, por prioridad, con lo que hay que hacer. Con `--segredo` aplica la regla de Mosca objetivo por objetivo |
 | `kit/demo-pqc.mjs` | cómo cambiar RSA en **su código**: cifrado híbrido X25519 + ML-KEM-768 → AES-256-GCM, firma ML-DSA-65 y comparación con RSA |
 | `configs/` | SSH (servidor y cliente) y TLS (nginx, Apache, HAProxy, Caddy, Node) listos para copiar (en portugués) |
 | `modelos/plano-migracao.md` | plan en 5 fases (0 a 4) con la regla de Mosca y los plazos del NIST (en portugués) |
+| `modelos/segredo.exemplo.txt` | modelo de `segredo.txt`: por cuántos años el dato de cada sitio, servidor o carpeta necesita permanecer secreto (la X de la regla de Mosca; comentarios en portugués) |
 | `modelos/perguntas-fornecedor.md` | correo listo para banco, nube, VPN y ERP, con tabla para evaluar la respuesta (en portugués) |
-| `testes/rodar.sh` | 26 pruebas: 24 sin internet (incluidos 5 servidores TLS locales: híbrido, híbrido NIST, X25519, TLS 1.2 RSA y DHE) + 2 con `--rede` |
+| `testes/rodar.sh` | 34 pruebas: 32 sin internet (incluyendo 5 servidores TLS locales: híbrido, híbrido NIST, X25519, TLS 1.2 RSA y DHE; más 8 de la regla de Mosca) + 2 con `--rede` |
 
 ## Cómo leer el resultado
 
@@ -92,6 +93,8 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `vulneravel` en **intercambio de claves o cifrado** | el dato de hoy podría abrirse en el futuro | 🔴 **alta** |
 | `vulneravel` en **firma/autenticación** (RSA, ECDSA, Ed25519) | cambio en el ciclo normal, hasta 2030 | 🟡 media |
 | RSA < 2048 o DSA | débil **hoy**, incluso sin cuántica | 🔴 alta |
+| con `segredo.txt`: cambio de clave con **X + Y > Z** | ya va tarde según la regla de Mosca; sube al tope | 🔴 alta, primero |
+| con `segredo.txt`: cambio de clave con **X + Y ≤ Z** | el dato es de vida corta; cabe en el ciclo normal | 🟡 media |
 | `nao-testado` | no se pudo medir; nunca cuenta como bueno ni como malo | informativo |
 
 ## El proceso, de principio a fin
@@ -101,12 +104,12 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Paso | Comando | Quién |
 |---|---|---|---|
 | 1 | Entender el problema y el orden de la migración | leer [ROADMAP.md](ROADMAP.md) (en portugués) | 🧠 |
-| 2 | Comprobar si el entorno mide PQ (Node 24.7+) y si el kit funciona | `./pqc teste` → `24/24 ok` (con `--rede`: `26/26`) | ⚙️ |
+| 2 | Comprobar si el entorno mide PQ (Node 24.7+) y si el kit funciona | `./pqc teste` → `32/32 ok` (con `--rede`: `34/34`) | ⚙️ |
 | 3 | Ver en la práctica qué cambia en el código y en el tamaño de las claves | `./pqc demo` | ⚙️ |
-| 4 | Fase 0: decidir qué datos deben permanecer secretos, y por cuánto tiempo | completar la fase 0 de `modelos/plano-migracao.md` | 🧠 |
-| 5 | Diagnóstico de cada máquina, sitio, servidor SSH y repositorio | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` | ⚙️ |
+| 4 | Fase 0: decidir qué dato necesita permanecer secreto, y por cuánto tiempo | completar la fase 0 de `modelos/plano-migracao.md` y copiar `modelos/segredo.exemplo.txt` a `segredo.txt`, con la X de cada objetivo | 🧠 |
+| 5 | Diagnóstico de cada máquina, sitio, servidor SSH y repositorio | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (usa `segredo.txt` automáticamente; `--migracao` y `--quebra` cambian la Y y el año de la ruptura) | ⚙️ |
 | 6 | Enviar el cuestionario a los proveedores | `modelos/perguntas-fornecedor.md` | 🧠 |
-| 7 | Priorizar: copiar los ítems 🔴 del informe a la fase 2 del plan | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
+| 7 | Priorizar: el informe ya viene ordenado por la regla de Mosca; copiar los ítems 🔴 (los atrasados primero) a la fase 2 del plan | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
 | 8 | Actualizar OpenSSL (≥ 3.5) y OpenSSH (≥ 9.9) en los servidores. En Ubuntu 24.04 `apt` no llega hasta allí (se queda en 3.0 y 9.6); las rutas están en "Cómo actualizar cuando el sistema es antiguo" más abajo | `do-release-upgrade` (→ 26.04) o proxy al frente | 🧠 |
 | 9 | Aplicar TLS y SSH híbridos (con una sesión abierta de reserva) | `configs/tls/nginx-pqc.conf`, `configs/ssh/sshd-pqc.conf`, luego `sudo sshd -t` / `nginx -t` | 🧠 |
 | 10 | Cambiar el cifrado RSA en el código por KEM híbrido | modelo en `kit/demo-pqc.mjs` | 🧠 |

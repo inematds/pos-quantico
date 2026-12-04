@@ -56,7 +56,7 @@ Por que Node: o Node 24 traz o próprio OpenSSL 3.5. Assim você mede TLS pós-q
 pos-quantico/
 ├── pqc                         comando único: diagnostico, site, ssh, demo, teste
 ├── kit/
-│   ├── lib/classifica.mjs      regra de prioridade (troca de chave = alta, assinatura = média)
+│   ├── lib/classifica.mjs      regra de prioridade (troca de chave = alta, assinatura = média) + regra de Mosca
 │   ├── inventario.mjs          versões, chaves SSH, sshd_config, certificados, GPG, código
 │   ├── checa-tls.mjs           o site aceita X25519MLKEM768?
 │   ├── checa-ssh.sh            qual troca de chave o servidor SSH negocia
@@ -64,8 +64,8 @@ pos-quantico/
 │   └── demo-pqc.mjs            cifra híbrida, assinatura ML-DSA, comparação com RSA
 ├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
-├── modelos/                    plano-migracao.md, perguntas-fornecedor.md
-├── testes/rodar.sh             26 testes (2 deles com --rede)
+├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt
+├── testes/rodar.sh             34 testes (2 deles com --rede)
 ├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
 ├── saida/                      relatórios gerados (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
@@ -90,7 +90,7 @@ git init && printf 'saida/\nnode_modules/\n' > .gitignore
 Conferência: `ls` → `configs  kit  modelos  testes`
 
 ### Passo 2: a regra de prioridade
-🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (47 linhas, no repo)
+🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (82 linhas, no repo)
 
 Este é o coração do kit. Uma única função decide o estado e a prioridade de qualquer achado:
 
@@ -105,13 +105,20 @@ if (classico) {
 Antes disso, a função já trata os casos especiais: híbrido (ML-KEM com X25519) vira `pq-hibrido`, DSA e RSA com menos de 2048 bits viram `alta`, e AES-256/SHA-256 viram `ok`.
 
 Prompt:
-> Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Exporte também `ORDEM_PRIORIDADE`.
+> Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Marque DSA e RSA < 2048 com `fraco_hoje: true`. Exporte também `ORDEM_PRIORIDADE`.
+>
+> Depois, a regra de Mosca no mesmo arquivo. `lePrazos(texto)` lê linhas `<trecho do local> <anos>` (com `#` de comentário; linha sem anos é erro) e ordena do trecho mais comprido para o mais curto. `aplicaMosca(item, regras, {migracao, quebra, anoAtual})` só mexe em item `vulneravel`, sem `fraco_hoje`, com uso troca-de-chave ou cifra, cujo `local` contém um trecho. Com X = anos do trecho, Y = migracao e Z = quebra − anoAtual: se X + Y > Z, fica alta com `mosca: 'atrasado'`; senão desce para media com `mosca: 'no-prazo'`. Nos dois casos, escreva a conta no `motivo`. Assinatura, não testado e já protegido nunca mudam.
 
 Conferência:
 ```bash
 node -e 'import("./kit/lib/classifica.mjs").then(m=>console.log(m.classifica({algoritmo:"ed25519",uso:"assinatura"}).prioridade, m.classifica({algoritmo:"X25519MLKEM768",uso:"troca-de-chave"}).estado))'
 ```
 → `media pq-hibrido`
+
+```bash
+node -e 'import("./kit/lib/classifica.mjs").then(m=>{const i={local:"a.com:443",uso:"troca-de-chave",...m.classifica({algoritmo:"x25519",uso:"troca-de-chave"})};const r=m.lePrazos("a.com 1");console.log(m.aplicaMosca(i,r,{migracao:2,quebra:2030,anoAtual:2026}).prioridade, m.aplicaMosca(i,m.lePrazos("a.com 25"),{migracao:2,quebra:2030,anoAtual:2026}).mosca)})'
+```
+→ `media atrasado`
 
 ### Passo 3: o inventário
 🤖 Claude Code · arquivo `kit/inventario.mjs` (190 linhas, no repo)
@@ -168,10 +175,10 @@ log=$(timeout 15 ssh -vv ... "$host" true 2>&1 | tr -d '\r\"')
 Conferência: `kit/checa-ssh.sh github.com >/dev/null` → `pq-hibrido   github.com:22   sntrup761x25519-sha512@openssh.com …`
 
 ### Passo 6: o relatório
-🤖 Claude Code · arquivo `kit/relatorio.mjs` (84 linhas, no repo)
+🤖 Claude Code · arquivo `kit/relatorio.mjs` (102 linhas, no repo)
 
 Prompt:
-> Crie `kit/relatorio.mjs`. Ele lê N arquivos JSON com `kit:"pos-quantico"`, junta os `itens` e gera Markdown com: placar (alta, média, já PQ/híbrido, não testado), "como ler", ferramentas da máquina (de `capacidade`), uma tabela por prioridade (tipo, onde, algoritmo, estado, por quê) e "O que fazer", com uma ação por tipo de achado (ferramenta, tls, ssh, sshd-kex, ssh-host-key, ssh-chave-usuario, ssh-authorized-keys, certificado, gpg, codigo). Use a opção `--saida`.
+> Crie `kit/relatorio.mjs`. Ele lê N arquivos JSON com `kit:"pos-quantico"`, junta os `itens` e gera Markdown com: placar (alta, média, já PQ/híbrido, não testado), "como ler", ferramentas da máquina (de `capacidade`), uma tabela por prioridade (tipo, onde, algoritmo, estado, por quê) e "O que fazer", com uma ação por tipo de achado (ferramenta, tls, ssh, sshd-kex, ssh-host-key, ssh-chave-usuario, ssh-authorized-keys, certificado, gpg, codigo). Use a opção `--saida`. Com `--segredo arq` (mais `--migracao`, padrão 2, e `--quebra`, padrão 2030), aplique `aplicaMosca` em cada item antes de ordenar, ponha os atrasados primeiro dentro da alta e escreva uma linha de resumo com X, Y, Z e as contagens. Sem `--segredo`, a saída fica igual à de antes.
 
 Conferência: `node kit/relatorio.mjs /tmp/inv.json | head -3` → `# Relatório de migração pós-quântica`
 
@@ -239,7 +246,7 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 ```
 → `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
-Conferência sem internet: `./pqc teste` → `24/24 ok`. Com internet: `./pqc teste --rede` → `26/26 ok`.
+Conferência sem internet: `./pqc teste` → `32/32 ok`. Com internet: `./pqc teste --rede` → `34/34 ok`.
 
 ## 5. Agendamento e monitoramento
 

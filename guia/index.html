@@ -226,6 +226,7 @@
   .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
   .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
   .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  .tabela.prazo-t tbody th{white-space:normal;min-width:170px}
   /* silêncio / bilhete */
   .bloco p + p{margin-top:12px}
   .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
@@ -364,7 +365,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Seções">
-    <a href="#jeitos">A ordem</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#video">Vídeo</a><a href="#prova">Medido</a>
+    <a href="#jeitos">A ordem</a><a href="#prazo">O prazo</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#video">Vídeo</a><a href="#prova">Medido</a>
   </nav>
   <span class="lang" aria-label="Idioma">
     <a class="on" href="./" aria-current="true">PT</a>
@@ -392,7 +393,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit grátis e aberto. Sem saber programar: você cola um pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Só olha, não muda nada. Precisa do Claude Code ou do Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 03/12/2026: 26 testes passam, e o kit mede sites de verdade.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 04/12/2026: 34 testes passam, e o kit mede sites de verdade.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="assets/hero.jpg" alt="Cadeado antigo e chave ao lado de um módulo de segurança novo numa maleta" width="1100" height="734"></figure>
@@ -568,6 +569,48 @@
 
 </div></section>
 
+<section id="prazo"><div class="wrap">
+  <p class="kicker">O prazo do segredo</p>
+  <h2>Por quantos anos o seu dado precisa ficar secreto?</h2>
+  <p class="sub">Duas empresas com o mesmo servidor podem ter urgências diferentes. Quem decide é o dado que passa por ali: o carrinho de uma loja perde o valor em dias, o prontuário de uma clínica precisa de sigilo por décadas. Uma conta de três números, a regra de Mosca, separa um caso do outro.</p>
+  <div class="numeros">
+    <div class="numero"><b>X</b><span>anos que o dado precisa ficar secreto. Só você sabe: prontuário, contrato, segredo industrial, sessão de login.</span></div>
+    <div class="numero"><b>Y</b><span>anos que a sua troca vai levar: atualizar servidores, cobrar fornecedores, testar. O kit conta 2 anos, e você pode mudar.</span></div>
+    <div class="numero"><b>Z</b><span>anos até alguém conseguir quebrar o cadeado antigo. Ninguém sabe. O kit usa 2030, a data mais cedo do NIST, e você pode mudar.</span></div>
+    <div class="numero"><b>X + Y &gt; Z</b><span>Passou? Você já está atrasado. O que for gravado hoje ainda vai valer quando o cadeado antigo cair.</span></div>
+  </div>
+  <div class="tabela-wrap">
+  <table class="tabela prazo-t">
+    <thead><tr><th>Dado</th><th>Secreto por (X)</th><th>A conta, com quebra em 2030</th><th>No relatório</th></tr></thead>
+    <tbody>
+      <tr><th>Prontuário, processo, segredo industrial</th><td>20 anos ou mais</td><td>20 + 2 = 22, passa de 4</td><td>urgente, no topo da lista</td></tr>
+      <tr><th>Contratos, folha, dados pessoais (LGPD)</th><td>5 a 10 anos</td><td>10 + 2 = 12, passa de 4</td><td>urgente</td></tr>
+      <tr><th>Carrinho de compra, sessão de login</th><td>dias, até 1 ano</td><td>1 + 2 = 3, não passa de 4</td><td>pode esperar o ciclo normal</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="duas">
+    <div class="bloco">
+      <h3>O que o kit faz com essa conta</h3>
+      <ul class="lista sim">
+        <li><div><strong>A IA pergunta o X de cada site, servidor e pasta.</strong><span>Você responde em anos, do seu jeito: "o site da clínica, 25; a loja, 1".</span></div></li>
+        <li><div><strong>O que já está atrasado sobe para o topo.</strong><span>Entre os itens urgentes, esses vêm primeiro, com a conta escrita ao lado.</span></div></li>
+        <li><div><strong>O que é de vida curta desce para o ciclo normal.</strong><span>Só quando você disse o prazo e a conta fecha. Sem resposta, o item continua urgente.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>O que a conta não muda</h3>
+      <ul class="lista">
+        <li><div><strong>Assinatura.</strong><span>Ela não pode ser falsificada no passado, então o prazo do dado não pesa. A chave que vai durar 10 anos ou mais continua subindo, como no grupo 2.</span></div></li>
+        <li><div><strong>O que já é fraco hoje.</strong><span>RSA curto e DSA continuam urgentes, com qualquer prazo.</span></div></li>
+        <li><div><strong>A incerteza do Z.</strong><span>Se a quebra vier só em 2035, o Z vira 9 e um contrato de 10 anos ainda passa. A conta ajuda a ordenar; não promete data.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="analogia"><b>Como no dia a dia:</b> o bilhete que só importa até sexta não precisa de cofre. A escritura da casa precisa, e o cofre tem de chegar antes de o ladrão aprender a abrir a fechadura velha.</p>
+  <p class="sub">Dez anos não é um corte. É só a pergunta do fim desta página. O que decide é a sua conta, alvo por alvo. A regra leva o nome do pesquisador canadense Michele Mosca, da Universidade de Waterloo.</p>
+</div></section>
+
 <section id="importantes"><div class="wrap">
   <p class="kicker">Questões importantes</p>
   <h2>Três perguntas antes de começar</h2>
@@ -684,7 +727,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
     </div>
-<pre id="pedidoTxt">Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.</pre>
+<pre id="pedidoTxt">Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, e por quantos anos o dado que passa por cada um precisa ficar secreto (grave isso em segredo.txt, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -705,7 +748,7 @@
   <p class="kicker">Medido</p>
   <h2>Medido em sites e servidores de verdade</h2>
   <div class="numeros">
-    <div class="numero"><b>26</b><span>testes passam: chaves, certificados, código, 5 tipos de site simulados, 1 site real (cloudflare.com) e 1 servidor SSH real (github.com).</span></div>
+    <div class="numero"><b>34</b><span>testes passam: chaves, certificados, código, a regra de Mosca, 5 tipos de site simulados, 1 site real (cloudflare.com) e 1 servidor SSH real (github.com).</span></div>
     <div class="numero"><b>4 de 4</b><span>sites medidos já usam o modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>mais rápido gerar a chave pós-quântica (0,02 ms) do que uma RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>maior o pacote: 1.088 bytes contra 384 do RSA. O custo da troca está no tamanho, não no processador.</span></div>

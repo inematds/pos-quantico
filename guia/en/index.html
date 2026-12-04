@@ -226,6 +226,7 @@
   .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
   .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
   .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  .tabela.prazo-t tbody th{white-space:normal;min-width:170px}
   /* silêncio / bilhete */
   .bloco p + p{margin-top:12px}
   .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
@@ -364,7 +365,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Sections">
-    <a href="#jeitos">The order</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
+    <a href="#jeitos">The order</a><a href="#prazo">The deadline</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
   </nav>
   <span class="lang" aria-label="Language">
     <a href="../">PT</a>
@@ -392,7 +393,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 3, 2026: 26 tests pass, and the kit measures real sites.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 34 tests pass, and the kit measures real sites.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -568,6 +569,48 @@
 
 </div></section>
 
+<section id="prazo"><div class="wrap">
+  <p class="kicker">The secrecy deadline</p>
+  <h2>For how many years does your data need to stay secret?</h2>
+  <p class="sub">Two companies with the same server can have different levels of urgency. What decides it is the data that passes through: a store's shopping cart loses its value in days, while a clinic's medical record needs confidentiality for decades. A calculation with three numbers, Mosca's rule, tells one case from the other.</p>
+  <div class="numeros">
+    <div class="numero"><b>X</b><span>years the data needs to stay secret. Only you know: medical records, contracts, trade secrets, login sessions.</span></div>
+    <div class="numero"><b>Y</b><span>years your migration will take: updating servers, chasing vendors, testing. The kit assumes 2 years, and you can change it.</span></div>
+    <div class="numero"><b>Z</b><span>years until someone is able to break the old lock. Nobody knows. The kit uses 2030, NIST's earliest date, and you can change it.</span></div>
+    <div class="numero"><b>X + Y &gt; Z</b><span>Over the line? You are already late. Whatever is recorded today will still matter when the old lock falls.</span></div>
+  </div>
+  <div class="tabela-wrap">
+  <table class="tabela prazo-t">
+    <thead><tr><th>Data</th><th>Secret for (X)</th><th>The math, with a break in 2030</th><th>In the report</th></tr></thead>
+    <tbody>
+      <tr><th>Medical records, legal cases, trade secrets</th><td>20 years or more</td><td>20 + 2 = 22, exceeds 4</td><td>urgent, at the top of the list</td></tr>
+      <tr><th>Contracts, payroll, personal data (LGPD)</th><td>5 to 10 years</td><td>10 + 2 = 12, exceeds 4</td><td>urgent</td></tr>
+      <tr><th>Shopping cart, login session</th><td>days, up to 1 year</td><td>1 + 2 = 3, does not exceed 4</td><td>can wait for the normal cycle</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="duas">
+    <div class="bloco">
+      <h3>What the kit does with this calculation</h3>
+      <ul class="lista sim">
+        <li><div><strong>The AI asks for the X of each site, server, and folder.</strong><span>You answer in years, your own way: "the clinic's site, 25; the store, 1".</span></div></li>
+        <li><div><strong>Whatever is already late moves to the top.</strong><span>Among the urgent items, these come first, with the calculation written next to them.</span></div></li>
+        <li><div><strong>Short-lived data moves down to the normal cycle.</strong><span>Only when you gave the deadline and the math works out. With no answer, the item stays urgent.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>What the calculation does not change</h3>
+      <ul class="lista">
+        <li><div><strong>Signatures.</strong><span>They can't be forged in the past, so the data's deadline doesn't weigh in. A key that will last 10 years or more keeps moving up, as in group 2.</span></div></li>
+        <li><div><strong>What is already weak today.</strong><span>Short RSA and DSA stay urgent, with any deadline.</span></div></li>
+        <li><div><strong>The uncertainty of Z.</strong><span>If the break only comes in 2035, Z becomes 9 and a 10-year contract still exceeds it. The calculation helps with ordering; it does not promise a date.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="analogia"><b>Like in everyday life:</b> a note that only matters until Friday doesn't need a safe. The deed to your house does, and the safe has to arrive before the thief learns to open the old lock.</p>
+  <p class="sub">Ten years is not a cutoff. It is just the question at the end of this page. What decides it is your own calculation, target by target. The rule is named after the Canadian researcher Michele Mosca, of the University of Waterloo.</p>
+</div></section>
+
 <section id="importantes"><div class="wrap">
   <p class="kicker">Important questions</p>
   <h2>Three questions before you start</h2>
@@ -684,7 +727,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers and my code folders, run the diagnosis (it only reads) and explain the report to me in plain language: what is urgent (key exchange and encryption), what can wait (signatures), what is already protected and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and test before applying, and run the diagnosis again at the end to prove that each item became post-quantum.</pre>
+<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers and my code folders, and for how many years the data passing through each one needs to stay secret (save this in segredo.txt, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the diagnosis (it only reads) and explain the report to me in plain language: what is urgent (key exchange and encryption), what can wait (signatures), what is already protected and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and test before applying, and run the diagnosis again at the end to prove that each item became post-quantum.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -705,7 +748,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>26</b><span>tests pass: keys, certificates, code, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
+    <div class="numero"><b>34</b><span>tests pass: keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>

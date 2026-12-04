@@ -65,7 +65,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 24/24 ok (with --rede: 26/26)
+./pqc teste          # → 32/32 ok (with --rede: 34/34)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -77,12 +77,13 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `kit/inventario.mjs` | versions (OpenSSL, OpenSSH, Node), SSH host and user keys, `authorized_keys`, `sshd_config`, certificates, GPG keys and use of RSA/ECDH/ECDSA in the code |
 | `kit/checa-tls.mjs` | does the site accept `X25519MLKEM768`? Answers `pq-hibrido`, `vulneravel` or `nao-testado` |
 | `kit/checa-ssh.sh` | which key exchange the SSH server negotiates (stops before login) |
-| `kit/relatorio.mjs` | puts everything together in Markdown, by priority, with what to do |
+| `kit/relatorio.mjs` | pulls everything together in Markdown, by priority, with what to do. With `--segredo` it applies Mosca's rule target by target |
 | `kit/demo-pqc.mjs` | how to replace RSA in **your code**: hybrid X25519 + ML-KEM-768 cipher → AES-256-GCM, ML-DSA-65 signature and comparison with RSA |
 | `configs/` | SSH (server and client) and TLS (nginx, Apache, HAProxy, Caddy, Node) ready to copy |
 | `modelos/plano-migracao.md` | 5-phase plan (0 to 4) with Mosca's rule and the NIST deadlines |
+| `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 26 tests: 24 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA and DHE) + 2 with `--rede` |
+| `testes/rodar.sh` | 34 tests: 32 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA, and DHE; plus 8 for Mosca's rule) + 2 with `--rede` |
 
 ## How to read the result
 
@@ -92,6 +93,8 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `vulneravel` in **key exchange or cipher** | today's data may be opened in the future | 🔴 **high** |
 | `vulneravel` in **signature/authentication** (RSA, ECDSA, Ed25519) | replace in the normal cycle, by 2030 | 🟡 medium |
 | RSA < 2048 or DSA | weak **today**, even without quantum | 🔴 high |
+| with `segredo.txt`: key exchange with **X + Y > Z** | already late by Mosca's rule; moves to the top | 🔴 high, first |
+| with `segredo.txt`: key exchange with **X + Y ≤ Z** | the data is short-lived; fits in the normal cycle | 🟡 medium |
 | `nao-testado` | could not be measured; never counts as good or bad | informational |
 
 ## The process, start to finish
@@ -101,12 +104,12 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `24/24 ok` (with `--rede`: `26/26`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `32/32 ok` (with `--rede`: `34/34`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
-| 4 | Phase 0: decide which data must stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` | 🧠 |
-| 5 | Diagnosis of each machine, site, SSH server and repository | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` | ⚙️ |
+| 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
+| 5 | Diagnostic of each machine, site, SSH server, and repository | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (uses `segredo.txt` on its own; `--migracao` and `--quebra` change the Y and the break year) | ⚙️ |
 | 6 | Send the questionnaire to the vendors | `modelos/perguntas-fornecedor.md` | 🧠 |
-| 7 | Prioritize: copy the 🔴 items from the report into phase 2 of the plan | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
+| 7 | Prioritize: the report already comes sorted by Mosca's rule; copy the 🔴 items (the late ones first) to phase 2 of the plan | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
 | 8 | Update OpenSSL (≥ 3.5) and OpenSSH (≥ 9.9) on the servers. On Ubuntu 24.04 `apt` doesn't get there (it stays at 3.0 and 9.6); the routes are in "How to upgrade" below | `do-release-upgrade` (→ 26.04) or a proxy in front | 🧠 |
 | 9 | Apply hybrid TLS and SSH (with a spare session open) | `configs/tls/nginx-pqc.conf`, `configs/ssh/sshd-pqc.conf`, then `sudo sshd -t` / `nginx -t` | 🧠 |
 | 10 | Replace the RSA cipher in the code with a hybrid KEM | template in `kit/demo-pqc.mjs` | 🧠 |

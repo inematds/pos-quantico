@@ -1,14 +1,24 @@
 #!/usr/bin/env node
 // Junta os JSONs do inventário e das checagens num relatório de migração em Markdown.
 // Uso: node kit/relatorio.mjs saida/*.json [--saida relatorio.md]
+//        [--segredo prazos.txt] [--migracao 2] [--quebra 2030]
+// --segredo liga a regra de Mosca: quanto tempo o dado de cada alvo precisa ficar secreto.
 
 import fs from 'node:fs';
-import { ORDEM_PRIORIDADE } from './lib/classifica.mjs';
+import { ORDEM_PRIORIDADE, lePrazos, aplicaMosca } from './lib/classifica.mjs';
 
 const args = process.argv.slice(2);
-let saida = null; const arqs = [];
-for (let i = 0; i < args.length; i++) { if (args[i] === '--saida') saida = args[++i]; else arqs.push(args[i]); }
-if (!arqs.length) { console.error('uso: node kit/relatorio.mjs arq1.json [arq2.json ...] [--saida relatorio.md]'); process.exit(2); }
+let saida = null, segredo = null, migracao = 2, quebra = 2030; const arqs = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--saida') saida = args[++i];
+  else if (args[i] === '--segredo') segredo = args[++i];
+  else if (args[i] === '--migracao') migracao = Number(args[++i]);
+  else if (args[i] === '--quebra') quebra = Number(args[++i]);
+  else arqs.push(args[i]);
+}
+if (!arqs.length) { console.error('uso: node kit/relatorio.mjs arq1.json [arq2.json ...] [--saida relatorio.md] [--segredo prazos.txt] [--migracao 2] [--quebra 2030]'); process.exit(2); }
+if (!(migracao >= 0) || !(quebra > 2000)) { console.error('--migracao precisa ser anos (ex.: 2) e --quebra um ano (ex.: 2030)'); process.exit(2); }
+const regras = segredo ? lePrazos(fs.readFileSync(segredo, 'utf8')) : null;
 
 const itens = []; let capacidade = null; let maquina = null;
 for (const a of arqs) {
@@ -18,7 +28,9 @@ for (const a of arqs) {
   if (j.maquina) maquina = j.maquina;
   itens.push(...j.itens);
 }
-itens.sort((a, b) => ORDEM_PRIORIDADE[a.prioridade] - ORDEM_PRIORIDADE[b.prioridade]);
+if (regras) for (let k = 0; k < itens.length; k++) itens[k] = aplicaMosca(itens[k], regras, { migracao, quebra });
+// dentro da prioridade alta, o que a regra de Mosca marcou como atrasado vem primeiro
+itens.sort((a, b) => ORDEM_PRIORIDADE[a.prioridade] - ORDEM_PRIORIDADE[b.prioridade] || (b.mosca === 'atrasado') - (a.mosca === 'atrasado'));
 
 // O que fazer com cada tipo de achado. Curto, acionável.
 const ACAO = {
@@ -45,7 +57,13 @@ L.push(`| Prioridade alta | Média | Já pós-quântico/híbrido | Não testado 
 L.push(`|---:|---:|---:|---:|`);
 L.push(`| **${prio.alta || 0}** | ${prio.media || 0} | ${(cont['pos-quantico'] || 0) + (cont['pq-hibrido'] || 0)} | ${cont['nao-testado'] || 0} |`);
 L.push('');
-L.push('> **Como ler:** *alta* = troca de chave ou cifra clássica. O dado que passa por ali hoje pode ser guardado e aberto no futuro ("colher agora, decifrar depois"). *média* = assinatura/autenticação clássica: só cai quando o atacante tiver a máquina no momento do ataque, então entra no ciclo normal de troca até 2030. *não testado* nunca conta como bom nem como ruim.');
+if (regras) {
+  const atrasado = itens.filter(i => i.mosca === 'atrasado').length, noPrazo = itens.filter(i => i.mosca === 'no-prazo').length;
+  const semX = itens.filter(i => i.estado === 'vulneravel' && !i.fraco_hoje && (i.uso === 'troca-de-chave' || i.uso === 'cifra') && !i.mosca).length;
+  L.push(`**Regra de Mosca** (X + Y > Z = já atrasado) com Y = ${migracao} ano(s) de migração e quebra em ${quebra} (Z = ${quebra - new Date().getFullYear()} anos; ninguém sabe a data, o NIST planeja com 2030–2035): **${atrasado}** já atrasado(s), ${noPrazo} cabe(m) no ciclo normal porque o dado é de vida curta, ${semX} sem prazo informado (ficam na prioridade pelo tipo). Prazos em \`${segredo}\`.`);
+  L.push('');
+}
+L.push('> **Como ler:** *alta* = troca de chave ou cifra clássica. O dado que passa por ali hoje pode ser guardado e aberto no futuro ("colher agora, decifrar depois"). *média* = assinatura/autenticação clássica: só cai quando o atacante tiver a máquina no momento do ataque, então entra no ciclo normal de troca até 2030. *não testado* nunca conta como bom nem como ruim.' + (regras ? ' Com a regra de Mosca ligada, a troca de chave cujo dado é de vida curta (X + Y ≤ Z) desce para *média*, e a que já está atrasada (X + Y > Z) vem no topo da *alta*.' : ''));
 L.push('');
 if (capacidade) {
   L.push('## Ferramentas desta máquina');

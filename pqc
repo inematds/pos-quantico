@@ -2,7 +2,9 @@
 # Kit pós-quântico: um comando para o diagnóstico inteiro.
 #
 #   ./pqc diagnostico [--sites a.com,b.com] [--ssh host1,host2] [--codigo DIR] [--certs DIR]
+#        [--segredo prazos.txt] [--migracao ANOS] [--quebra ANO]
 #        → saida/<data-hora>/{inventario,tls,ssh}.json + relatorio.md
+#        Regra de Mosca: com segredo.txt na raiz (ou --segredo), cada alvo ganha o seu X.
 #   ./pqc site   a.com [b.com ...]       só TLS
 #   ./pqc ssh    host  [host2 ...]       só SSH
 #   ./pqc demo                           cifra híbrida + assinatura ML-DSA + comparação com RSA
@@ -19,12 +21,14 @@ node -e 'require("crypto").generateKeyPairSync("ml-kem-768")' 2>/dev/null \
 cmd="${1:-ajuda}"; shift || true
 case "$cmd" in
   diagnostico)
-    sites=""; hosts=""; inv_args=()
+    sites=""; hosts=""; inv_args=(); rel_args=()
+    [ -f "$RAIZ/segredo.txt" ] && rel_args+=(--segredo "$RAIZ/segredo.txt")
     while [ $# -gt 0 ]; do
       case "$1" in
         --sites) sites="$2"; shift 2;;
         --ssh) hosts="$2"; shift 2;;
         --codigo|--certs|--ssh-dir) inv_args+=("$1" "$2"); shift 2;;
+        --segredo|--migracao|--quebra) rel_args+=("$1" "$2"); shift 2;;
         *) echo "opção desconhecida: $1" >&2; exit 2;;
       esac
     done
@@ -32,7 +36,7 @@ case "$cmd" in
     node "$K/inventario.mjs" "${inv_args[@]}" --saida "$D/inventario.json"
     [ -n "$sites" ] && node "$K/checa-tls.mjs" ${sites//,/ } --saida "$D/tls.json"
     [ -n "$hosts" ] && "$K/checa-ssh.sh" ${hosts//,/ } --saida "$D/ssh.json"
-    node "$K/relatorio.mjs" "$D"/*.json --saida "$D/relatorio.md"
+    node "$K/relatorio.mjs" "$D"/*.json "${rel_args[@]}" --saida "$D/relatorio.md"
     echo "pronto: $D/relatorio.md"
     ;;
   site) node "$K/checa-tls.mjs" "$@" >/dev/null ;;

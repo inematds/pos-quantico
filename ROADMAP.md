@@ -34,7 +34,7 @@ Daí a ordem do kit:
 1. **Troca de chave e cifra** (TLS, SSH, VPN, código que cifra com RSA, backups): primeiro.
 2. **Assinatura e certificados**: depois, no ciclo normal. Assinatura falsa só funciona no momento do ataque; não dá para "colher" e falsificar no passado. **Exceção:** chaves de assinatura que vão durar 10 anos ou mais (autoridade certificadora raiz, firmware de equipamento, assinatura de software gravada em hardware). Elas estarão em uso quando a quebra chegar, então entram junto com a prioridade alta.
 
-Regra de Mosca: se *anos que o dado precisa ficar secreto* + *anos da migração* > *anos até a quebra*, você já está atrasado.
+Regra de Mosca: se *anos que o dado precisa ficar secreto* + *anos da migração* > *anos até a quebra*, você já está atrasado. O kit aplica essa conta no relatório quando você informa o X de cada site, servidor ou pasta no `segredo.txt` (ver `modelos/plano-migracao.md`, fase 0).
 
 ## 5. O que mudou em dezembro de 2026
 

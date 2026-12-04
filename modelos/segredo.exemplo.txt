@@ -1,0 +1,17 @@
+# Por quanto tempo o dado que passa por cada alvo precisa ficar secreto (X, em anos).
+# Copie para segredo.txt na raiz do kit (fica fora do git) e troque pelos seus alvos.
+# O ./pqc diagnostico usa o segredo.txt sozinho quando ele existe.
+#
+# Formato: <trecho do local> <anos>
+#   O trecho é comparado com a coluna "Onde" do relatório (site:porta, host:22, caminho do arquivo).
+#   Se dois trechos servirem, vale o mais comprido (o mais específico).
+#   Alvo que não aparece aqui fica com a prioridade pelo tipo, como sem este arquivo.
+#
+# Vale só para troca de chave e cifra (o risco "colher agora, decifrar depois").
+# Assinatura não muda: ela não pode ser falsificada no passado.
+
+prontuario.minhaclinica.com.br  25   # prontuário: 20 anos depois do último atendimento
+api.minhaempresa.com.br         10   # contratos e dados pessoais (LGPD)
+vpn.minhaempresa.com.br         10
+loja.minhaempresa.com.br        1    # carrinho e sessão de login
+/srv/backup                     30   # backup cifrado com segredo industrial

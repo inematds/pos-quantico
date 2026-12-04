@@ -26,10 +26,10 @@ export function classifica({ algoritmo = '', uso = 'assinatura', bits = null }) 
     return { estado: ESTADO.PQ, prioridade: PRIORIDADE.INFO, motivo: 'algoritmo pós-quântico' };
   }
   if (/^dsa$|ssh-dss|\bdsa\b/.test(a) && !/ecdsa|ml-dsa|slh-dsa/.test(a)) {
-    return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, motivo: 'DSA já é fraco hoje (sem computador quântico); remover' };
+    return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, fraco_hoje: true, motivo: 'DSA já é fraco hoje (sem computador quântico); remover' };
   }
   if (/rsa/.test(a) && bits && bits < 2048) {
-    return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, motivo: `RSA de ${bits} bits já é fraco hoje; trocar já` };
+    return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, fraco_hoje: true, motivo: `RSA de ${bits} bits já é fraco hoje; trocar já` };
   }
   const classico = /rsa|ecdsa|ecdh|ed25519|ed448|x25519|x448|curve25519|\bdh\b|diffie|\bec\b|p-?256|p-?384|p-?521|secp|nistp|elgamal|eddsa|prime256/.test(a);
   if (classico) {
@@ -45,3 +45,38 @@ export function classifica({ algoritmo = '', uso = 'assinatura', bits = null }) 
 }
 
 export const ORDEM_PRIORIDADE = { alta: 0, media: 1, baixa: 2, info: 3 };
+
+// ---- Regra de Mosca: X + Y > Z → já atrasado ----
+// X = anos que o dado que passa por aquele alvo precisa ficar secreto (você informa, por alvo)
+// Y = anos que a sua migração vai levar     Z = anos até a quebra (ninguém sabe; planeje com 2030–2035)
+// Só vale para troca de chave e cifra (o risco "colher agora"). Assinatura, item já protegido,
+// não testado e o que é fraco hoje (DSA, RSA < 2048) nunca mudam.
+
+// Arquivo de prazos: uma linha por alvo, "<trecho do local> <anos>". '#' é comentário.
+export function lePrazos(texto) {
+  const regras = [];
+  for (const linha of String(texto).split('\n')) {
+    const l = linha.replace(/#.*/, '').trim();
+    if (!l) continue;
+    const m = l.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)$/);
+    if (!m) throw new Error(`linha inválida no arquivo de prazos: "${linha.trim()}" (formato: <trecho do local> <anos>)`);
+    regras.push({ trecho: m[1].trim(), anos: Number(m[2].replace(',', '.')) });
+  }
+  return regras.sort((a, b) => b.trecho.length - a.trecho.length); // o trecho mais específico vence
+}
+
+export function aplicaMosca(item, regras, { migracao, quebra, anoAtual = new Date().getFullYear() }) {
+  if (item.estado !== ESTADO.VULNERAVEL || item.fraco_hoje) return item;
+  if (item.uso !== 'troca-de-chave' && item.uso !== 'cifra') return item;
+  const r = regras.find(r => String(item.local).includes(r.trecho));
+  if (!r) return item;
+  const X = r.anos, Y = migracao, Z = quebra - anoAtual;
+  const conta = `X ${X} + Y ${Y} = ${X + Y} ${X + Y > Z ? '>' : '≤'} Z ${Z} (quebra em ${quebra})`;
+  if (X + Y > Z) {
+    return { ...item, prioridade: PRIORIDADE.ALTA, mosca: 'atrasado', segredo_anos: X,
+      motivo: `${item.motivo}. Regra de Mosca: ${conta}: já atrasado` };
+  }
+  return { ...item, prioridade: PRIORIDADE.MEDIA, mosca: 'no-prazo', segredo_anos: X,
+    motivo: `troca de chave clássica, mas o dado só precisa ficar secreto ${X} ano(s). Regra de Mosca: ${conta}: cabe no ciclo normal` };
+}
+
