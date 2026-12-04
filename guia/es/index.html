@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<!-- Guia (ES) do kit pós-quântico. Versões: en/ e es/. Números: seção #prova (medições de 03/12/2026). Base visual: inematds/espera-sem-voce (padrão v2). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit poscuántico — sal del RSA: el kit te dice qué cambiar primero</title>
+<meta name="description" content="Kit gratis de INEMA. El RSA y las curvas elípticas van a caer, y el tráfico grabado hoy se abre después. Pegas un pedido en tu IA; el kit encuentra dónde usas el candado viejo, mide lo que ya es poscuántico y te dice qué cambiar primero.">
+<meta property="og:title" content="Kit poscuántico — sal del RSA">
+<meta property="og:description" content="El RSA va a caer. Lo grabado se abre después. El kit te dice qué cambiar. Gratis en inema.club, directo en internet.">
+<meta property="og:image" content="https://inematds.github.io/pos-quantico/guia/assets/banner-es.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206;      /* amarelo como preenchimento + letra sobre ele */
+    --amb-t:#FACC15;                      /* amarelo como letra: só no escuro */
+    --link:#FACC15; --foco:#FACC15;
+    --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo: só a marca e o idioma */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO: o teste dos 5 segundos acontece aqui */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
+  .hero h1{letter-spacing:-.03em}
+  .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
+  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem;color:var(--txt)}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em;color:var(--txt)}
+
+  /* caixa de imagem que ainda não existe */
+  .ph{margin:0;border:1.5px dashed var(--dash);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(127,127,150,.07) 14px 28px),var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;color:var(--mut)}
+  .ph svg{width:26px;height:26px}
+  .ph b{font:600 .8125rem/1.35 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .ph span{font-size:.9rem;line-height:1.4;max-width:26em}
+  .antesdepois{padding:0;aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;overflow:hidden}
+  .antesdepois .lado{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;text-align:left}
+  .antesdepois .lado + .lado{border-left:1.5px dashed var(--dash);background:rgba(250,204,21,.06)}
+  .antesdepois .rot{font:800 .8125rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+  .antesdepois .lado span{font-size:.9rem;max-width:none}
+  .antesdepois .selo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:max-content;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--dash);border-radius:12px;padding:12px 16px}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:38em}
+
+  /* passos: todos com a mesma forma */
+  .passos{margin-top:34px;display:grid;gap:16px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .passo > *{min-width:0}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.vigia{background:var(--fill);border-color:var(--fill);color:var(--tinta)}   /* o programa do kit */
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}            /* a IA: outra peça, outra cor */
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+  .ph-passo{aspect-ratio:4/3}
+  .dica{grid-column:1/-1;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px}
+  .dica b{font-family:Sora,sans-serif;font-weight:600}
+
+  /* vídeos: dois curtos, em pé */
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:16px;margin-top:26px}
+  .ph-short{aspect-ratio:9/16;padding:14px}
+
+  /* precisa / não faz */
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .depois{margin-top:18px;color:var(--mut);font-size:.97rem;display:grid;gap:6px}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  /* fecho */
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:34px;padding-bottom:48px}
+    .antesdepois{aspect-ratio:16/10}
+    .passo{grid-template-columns:1fr;gap:18px}
+    .ph-passo{aspect-ratio:16/9}
+    .duas{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .nome{margin-bottom:12px;font-size:.875rem}
+    .antesdepois{aspect-ratio:4/3} .antesdepois .selo{top:30%}
+    .lead{margin-top:16px}
+    .cta{margin-top:20px} .cta .btn{flex:1 1 auto}
+    .fatos{margin-top:20px}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .tag{margin-top:0}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .ph-short{padding:10px}
+    .pedido-barra .btn{width:100%}
+  }
+  /* ===== v2 completo: o que voltou ===== */
+  :root{--azul:#3B9EFF}
+  body.light{--azul:#0b63c4}
+  .topo .wrap{flex-wrap:wrap}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut);font-weight:600}
+  .menu a:hover{color:var(--txt)}
+  /* nome forte: VIGIA grande em azul (regra V11 do banner) + o nome do kit */
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+  /* passos sem imagem: uma coluna */
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passo{grid-template-columns:1fr;display:block}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  /* três jeitos */
+  .jeitos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .jeito{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .jeito:first-child{border-color:var(--fill)}
+  .jeito .num{font:600 .75rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jeito h3{font-size:1.35rem;font-weight:800}
+  .jeito .bom{font-weight:600}
+  .jeito p{font-size:.97rem}
+  .jeito .origem{margin-top:auto;color:var(--mut);font-size:.88rem}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash);color:var(--txt)}
+  .tabela-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  /* silêncio / bilhete */
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .mut{color:var(--mut);font-size:.97rem}
+  .partes{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
+  .bloco .lista{margin:8px 0 12px}
+  /* vídeos */
+  .videos{grid-template-columns:repeat(2,minmax(0,260px))}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+  /* prova */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.2rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+  #prova .sub{margin-top:20px;max-width:52em;font-size:.93rem}
+  @media (max-width:900px){
+    .publicos,.jeitos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+  }
+  @media (max-width:480px){
+    .numeros{grid-template-columns:1fr}
+    .videos{grid-template-columns:1fr 1fr}
+  }
+  .largo.m{max-width:760px}
+  /* topo: a imagem da direita ocupa a altura do texto, sem flutuar */
+  .hero .wrap{align-items:stretch}
+  .hero-img{display:flex}
+  .hero-img img{width:100%;height:100%;object-fit:cover}
+  .largo.topo-sec{margin:0 0 40px}
+  @media (max-width:900px){ .hero-img img{height:auto;aspect-ratio:3/2} }
+  .diag{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
+  .diag svg{width:100%;height:auto;display:block}
+  .diag .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font:600 .78rem Sora;color:var(--mut)}
+  .diag .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora;cursor:pointer}
+  .diag .ctl button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+  .nd rect{fill:var(--nd);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+  .nd.on rect{fill:var(--ndon);stroke:var(--amb)}
+  .nd.wait rect{stroke:var(--amb);stroke-dasharray:6 5}
+  .nd .t{font:700 15px Sora,sans-serif;fill:var(--txt)}
+  .nd .s{font:400 12.5px Inter,sans-serif;fill:var(--mut)}
+  .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
+  .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
+  .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
+  body.light .ping{fill:#854d0e}
+  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
+  .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  /* v2.2: duas imagens à direita no topo (banner ao lado do título, hero ao lado do botão) */
+  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
+  .h-top{grid-area:top}.h-bot{grid-area:bot}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+  .h-bot .lead{margin-top:0}
+  /* fluxo do vigia ao lado dos 4 passos */
+  .fluxo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+  .fluxo-diag{position:sticky;top:16px}
+  .fluxo .passos{margin-top:0;grid-template-columns:1fr}
+  .legenda{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+  .jeito .diag{margin-bottom:6px}
+  .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1"}
+    .fluxo{grid-template-columns:1fr}
+    .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
+  }
+  /* v2.3 */
+  .hero .wrap{align-items:start}
+  .h-top .lead{margin-top:18px}
+  .h-bot{align-self:start}
+  .hero .f1{align-self:start}
+  .hero .f2{align-self:center}
+  .fluxo-baixo{max-width:420px;margin:26px auto 0}
+  .passos{grid-template-columns:1fr !important;max-width:860px}
+  .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
+  .kicker-s{font:700 .78rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;text-align:center}
+  .diags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .questao .sub{margin-top:12px}
+  @media (max-width:900px){
+    .diags3{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  }
+  /* v2.4: respiro */
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+  .largo.topo-sec{margin:0}
+  #jeitos .jeitos{gap:24px;margin-top:32px}
+  #jeitos .tabela-wrap{margin-top:48px}
+  #jeitos .kicker-s{margin-top:56px !important;margin-bottom:16px}
+  #jeitos .diags3{gap:24px}
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  /* v2.5 */
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .origem{color:var(--mut);font-size:.9rem}
+  .jl-txt .analogia{margin-top:4px}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+  @media (max-width:900px){.jeito-l{grid-template-columns:1fr}.jl-diag{max-width:380px;width:100%;margin:0 auto}}
+  /* pos-quantico: banner sempre no topo (regra 02/12/2026) */
+  .hero .f2,.hero .f1{align-self:start}
+  .manchete{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+  @media (max-width:900px){.manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)} .hero .wrap{grid-template-areas:"top" "f2" "bot" "f1"}}
+</style>
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/pos-quantico/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/pos-quantico/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/pos-quantico/guia/es/">
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#jeitos">El orden</a><a href="#importantes">Cuestiones</a><a href="#comecar">En la práctica</a><a href="#video">Video</a><a href="#prova">Medido</a>
+  </nav>
+  <span class="lang" aria-label="Idioma">
+    <a href="../">PT</a>
+    <a href="../en/">EN</a>
+    <a class="on" href="./" aria-current="true">ES</a>
+  </span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="vigia">Poscuántico</span> <span class="esp">Kit para salir del RSA</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">El RSA va a caer.</span> <span class="l">Quien graba, lee después.</span> <span class="l"><em>El kit te dice qué cambiar.</em></span></span>
+    </h1>
+    <p class="lead">El candado que protege tus sitios, servidores y archivos puede abrirse en el futuro, y quien graba el tráfico hoy podrá leerlo todo. Pegas un pedido en tu IA. El kit encuentra dónde usas ese candado viejo y te dice qué cambiar primero.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-es.jpg" alt="Kit poscuántico: sal del RSA y migra en el orden correcto" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copiar el pedido y empezar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Ver el video</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. Sin saber programar: pegas un pedido.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Solo mira, no cambia nada. Necesitas Claude Code o Codex.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 03/12/2026: pasan 26 pruebas, y el kit mide sitios de verdad.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="Candado viejo y llave junto a un módulo de seguridad nuevo en un maletín" width="1100" height="734"></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">En una frase</p>
+  <p class="frase"><strong>Quieres que tus datos sigan siendo secretos dentro de 10 años, y no solo hoy.</strong> El RSA y las curvas elípticas son los candados que protegen casi todo internet. Un computador cuántico grande va a abrir los dos. Este kit gratuito hace tres cosas:</p>
+  <ul class="tres-j">
+    <li><b>busca</b> dónde usas esos candados: sitios, acceso remoto a los servidores (SSH), archivos y código;</li>
+    <li><b>mide</b> lo que ya está protegido por el candado nuevo, el poscuántico;</li>
+    <li><b>ordena</b> qué cambiar primero, en un informe y en un plan.</li>
+  </ul>
+  <p class="mut">Solo lee. Quien cambia algo eres tú, con tu IA, después de entender.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+  <p class="kicker">Para quién</p>
+  <h2>Es para ti si…</h2>
+  <div class="publicos">
+    <article class="pub"><img src="../assets/quem-empresa.jpg" alt="Dueña de una clínica con historiales en la tableta" loading="lazy" width="760" height="506">
+      <h3>Guardas datos que deben seguir secretos por años</h3>
+      <p>Clínica, bufete de abogados, contabilidad, industria. Un historial médico y un contrato valen por 20 años. El kit muestra qué expone esos datos y trae el correo para exigir a tus proveedores.</p>
+      <p class="usa">Usa: <b>el informe y el plan</b></p></article>
+    <article class="pub"><img src="../assets/quem-ti.jpg" alt="Profesional de TI frente a los servidores" loading="lazy" width="760" height="506">
+      <h3>Cuidas servidores</h3>
+      <p>Sitios, servidores alquilados en la nube, acceso remoto. El kit mide si cada sitio y cada servidor ya usan el candado nuevo y trae las configuraciones listas para cambiar.</p>
+      <p class="usa">Usa: <b>la medición de sitios y SSH</b></p></article>
+    <article class="pub"><img src="../assets/quem-dev.jpg" alt="Desarrolladora cambiando una parte del código" loading="lazy" width="760" height="506">
+      <h3>Escribes sistemas</h3>
+      <p>El kit encuentra en tu código dónde hay RSA y curva elíptica y muestra, en un ejemplo que funciona, cómo cambiarlo por la versión poscuántica.</p>
+      <p class="usa">Usa: <b>la búsqueda en el código y el ejemplo</b></p></article>
+  </div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-es.jpg" alt="El kit poscuántico: qué cambia, dónde está el RSA, tus sitios, tu SSH, tu código y tu plan" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">Cómo funciona</p>
+  <h2>Cómo funciona, en 4 pasos</h2>
+  <p class="sub">Tú trabajas en el paso 1 y en el paso 4. En el medio, el programa lee y la IA explica.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>Pega el pedido y di qué mirar</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>Pegas el pedido en tu IA y dices cuáles son tus sitios, servidores y carpetas de código.</p></div>
+      <div class="quem"><span class="tag ia">La IA</span><p>Lee el kit y corre su prueba, para estar segura de que la medición funciona en tu máquina.</p></div>
+      <p class="porque"><span>Por qué</span>Una medición que no funciona diría "todo bien" sin haber mirado.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>El kit busca y mide</h3></header>
+      <div class="quem"><span class="tag vigia">El programa</span><p>Busca los candados viejos en la máquina, en las llaves de acceso, en los certificados y en el código. Prueba cada sitio y cada servidor.</p></div>
+      <p class="porque"><span>Por qué</span>Solo lee. Nada cambia en tu máquina mientras mira.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>El informe pone todo en orden</h3></header>
+      <div class="quem"><span class="tag vigia">El programa</span><p>Separa en urgente, puede esperar, ya protegido y no se pudo medir.</p></div>
+      <div class="quem"><span class="tag ia">La IA</span><p>Explica cada punto en lenguaje simple y arma el plan contigo.</p></div>
+      <p class="porque"><span>Por qué</span>Cambiar todo de una vez rompe cosas. Cambiar en orden protege primero lo que más importa.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">4</span><h3>Tú cambias y mides de nuevo</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>Dices sí a cada cambio. Casi siempre el cambio es una actualización o una línea de configuración.</p></div>
+      <div class="quem"><span class="tag ia">La IA</span><p>Aplica un cambio a la vez, con copia de seguridad, y corre el kit de nuevo para probar que salió bien.</p></div>
+      <p class="porque"><span>Por qué</span>Solo cuenta como hecho lo que el kit midió después.</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+  <p class="kicker">El orden del cambio</p>
+  <h2>Tres tipos de hallazgo. Cada uno con su plazo.</h2>
+  <p class="sub">El informe separa todo en estos tres grupos. Ellos definen qué haces ahora y qué puede esperar.</p>
+  <div class="jeitos-l">
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Cosechar ahora, abrir después</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 450" role="img" aria-label="Diagrama: accedes al sitio con el candado viejo, alguien graba el tráfico y lo guarda por años, el candado viejo cae y lo grabado se abre">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">la conexión pasa por internet</text>
+<text class="lb" x="46" y="210">el archivo queda guardado</text>
+<text class="falha" x="46" y="322">no se puede proteger después</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Accedes hoy</text><text class="s" x="16" y="43">candado viejo en el intercambio de claves</text></g>
+<g class="nd wait" data-dwell="3600" data-checks="2027|2030|2033|2035" data-pref="guardado hasta:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Alguien graba</text><text class="s" x="16" y="43">y espera la máquina adecuada</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · El candado viejo cae</text><text class="s" x="16" y="43">computador cuántico grande</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · El pasado se abre</text><text class="s" x="16" y="43">todo lo que fue grabado</text></g>
+<text class="ping" x="180" y="436" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Grupo 1 · urgente</p>
+      <h3>Intercambio de claves y cifrado</h3>
+      <p class="bom">Es el momento en que la conexión acuerda el secreto, y todo lo que se cifra con RSA.</p>
+      <p>Aquí vive el riesgo "cosechar ahora, descifrar después": quien graba hoy lee en el futuro. Cambiar después no protege lo que ya fue grabado. Por eso es el primer grupo. La buena noticia: casi siempre se resuelve con una actualización, y la conexión pasa a usar el candado viejo y el nuevo juntos (el modo "híbrido").</p>
+      <p class="analogia"><b>Como en el día a día:</b> alguien fotografía hoy la llave de tu casa y guarda la foto. Cuando tenga la máquina de copiar llaves, entra. Cambiar la cerradura mañana no borra la foto; por eso se cambia antes.</p>
+      <ul class="chips"><li>sitios (HTTPS)</li><li>acceso remoto (SSH)</li><li>VPN (la red privada de la empresa)</li><li>copia de seguridad cifrada</li><li>código que cifra con RSA</li></ul>
+      <p class="origem">Plazo de referencia: el gobierno de EE. UU. pide el intercambio de claves poscuántico en los sistemas críticos hasta el 31/12/2030.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Firma</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 450" role="img" aria-label="Diagrama: el certificado firmado vale hoy, solo puede falsificarse cuando exista la máquina, así que el cambio entra en el ciclo normal hasta 2030">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">prueba que el sitio es quien dice ser</text>
+<text class="lb" x="46" y="210">sin daño retroactivo</text>
+<text class="lb" x="46" y="322">la renovación automática ayuda</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Firma de hoy</text><text class="s" x="16" y="43">certificado, llave de acceso</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="vale|vale|vale|aún vale" data-pref="hoy:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Falsificar exige la máquina</text><text class="s" x="16" y="43">en el momento del ataque</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Cambio en el ciclo normal</text><text class="s" x="16" y="43">hasta 2030</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Firma nueva</text><text class="s" x="16" y="43">cuando el mercado la ofrezca</text></g>
+<text class="ping" x="180" y="436" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Grupo 2 · puede esperar</p>
+      <h3>Firma y autenticación</h3>
+      <p class="bom">Es lo que prueba quién es quién: certificado del sitio, llave de acceso al servidor.</p>
+      <p>Una firma falsa solo funciona en el momento del ataque. No se puede grabar hoy y falsificar el pasado. Por eso entra en el ciclo normal de cambio, hasta 2030. La excepción es la llave que va a durar 10 años o más (el certificado madre de quien emite certificados, el programa interno de un aparato): esa sube al grupo 1.</p>
+      <p class="analogia"><b>Como en el día a día:</b> el carné de la empresa. Cuando inventen cómo copiar carnés, lo cambias. El carné que la persona usó ayer no la deja entrar ayer otra vez.</p>
+      <ul class="chips"><li>certificados</li><li>llaves de acceso SSH</li><li>firma de documentos</li><li>tokens de inicio de sesión</li></ul>
+      <p class="origem">Atención: cambiar RSA por Ed25519 no resuelve. Es otro candado clásico, y cae junto con el otro.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Ya protegido</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 450" role="img" aria-label="Diagrama: actualizas el sistema, la conexión pasa a ser híbrida, el kit mide de nuevo y el punto sale del informe">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">una actualización o una línea</text>
+<text class="lb" x="46" y="210">candado viejo y nuevo juntos</text>
+<text class="lb" x="46" y="322">la prueba es la medición</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Tú actualizas</text><text class="s" x="16" y="43">sistema, servidor o configuración</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="clásico|clásico|híbrido ✓" data-pref="conexión:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · La conexión cambia</text><text class="s" x="16" y="43">pasa a usar el modo híbrido</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · El kit mide de nuevo</text><text class="s" x="16" y="43">la misma prueba del comienzo</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Sale del informe</text><text class="s" x="16" y="43">pasa a "ya protegido"</text></g>
+<text class="ping" x="180" y="436" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Grupo 3 · ya resuelto</p>
+      <h3>Ya protegido, o no se pudo medir</h3>
+      <p class="bom">Lo que ya usa el candado nuevo, y lo que el kit no logró probar.</p>
+      <p>Muchas cosas ya llegaron solas. Los navegadores, Cloudflare, Google, Signal, iMessage y el nuevo OpenSSH ya usan el modo híbrido. Lo que el kit no pudo medir aparece como "no probado": nunca cuenta como bueno ni como malo.</p>
+      <p class="analogia"><b>Como en el día a día:</b> la inspección del coche. Lo que pasó recibe el sello. Lo que el inspector no pudo ver queda anotado como "no inspeccionado", y no como aprobado.</p>
+      <ul class="chips"><li>Chrome y Firefox</li><li>Cloudflare</li><li>Signal e iMessage</li><li>OpenSSH 10</li></ul>
+      <p class="origem">En Ubuntu, la versión 26.04 ya viene con el nuevo OpenSSH y el nuevo OpenSSL.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>Intercambio de claves y cifrado</th><th>Firma</th><th>Ya protegido</th></tr></thead>
+    <tbody>
+      <tr><th>Qué es</th><td>acordar el secreto de la conexión, cifrar archivos</td><td>probar quién es quién</td><td>ya usa el modo híbrido</td></tr>
+      <tr><th>Riesgo</th><td>lo que se graba hoy se abre después</td><td>falsificar en el momento del ataque</td><td>ninguno nuevo</td></tr>
+      <tr><th>Cuándo cambiar</th><td>ahora</td><td>en el ciclo normal, hasta 2030</td><td>solo mantener actualizado</td></tr>
+      <tr><th>Cómo</th><td>actualizar y activar el modo híbrido</td><td>renovación automática, llave larga primero</td><td>medir de nuevo cada 6 meses</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+</div></section>
+
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Cuestiones importantes</p>
+  <h2>Dos preguntas antes de empezar</h2>
+  <div class="questao" id="ia">
+  <h3 class="q-tit"><span>1</span>¿La IA ya rompió el RSA? ¿Por qué la prisa?</h3>
+  <p class="sub">El 02/12/2026, el gobierno de EE. UU. y ocho empresas (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI y Oracle) pidieron acelerar el cambio. Hay videos que dicen que la IA "rompió la criptografía". No es lo que dicen los documentos.</p>
+  <figure class="largo m"><img src="../assets/questao-colher.jpg" alt="Persona guardando cajas fuertes cerradas en un almacén para abrirlas en el futuro" loading="lazy" width="1200" height="800"></figure>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Lo que está confirmado</h3>
+      <p>El gobierno estadounidense dice que los avances recientes de la IA "no representan una amenaza inmediata y generalizada" para la criptografía actual. Anthropic publicó estudios teóricos y dijo que no tienen efecto práctico en los sistemas de hoy. El NIST, el organismo de estándares de EE. UU., marcó el final: RSA y curvas elípticas quedan desaconsejados después de 2030 y prohibidos después de 2035.</p>
+      <p class="medido">Nadie mostró el RSA roto en la práctica.</p>
+    </div>
+    <div class="bloco">
+      <h3>Por qué cambiar ahora, aun así</h3>
+      <p>Por el grupo 1. Lo que envías hoy puede estar siendo grabado. Si el candado cae en 2035, lo que se grabó en 2026 se abre junto con él. Quien guarda datos de vida larga necesita cambiar antes.</p>
+      <p class="medido">El kit tiene sentido aunque la ruptura tarde décadas.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en el día a día:</b> nadie ha forzado todavía la cerradura de tu edificio. Pero el administrador avisó que el modelo fue descontinuado y que la llave puede copiarse. Cambias antes del robo, no después.</p>
+  </div>
+
+  <div class="questao" id="golpe">
+  <h3 class="q-tit"><span>2</span>Me van a ofrecer "protección cuántica". ¿La compro?</h3>
+  <p class="sub">Toda noticia así se vuelve carnada. Ya empiezan a circular mensajes con "actualiza tu seguridad poscuántica, haz clic aquí".</p>
+  <figure class="largo m"><img src="../assets/questao-golpe.jpg" alt="Celular con una notificación sospechosa y un anzuelo saliendo de la pantalla" loading="lazy" width="1200" height="800"></figure>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Lo que es estafa</h3>
+      <ul class="lista">
+        <li><div><strong>Banco o tienda que pide una "actualización cuántica" por mensaje.</strong><span>Ningún banco pide eso. Llama al número de tu tarjeta.</span></div></li>
+        <li><div><strong>Producto "a prueba de cuántica" para comprar.</strong><span>El cambio viene de actualizaciones y configuración, no de una caja mágica.</span></div></li>
+        <li><div><strong>Prisa por cambiar la contraseña en un enlace.</strong><span>La contraseña no es el problema de esta noticia.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>Lo que debes hacer de verdad</h3>
+      <ul class="lista sim">
+        <li><div><strong>Dejar que todo se actualice solo.</strong><span>Celular, computador, navegador y servidor.</span></div></li>
+        <li><div><strong>Jubilar el aparato que ya no recibe actualizaciones.</strong><span>Nunca va a recibir el candado nuevo.</span></div></li>
+        <li><div><strong>Preguntar a los proveedores.</strong><span>El kit trae el correo listo y cómo evaluar la respuesta.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Antes de instalar</p>
+  <h2>Lo que necesitas tener, y lo que el kit no promete</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Necesitas</h3>
+      <ul class="lista sim">
+        <li><div><strong>Un computador con Linux o macOS. En Windows, usa WSL.</strong><span>WSL es Linux funcionando dentro de Windows; tu IA lo instala. Para medir un servidor por dentro, corre el kit en él también.</span></div></li>
+        <li><div><strong>Claude Code o Codex.</strong><span>Con tu suscripción. La IA lee el kit y explica el informe.</span></div></li>
+        <li><div><strong>Una versión reciente de Node (24.7 o más nueva).</strong><span>Es el programa que el kit usa para medir. Tu IA lo instala, si falta.</span></div></li>
+        <li><div><strong>La lista de qué mirar.</strong><span>Tus sitios, tus servidores y las carpetas de tu código.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>El kit no promete</h3>
+      <ul class="lista">
+        <li><div><strong>Cambiar nada solo.</strong><span>Solo lee. Cada cambio pasa por tu sí.</span></div></li>
+        <li><div><strong>Cambiar certificados.</strong><span>El certificado poscuántico para sitios aún no está a la venta; la previsión es 2027.</span></div></li>
+        <li><div><strong>Revisar todo tu código.</strong><span>Encuentra los usos comunes con búsqueda de texto, pero no reemplaza una revisión.</span></div></li>
+        <li><div><strong>Medir lo que no alcanza.</strong><span>El sistema de un tercero se confirma con un correo al proveedor.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">En la práctica</p>
+  <h2>Para empezar, pega este pedido en tu IA</h2>
+  <ol class="tres">
+    <li><p>Abre <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> en cualquier carpeta. Son IAs que ejecutan programas en tu computador, siempre pidiendo permiso.</p></li>
+    <li><p>Pega el pedido. La IA descarga el kit, lo prueba, pregunta qué mirar y explica el informe.</p></li>
+    <li><p>Di sí solo a los cambios que tengan sentido. Al final, pide medir de nuevo.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>El texto es para la IA. No necesitas entenderlo, solo copiarlo.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar el pedido</span></button>
+    </div>
+<pre id="pedidoTxt">Clona el repositorio https://github.com/inematds/pos-quantico y lee el README y el ROADMAP. Corre la prueba del kit (./pqc teste) y dime si la medición funciona en esta máquina. Después pregúntame cuáles son mis sitios, mis servidores SSH y las carpetas de mi código, corre el diagnóstico (solo lee) y explícame el informe en lenguaje simple: qué es urgente (intercambio de claves y cifrado), qué puede esperar (firmas), qué ya está protegido y qué no se pudo medir. No cambies ninguna configuración ni código antes de mi sí. Con mi sí: arma mi plan a partir de modelos/plano-migracao.md, prepara un cambio a la vez con copia de seguridad y prueba antes de aplicar, y corre el diagnóstico de nuevo al final para probar que cada punto pasó a ser poscuántico.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>¿Solo quieres entender, sin instalar?</h3><p class="mut">Los tres diagramas de arriba son toda la explicación. Para revisar un sitio sin instalar nada, Cloudflare tiene una <a href="https://pq.cloudflareresearch.com" target="_blank" rel="noopener">página de prueba del navegador</a>; el kit hace lo mismo con tus sitios y servidores.</p></div>
+    <div class="bloco"><h3>¿Dónde descargar?</h3><p class="mut">No hay instalador: es un repositorio con programas pequeños, que tu IA clona. Dirección: <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">github.com/inematds/pos-quantico</a>.</p></div>
+    <div class="bloco"><h3>¿Es técnico?</h3><p class="mut">Los comandos, las configuraciones listas y las pruebas están en el <a href="https://github.com/inematds/pos-quantico/blob/main/README.es.md" target="_blank" rel="noopener">README</a>. Para armar el kit desde cero, está el <a href="https://github.com/inematds/pos-quantico/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a> (en portugués), y para estudiar el tema, el <a href="https://github.com/inematds/pos-quantico/blob/main/ROADMAP.md" target="_blank" rel="noopener">roadmap</a> (en portugués).</p></div>
+  </div>
+</div></div></section>
+
+<section id="video"><div class="wrap">
+  <p class="kicker">Video</p>
+  <h2>¿Prefieres mirar? Entiéndelo en pocos minutos</h2>
+  <p class="sub">El video explicativo de este kit está en producción y entra aquí apenas se publique.</p>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+</div></section>
+
+<section id="prova"><div class="wrap">
+  <p class="kicker">Medido</p>
+  <h2>Medido en sitios y servidores de verdad</h2>
+  <div class="numeros">
+    <div class="numero"><b>26</b><span>pruebas pasan: llaves, certificados, código, 5 tipos de sitio simulados, 1 sitio real (cloudflare.com) y 1 servidor SSH real (github.com).</span></div>
+    <div class="numero"><b>4 de 4</b><span>sitios medidos ya usan el modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
+    <div class="numero"><b>6.800×</b><span>más rápido generar la llave poscuántica (0,02 ms) que una RSA-3072 (136 ms).</span></div>
+    <div class="numero"><b>2,8×</b><span>mayor el paquete: 1.088 bytes contra 384 del RSA. El costo del cambio está en el tamaño, no en el procesador.</span></div>
+  </div>
+  <p class="sub">Mediciones hechas en esta máquina el 03/12/2026 (Node 24.22, OpenSSL 3.5.9). En SSH, GitHub ya usa el modo híbrido y GitLab todavía no; la medición depende de la versión de tu programa de SSH, y el informe avisa cuando es antigua.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Preguntas</p>
+  <h2>Preguntas antes de empezar</h2>
+  <div class="faq">
+    <details><summary>¿Necesito programar?</summary><p>No. Pegas el pedido y la IA corre el kit y explica. Tú solo dices sí a los cambios.</p></details>
+    <details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. La IA trabaja con tu suscripción de Claude o de Codex.</p></details>
+    <details><summary>¿Puede romper algo?</summary><p>La medición solo lee. Los cambios se hacen uno por vez, con copia de seguridad, y el kit trae el aviso de cada trampa (por ejemplo, la línea de configuración que deja sin acceso al SSH antiguo).</p></details>
+    <details><summary>Soy persona física. ¿Necesito esto?</summary><p>Para ti, lo principal es dejar que todo se actualice solo y desconfiar de mensajes sobre "seguridad cuántica". El kit es para quien tiene sitio, servidor, sistema o datos de vida larga.</p></details>
+    <details><summary>¿Cambiar RSA por Ed25519 resuelve?</summary><p>No. Ed25519 es una curva elíptica, otro candado clásico que el computador cuántico también abre. El kit marca los dos.</p></details>
+  </div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+  <h2>Y tú: ¿qué dato tuyo necesita seguir secreto dentro de 10 años?</h2>
+  <p>Ven a contarlo y a ver otros kits gratis en <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, directo en internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Ir al pedido</a></div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Kit poscuántico · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+(function(){
+  /* tema: sai do topo e vai para o rodapé */
+  var K='pos-quantico-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? 'Tema oscuro' : 'Tema claro'; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  /* copiar o pedido: cópia direta primeiro (funciona com a página aberta como arquivo), depois a área de transferência */
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent='Copiado'; av.textContent='Pedido copiado.'; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent='Selecciona el texto y cópialo'; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);   /* se o navegador não responder, deixa o texto selecionado */
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Diagramas: um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=650, PAUSA_FIM=1600;
+  var LBL={pausar:'Pausar',repetir:'Repetir'};
+  var diags=[].slice.call(document.querySelectorAll('[data-diag]')).map(function(el){
+    var svg=el.querySelector('svg'),nds=[].slice.call(svg.querySelectorAll('.nd')),tok=svg.querySelector('.tok'),ring=svg.querySelector('.ring'),ping=svg.querySelector('[data-ping]'),btn=el.querySelector('[data-btn]');
+    var pts=nds.map(function(n){var m=/translate\(([\d.]+),([\d.]+)\)/.exec(n.getAttribute('transform'));return{x:+m[1],y:+m[2]+28,dw:+(n.getAttribute('data-dwell')||900),ck:(n.getAttribute('data-checks')||'').split('|').filter(Boolean),pref:n.getAttribute('data-pref')||''}});
+    var tl=[],acc=0;pts.forEach(function(p,i){if(i>0){tl.push({k:'m',a:i-1,b:i,t0:acc,t1:acc+MOVE});acc+=MOVE}tl.push({k:'d',i:i,t0:acc,t1:acc+p.dw});acc+=p.dw});
+    var d={el:el,nds:nds,tok:tok,ring:ring,ping:ping,btn:btn,pts:pts,tl:tl,total:acc+PAUSA_FIM,t:0,vis:false,play:!reduz,fim:false};
+    btn.onclick=function(){if(d.fim||reduz){d.t=0;d.fim=false;d.play=true}else d.play=!d.play;btn.textContent=d.play?LBL.pausar:LBL.repetir;if(reduz&&d.play)reduzFinal(d,true);kick()};
+    if(reduz){btn.textContent=LBL.repetir;reduzFinal(d)}else desenha(d,0);
+    return d});
+  function reduzFinal(d,toca){if(toca){d.play=true;return}var p=d.pts[d.pts.length-1];d.nds.forEach(function(n){n.classList.add('on')});d.tok.setAttribute('cx',p.x);d.tok.setAttribute('cy',p.y);d.ping.textContent='';d.play=false}
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function desenha(d,t){
+    var seg=null;for(var i=0;i<d.tl.length;i++){if(t>=d.tl[i].t0&&t<d.tl[i].t1){seg=d.tl[i];break}}
+    var x,y,ativo,txt='',anel=0;
+    if(!seg){var p=d.pts[d.pts.length-1];x=p.x;y=p.y;ativo=d.pts.length-1}
+    else if(seg.k==='m'){var a=d.pts[seg.a],b=d.pts[seg.b],f=ease((t-seg.t0)/(seg.t1-seg.t0));x=a.x;y=a.y+(b.y-a.y)*f;ativo=seg.a}
+    else{var q=d.pts[seg.i];x=q.x;y=q.y;ativo=seg.i;if(q.ck.length){var fr=(t-seg.t0)/(seg.t1-seg.t0),k=Math.min(q.ck.length-1,Math.floor(fr*q.ck.length));txt=q.pref+' '+q.ck[k];anel=(fr*q.ck.length)%1}}
+    d.nds.forEach(function(n,j){n.classList.toggle('on',j<=ativo)});
+    d.tok.setAttribute('cx',x);d.tok.setAttribute('cy',y);
+    d.ring.setAttribute('cx',x);d.ring.setAttribute('cy',y);d.ring.setAttribute('r',10+anel*22);d.ring.style.opacity=anel?(1-anel)*.8:0;
+    d.ping.textContent=txt;
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){diags.forEach(function(d){if(d.el===e.target)d.vis=e.isIntersecting})});kick()},{threshold:.15}):null;
+  diags.forEach(function(d){if(io)io.observe(d.el);else d.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&diags.some(function(d){return d.vis&&d.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult);ult=now;var algum=false;
+    diags.forEach(function(d){if(!d.vis||!d.play)return;algum=true;d.t+=dt;if(d.t>=d.total){d.t=0}desenha(d,d.t)});
+    if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
+

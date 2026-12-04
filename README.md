@@ -1,12 +1,40 @@
 # Kit pós-quântico: como sair do RSA
 
-Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender: [ROADMAP.md](ROADMAP.md)
+[![Kit pós-quântico: saia do RSA](guia/assets/banner.jpg)](https://inematds.github.io/pos-quantico/guia/)
 
-Kit prático para descobrir onde você depende de RSA (e de curvas elípticas, que caem junto), medir o que já está protegido e migrar na ordem certa: **primeiro a troca de chave, depois as assinaturas**.
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+## O que é
+
+O RSA e as curvas elípticas são os cadeados que protegem quase toda a internet, e um computador quântico grande vai abrir os dois. Quem grava o tráfego hoje vai poder ler tudo depois. Este kit gratuito procura onde você usa esses cadeados (sites, acesso remoto aos servidores, arquivos e código), mede o que já está protegido pelo cadeado novo, o pós-quântico, e põe em ordem o que trocar primeiro. Ele só lê. Para usar, basta o Claude Code ou o Codex: você cola um pedido e a IA faz o resto.
+
+## 📖 Guia de uso
+
+Guia completo (o que é, para quem, como começar): **https://inematds.github.io/pos-quantico/guia/**
+
+## Para começar, cole este pedido na sua IA
+
+Abra o Claude Code ou o Codex numa pasta qualquer e cole:
+
+```text
+Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.
+```
+
+Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md](ROADMAP.md)
+
+> **Por que agora?** Em 02/12/2026 o governo dos EUA e oito grandes empresas de tecnologia pediram para acelerar a migração. O motivo principal é o risco "colher agora, decifrar depois": o tráfego gravado hoje pode ser aberto quando houver máquina para isso. Não está confirmado que alguma IA já tenha quebrado RSA. Contexto completo e fontes em [ROADMAP.md](ROADMAP.md).
+
+---
+
+## Instalação técnica
 
 Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e ML-DSA) e as ferramentas do sistema (`ssh`, `ssh-keygen`, `openssl`). Tudo é **só leitura**: nada muda a configuração da máquina.
 
-> **Por que agora?** Em 02/12/2026 o governo dos EUA e oito grandes empresas de tecnologia pediram para acelerar a migração. O motivo principal é o risco "colher agora, decifrar depois": o tráfego gravado hoje pode ser aberto quando houver máquina para isso. Não está confirmado que alguma IA já tenha quebrado RSA. Contexto completo e fontes em [ROADMAP.md](ROADMAP.md).
+```bash
+git clone https://github.com/inematds/pos-quantico && cd pos-quantico
+./pqc teste          # → 24/24 ok (com --rede: 26/26)
+./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
+```
 
 ## O que tem
 
@@ -55,9 +83,11 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 ## Exemplo real (desta máquina, 03/12/2026)
 
 ```
-$ ./pqc site cloudflare.com inema.club
+$ ./pqc site cloudflare.com inema.club google.com example.com
 pq-hibrido   cloudflare.com:443               X25519MLKEM768  · cert ecdsa-prime256v1
 pq-hibrido   inema.club:443                   X25519MLKEM768  · cert rsa 2048
+pq-hibrido   google.com:443                   X25519MLKEM768  · cert ecdsa-prime256v1
+pq-hibrido   example.com:443                  X25519MLKEM768  · cert ecdsa-prime256v1
 
 $ ./pqc ssh github.com gitlab.com
 pq-hibrido   github.com:22                    sntrup761x25519-sha512@openssh.com
