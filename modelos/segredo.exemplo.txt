@@ -24,7 +24,8 @@
 prontuario.minhaclinica.com.br  25   # prontuário: 20 anos depois do último atendimento
 api.minhaempresa.com.br         10   # contratos e dados pessoais (LGPD)
 vpn.minhaempresa.com.br         10
-loja.minhaempresa.com.br        1    # carrinho e sessão de login
-/srv/backup                     30   # backup cifrado com segredo industrial
+loja.minhaempresa.com.br        1    # carrinho e cache. O X é o do dado mais longo que passa pelo alvo:
+                                     # se a senha ou o cartão passam por ali, use o prazo deles
+/srv/backup                     30   # backup cifrado: só vale se o script que cifra estiver na pasta do --codigo
 
 assinatura /etc/pki/ca-interna  15   # chave da CA interna: assina certificados por 15 anos

@@ -393,7 +393,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. Sin saber programar: pegas un pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Solo mira, no cambia nada. Necesitas Claude Code o Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 04/12/2026: pasan 38 pruebas, y el kit mide sitios de verdad.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 04/12/2026: pasan 37 pruebas sin internet, y 2 más con internet, y el kit mide sitios de verdad.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Candado viejo y llave junto a un módulo de seguridad nuevo en un maletín" width="1100" height="734"></figure>
@@ -576,7 +576,7 @@
   <div class="numeros">
     <div class="numero"><b>X</b><span>años que el dato necesita seguir siendo secreto. Solo tú lo sabes: historia clínica, contrato, secreto industrial, sesión de usuario.</span></div>
     <div class="numero"><b>Y</b><span>años que tardará tu migración: actualizar servidores, exigir a los proveedores, probar. El kit cuenta 2 años, y puedes cambiarlo.</span></div>
-    <div class="numero"><b>Z</b><span>años hasta que alguien logre romper el candado antiguo. Nadie lo sabe. El kit usa 2030, cuando el NIST (el organismo de estándares de EE. UU.) pasa a desaconsejar el candado antiguo (su plan llega hasta 2035), y puedes cambiarlo. En 2026, Z = 4.</span></div>
+    <div class="numero"><b>Z</b><span>años hasta que alguien logre romper el candado antiguo. Nadie lo sabe. El kit usa 2030, cuando el NIST (el organismo de estándares de EE. UU.) pasa a desaconsejar las llaves más cortas del candado antiguo (su plan llega hasta 2035), y puedes cambiarlo. En 2026, Z = 4.</span></div>
     <div class="numero"><b>X + Y &gt; Z</b><span>¿Se pasa? Ya vas tarde. Lo que se grabe hoy todavía seguirá siendo valioso cuando caiga el candado antiguo.</span></div>
   </div>
   <div class="tabela-wrap">
@@ -585,8 +585,8 @@
     <tbody>
       <tr><th>Historia clínica, proceso judicial, secreto industrial</th><td>ya con retraso, en la cima</td><td>20 años o más</td><td>20 + 2 = 22, supera 4</td></tr>
       <tr><th>Contratos, nómina, datos personales (LGPD, la ley brasileña de protección de datos)</th><td>ya con retraso, en la cima</td><td>5 a 10 años</td><td>incluso en el mínimo, 5 + 2 = 7 supera 4</td></tr>
-      <tr><th>Carrito de compras, sesión de usuario</th><td>puede esperar el ciclo normal</td><td>días, hasta 1 año</td><td>1 + 2 = 3, no supera 4</td></tr>
-      <tr><th>Certificado raíz de la empresa (CA interna), programa de un dispositivo</th><td>firma que sube a la cima</td><td>el tiempo que la clave necesita seguir valiendo, por ejemplo 15 años</td><td>15 + 2 = 17, supera 4</td></tr>
+      <tr><th>Carrito de compras, caché (sin contraseñas ni datos de larga vida pasando por ahí)</th><td>puede esperar el ciclo normal</td><td>días, hasta 1 año</td><td>1 + 2 = 3, no supera 4</td></tr>
+      <tr><th>Certificado raíz de la empresa (CA interna), programa de un dispositivo</th><td>firma que sube a la cima</td><td>el tiempo que la llave necesita seguir valiendo, por ejemplo 15 años</td><td>15 + 2 = 17, supera 4</td></tr>
     </tbody>
   </table>
   </div>
@@ -594,16 +594,16 @@
     <div class="bloco">
       <h3>Qué hace el kit con esta cuenta</h3>
       <ul class="lista sim">
-        <li><div><strong>La IA pregunta el X de cada sitio, servidor y carpeta.</strong><span>Respondes en años, a tu manera: "el sitio de la clínica, 25; la tienda, 1". Y, aparte, cuánto tiempo debe valer cada clave que firma: "el certificado raíz, 15". Son dos plazos distintos, y el kit no mezcla uno con otro. La clave de un dispositivo solo se incluye si aparece en las carpetas que le indiques al kit.</span></div></li>
+        <li><div><strong>La IA pregunta el X de cada sitio, servidor y carpeta.</strong><span>Respondes en años, a tu manera: "el sitio de la clínica, 25; la tienda, 1". Y, aparte, cuánto tiempo debe valer cada llave que firma: "el certificado raíz, 15". Son dos plazos distintos, y el kit no mezcla uno con otro. La llave de un dispositivo solo se incluye si aparece en las carpetas que le indiques al kit.</span></div></li>
         <li><div><strong>Lo que ya va con retraso sube a la cima.</strong><span>Entre los ítems urgentes, estos van primero, con la cuenta escrita al lado.</span></div></li>
-        <li><div><strong>Lo de vida corta baja al ciclo normal.</strong><span>Solo cuando indicaste el plazo y la cuenta cuadra. El cambio de clave sin respuesta sigue siendo urgente; la firma sin respuesta sigue en el ciclo normal.</span></div></li>
+        <li><div><strong>Lo de vida corta baja al ciclo normal.</strong><span>Solo cuando indicaste el plazo y la cuenta cuadra. El cambio de llave sin respuesta sigue siendo urgente; la firma sin respuesta sigue en el ciclo normal.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
       <h3>Lo que la cuenta no cambia</h3>
       <ul class="lista">
-        <li><div><strong>La firma nunca baja.</strong><span>No se puede falsificar en el pasado, así que solo sube: cuando dices que la clave debe valer más allá de la ruptura (la del certificado raíz, la de un dispositivo), pasa a la cima, como la excepción del grupo 2, que sube al grupo 1.</span></div></li>
-        <li><div><strong>Lo que ya es débil hoy.</strong><span>RSA corto y DSA siguen siendo urgentes, con cualquier plazo.</span></div></li>
+        <li><div><strong>La firma nunca baja.</strong><span>No se puede falsificar en el pasado, así que solo sube: cuando dices que la llave debe valer más allá de la ruptura (la del certificado raíz, la de un dispositivo), pasa a la cima, como la excepción del grupo 2, que sube al grupo 1.</span></div></li>
+        <li><div><strong>Lo que ya es débil hoy.</strong><span>RSA corto, DSA y Diffie-Hellman corto siguen siendo urgentes, con cualquier plazo.</span></div></li>
         <li><div><strong>La incertidumbre de Z.</strong><span>Si la ruptura llega solo en 2035, Z pasa a 9 y un contrato de 10 años todavía se pasa. La cuenta ayuda a ordenar; no promete fecha.</span></div></li>
       </ul>
     </div>
@@ -749,7 +749,7 @@
   <p class="kicker">Medido</p>
   <h2>Medido en sitios y servidores de verdad</h2>
   <div class="numeros">
-    <div class="numero"><b>38</b><span>pruebas pasan: llaves, certificados, código, la regla de Mosca, 5 tipos de sitio simulados, 1 sitio real (cloudflare.com) y 1 servidor SSH real (github.com).</span></div>
+    <div class="numero"><b>39</b><span>pruebas pasan (37 sin internet y 2 con internet): llaves, certificados, código, la regla de Mosca, 5 tipos de sitio simulados, 1 sitio real (cloudflare.com) y 1 servidor SSH real (github.com).</span></div>
     <div class="numero"><b>4 de 4</b><span>sitios medidos ya usan el modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>más rápido generar la llave poscuántica (0,02 ms) que una RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>mayor el paquete: 1.088 bytes contra 384 del RSA. El costo del cambio está en el tamaño, no en el procesador.</span></div>

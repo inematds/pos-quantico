@@ -28,6 +28,9 @@ export function classifica({ algoritmo = '', uso = 'assinatura', bits = null }) 
   if (/^dsa$|ssh-dss|\bdsa\b/.test(a) && !/ecdsa|ml-dsa|slh-dsa/.test(a)) {
     return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, fraco_hoje: true, motivo: 'DSA já é fraco hoje (sem computador quântico); remover' };
   }
+  if (/diffie-hellman-group1-|diffie-hellman-group-exchange-sha1/.test(a) || (/\bdhe?\b|diffie/.test(a) && bits && bits < 2048)) {
+    return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, fraco_hoje: true, motivo: 'Diffie-Hellman curto (1024 bits) já é fraco hoje; trocar já' };
+  }
   if (/rsa/.test(a) && bits && bits < 2048) {
     return { estado: ESTADO.VULNERAVEL, prioridade: PRIORIDADE.ALTA, fraco_hoje: true, motivo: `RSA de ${bits} bits já é fraco hoje; trocar já` };
   }

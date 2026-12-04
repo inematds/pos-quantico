@@ -99,6 +99,7 @@ confere "atrasado ou fraco hoje vem primeiro na alta" '[[ "$(grep -A4 "Prioridad
 confere "assinatura de vida longa (50+2 > 4) sobe, trecho sem diferenciar maiúsculas" '[[ "$(secao rsa3072.pub)" == *"alta"* ]] && [[ "$(linha rsa3072.pub)" == *"vida longa"* ]]'
 confere "assinatura de prazo curto nunca desce"    '[[ "$(secao ed.pub)" == *"média"* ]] && [[ "$(linha ed.pub)" != *"Mosca"* ]]'
 confere "prazo do dado não sobe assinatura"        '[[ "$(secao ec.pub)" == *"média"* ]] && [[ "$(linha ec.pub)" != *"Mosca"* ]]'
+confere "DH de 1024 bits (group1) é fraco hoje"     '[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>{const c=m.classifica({algoritmo:\"diffie-hellman-group1-sha1\",uso:\"troca-de-chave\"});console.log(c.prioridade+(c.fraco_hoje?1:0))})")" = alta1 ]'
 confere "fraco hoje (RSA-1024) não cai com X = 0"  '[[ "$(secao rsa1024.pub)" == *"alta"* ]] && [[ "$(linha rsa1024.pub)" != *"Mosca"* ]]'
 confere "resumo da regra no topo"                  'grep -q "2\*\* já atrasado" "$T/relm.md"'
 node "$RAIZ/kit/relatorio.mjs" "$T/inv.json" "$T/tlsl.json" --saida "$T/rel0.md" 2>/dev/null

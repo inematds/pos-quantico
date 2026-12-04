@@ -65,7 +65,7 @@ pos-quantico/
 ├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
 ├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt
-├── testes/rodar.sh             38 testes (2 deles com --rede)
+├── testes/rodar.sh             39 testes (2 deles com --rede)
 ├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
 ├── saida/                      relatórios gerados (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
@@ -90,7 +90,7 @@ git init && printf 'saida/\nnode_modules/\n' > .gitignore
 Conferência: `ls` → `configs  kit  modelos  testes`
 
 ### Passo 2: a regra de prioridade
-🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (99 linhas, no repo)
+🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (102 linhas, no repo)
 
 Este é o coração do kit. Uma única função decide o estado e a prioridade de qualquer achado:
 
@@ -105,7 +105,7 @@ if (classico) {
 Antes disso, a função já trata os casos especiais: híbrido (ML-KEM com X25519) vira `pq-hibrido`, DSA e RSA com menos de 2048 bits viram `alta`, e AES-256/SHA-256 viram `ok`.
 
 Prompt:
-> Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Marque DSA e RSA < 2048 com `fraco_hoje: true`. Exporte também `ORDEM_PRIORIDADE`.
+> Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Marque DSA, RSA < 2048 e Diffie-Hellman curto (group1, DH < 2048) com `fraco_hoje: true`. Exporte também `ORDEM_PRIORIDADE`.
 >
 > Depois, a regra de Mosca no mesmo arquivo. `lePrazos(texto)` lê linhas `<trecho do local> <anos>` (prazo do dado, tipo `dado`) e `assinatura <trecho> <anos>` (vida da chave, tipo `assinatura`), com `#` de comentário; linha sem anos ou `assinatura` sem trecho é erro; o trecho é comparado sem diferenciar maiúsculas (exporte `casa(item, regra)`) e ordena do trecho mais comprido para o mais curto. `aplicaMosca(item, regras, {migracao, quebra, anoAtual})` só mexe em item `vulneravel`, sem `fraco_hoje`, com uso troca-de-chave ou cifra, cujo `local` contém o trecho de uma regra do tipo `dado`. Com X = anos do trecho, Y = migracao e Z = quebra − anoAtual: se X + Y > Z, fica alta com `mosca: 'atrasado'`; senão desce para media com `mosca: 'no-prazo'`. Com uso assinatura ou autenticação, só vale regra do tipo `assinatura` (o prazo do dado nunca sobe chave), e X é o tempo que a chave precisa valer: X + Y > Z sobe para alta com `mosca: 'atrasado'`; senão não muda (assinatura nunca desce). Escreva a conta no `motivo`. Não testado e já protegido nunca mudam.
 
@@ -246,7 +246,7 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 ```
 → `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
-Conferência sem internet: `./pqc teste` → `36/36 ok`. Com internet: `./pqc teste --rede` → `38/38 ok`.
+Conferência sem internet: `./pqc teste` → `37/37 ok`. Com internet: `./pqc teste --rede` → `39/39 ok`.
 
 ## 5. Agendamento e monitoramento
 
