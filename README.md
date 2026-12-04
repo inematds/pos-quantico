@@ -79,7 +79,7 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - O inventário é **local**: rode em cada servidor.
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
-- O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (o HPKE clássico usa só X25519/P-256), ou a API da sua plataforma.
+- O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.
 - Certificado pós-quântico ainda não está em produção na Web pública (o Chrome prefere Merkle Tree Certificates; o Let's Encrypt prevê produção em 2027). O kit não tenta trocar certificados.
 
 ## Como atualizar quando o sistema é antigo

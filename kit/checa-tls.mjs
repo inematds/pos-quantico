@@ -10,6 +10,7 @@
 // Só faz o aperto de mão TLS; não envia nenhuma requisição HTTP.
 
 import tls from 'node:tls';
+import net from 'node:net';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { classifica } from './lib/classifica.mjs';
@@ -25,7 +26,7 @@ try { crypto.generateKeyPairSync('ml-kem-768'); } catch { clientePq = false; }
 function aperto(host, porta, grupos) {
   return new Promise((ok) => {
     let fim = false;
-    const s = tls.connect({ host, port: porta, servername: host, ecdhCurve: grupos, timeout: 8000, rejectUnauthorized: false }, () => {
+    const s = tls.connect({ host, port: porta, servername: net.isIP(host) ? undefined : host, ecdhCurve: grupos, timeout: 8000, rejectUnauthorized: false }, () => {
       const ek = s.getEphemeralKeyInfo() || {}; const cifra = s.getCipher()?.name || '';
       // TLS 1.2 sem grupo nomeado: DHE = Diffie-Hellman; sem efêmera nenhuma = RSA transportando a chave (o pior caso)
       const grupo = ek.name || (ek.type === 'DH' || /^DHE-/.test(cifra) ? `dh-${ek.size || '?'}` : /^ECDHE-/.test(cifra) ? 'ecdh' : 'rsa (transporte de chave)');

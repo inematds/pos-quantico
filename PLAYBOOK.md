@@ -15,6 +15,13 @@ Você vai construir um comando, `./pqc diagnostico`, que entrega um relatório d
 ```
 
 Termos usados:
+- **NIST:** o órgão de padrões dos EUA que escolheu os algoritmos pós-quânticos.
+- **RSA:** a fechadura clássica baseada em fatorar números grandes. **Curva elíptica** (ECDH, ECDSA, X25519, Ed25519) é a outra família clássica. Um computador quântico grande quebra as duas.
+- **TLS:** o protocolo do cadeado do navegador (HTTPS). **SSH:** o acesso remoto a servidores; `sshd_config` é a configuração do servidor SSH.
+- **KEM:** mecanismo para combinar uma chave. "Encapsular" gera uma chave secreta e um pacote que só o dono da chave privada abre.
+- **PEM:** arquivo de chave ou certificado em texto (`-----BEGIN …`). **GPG:** ferramenta de cifra e assinatura de e-mails e arquivos.
+- **SLH-DSA:** assinatura pós-quântica baseada só em hash, a reserva do ML-DSA.
+- **Salt:** valor público misturado na derivação da chave para amarrá-la àquela troca.
 - **ML-KEM**: padrão do NIST para combinar uma chave secreta (troca de chave). Substitui RSA-OAEP e ECDH.
 - **ML-DSA**: padrão do NIST para assinatura. Substitui RSA, ECDSA e Ed25519.
 - **Híbrido**: clássico e pós-quântico juntos. Para abrir, o atacante precisa quebrar os dois.
@@ -24,7 +31,7 @@ Termos usados:
 - **OAEP:** o modo padrão de cifrar com RSA. Onde aparece, há cifra RSA.
 - **HKDF:** função que transforma segredos em uma chave de tamanho certo.
 - **AES-256-GCM:** cifra simétrica que também detecta adulteração. Não precisa trocar.
-- **HPKE (RFC 9180):** formato padronizado de "cifrar para a chave pública de alguém". Em produção, use HPKE **com KEM híbrido ou ML-KEM** no lugar do formato da demo (o HPKE clássico usa só X25519/P-256).
+- **HPKE (RFC 9180):** formato padronizado de "cifrar para a chave pública de alguém". Em produção, use HPKE **com KEM híbrido ou ML-KEM** no lugar do formato da demo (as suítes clássicas do HPKE, com X25519, X448 ou curvas P, não protegem contra o quântico).
 - **Regra de Mosca:** se o tempo que o dado precisa ficar secreto, somado ao tempo da migração, passa do tempo até a quebra, você já está atrasado.
 - **ESM:** módulo JavaScript moderno (`import`/`export`, arquivo `.mjs`).
 - **stdout/stderr:** as duas saídas de texto de um comando, a normal e a de mensagens. Alguns comandos escrevem a versão na segunda.
@@ -37,7 +44,7 @@ Termos usados:
 | Node | 24.7 ou mais novo (testado no 24.22.3) | `node -e 'require("crypto").generateKeyPairSync("ml-kem-768")' && echo ok` → `ok` |
 | OpenSSH | qualquer (9.0+ para ver híbrido) | `ssh -Q kex \| grep -E 'mlkem\|sntrup'` |
 | openssl | qualquer (só nos testes) | `openssl version` |
-| bash, Python 3 | do sistema | |
+| bash | do sistema | `bash --version \| head -1` → `GNU bash …` |
 
 Custo: R$ 0. Não usa API nem modelo. Testado em Ubuntu 24.04 (OpenSSL 3.0.13, OpenSSH 9.6), em 03/12/2026.
 
@@ -67,11 +74,11 @@ pos-quantico/
 
 ## 4. Passos
 
-Os arquivos grandes estão no repositório. Há dois caminhos:
-- **Copiar:** clonar o repositório do kit (`git clone <URL-do-repo>`) e conferir passo a passo.
-- **Construir com agente:** usar o prompt de cada passo. O arquivo do repo serve de gabarito: compare o seu com o dele.
+Há dois caminhos. Escolha um:
+- **Construir com agente (padrão deste playbook):** comece pelo passo 1 e use o prompt de cada passo. O arquivo do repo serve de gabarito.
+- **Copiar:** em vez do passo 1, rode `git clone <URL-do-repo> pos-quantico && cd pos-quantico`. Pule os prompts e rode só as conferências.
 
-Os passos 4, 5 e 8 precisam de internet (eles conectam em cloudflare.com e github.com).
+Os passos 4, 5 e 8 conectam em cloudflare.com e github.com. Sem internet, use a conferência local do passo 10 (servidores TLS em 127.0.0.1).
 
 ### Passo 1: criar a pasta
 🧠 você
@@ -122,7 +129,7 @@ const roda = (cmd, a) => { const r = spawnSync(cmd, a, { encoding: 'utf8', timeo
 Conferência: `node kit/inventario.mjs --saida /tmp/inv.json` → `inventário: N itens · alta X · média Y → /tmp/inv.json`
 
 ### Passo 4: checagem de TLS
-🤖 Claude Code · arquivo `kit/checa-tls.mjs` (56 linhas, no repo)
+🤖 Claude Code · arquivo `kit/checa-tls.mjs` (60 linhas, no repo)
 
 A ideia é oferecer **só** o grupo híbrido. Se o aperto de mão fechar, o servidor é pós-quântico. Se não fechar, tente o clássico para separar "servidor clássico" de "sem conexão".
 
@@ -214,14 +221,23 @@ printf 'Host *\n KexAlgorithms mlkem768x25519-sha256\n' > /tmp/c && ssh -G -F /t
 → `Bad SSH2 KexAlgorithms`. Isso prova que a escolha da linha certa importa.
 
 ### Passo 10: os testes
-🤖 Claude Code · arquivo `testes/rodar.sh` (77 linhas, no repo)
+🤖 Claude Code · arquivo `testes/rodar.sh` (90 linhas, no repo)
 
 Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados RSA e EC, e código com `publicEncrypt`, `createECDH`, `RS256` e `ML-KEM`. Depois conferem a classificação, os casos `nao-testado`, a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura e o relatório.
 
 Prompt:
 > Crie `testes/rodar.sh`. Use `mktemp -d` com `trap` para apagar a pasta no fim. Gere chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados autoassinados RSA-2048 e EC P-256, e um código JS com publicEncrypt, createECDH e RS256, um .py com ML-KEM e um node_modules/ que deve ser ignorado. Rode o inventário com `--sem-sistema` e confira a prioridade de cada item. Confira também `nao-testado` em host inexistente (TLS e SSH), a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura válida, a assinatura de arquivo alterado e as seções do relatório. Com `--rede`, confira que cloudflare.com e github.com dão `pq-hibrido`. Imprima `N/T ok` e saia com código diferente de zero se algo falhar.
 
-Inclua também os servidores TLS locais (`testes/servidor-tls.mjs`, no repo): cinco modos em 127.0.0.1 (X25519MLKEM768, SecP256r1MLKEM768, X25519, TLS 1.2 com RSA e TLS 1.2 com DHE). Com eles, o caminho "vulnerável" do checa-tls é testado sem internet.
+Antes, crie os servidores TLS locais (`testes/servidor-tls.mjs`, 20 linhas, no repo). Prompt:
+> Crie `testes/servidor-tls.mjs <cert.pem> <key.pem> <porta>`. Ele sobe 5 servidores `tls.createServer` em 127.0.0.1, nas portas porta+0 a porta+4: `ecdhCurve:'X25519MLKEM768'`, `ecdhCurve:'SecP256r1MLKEM768'`, `ecdhCurve:'X25519'`, `{maxVersion:'TLSv1.2', ciphers:'AES256-GCM-SHA384'}` (RSA transporta a chave) e `{maxVersion:'TLSv1.2', ciphers:'DHE-RSA-AES256-GCM-SHA384', dhparam:'auto'}`. Imprime `pronto` quando os 5 estiverem ouvindo e sai sozinho em 60 s.
+
+Conferência sem internet do checa-tls:
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/k.pem -subj /CN=localhost -days 2 -out /tmp/c.pem 2>/dev/null
+node testes/servidor-tls.mjs /tmp/c.pem /tmp/k.pem 28440 & sleep 1
+node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/null
+```
+→ `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
 Conferência sem internet: `./pqc teste` → `24/24 ok`. Com internet: `./pqc teste --rede` → `26/26 ok`.
 
