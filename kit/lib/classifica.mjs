@@ -65,18 +65,22 @@ export function lePrazos(texto) {
     if (!l) continue;
     const m = l.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)$/);
     if (!m) throw new Error(`linha inválida no arquivo de prazos: "${linha.trim()}" (formato: <trecho do local> <anos>)`);
+    if (/^assinatura$/i.test(m[1].trim())) throw new Error(`linha inválida no arquivo de prazos: "${linha.trim()}" (falta o trecho: assinatura <trecho do local> <anos>)`);
     const a = m[1].trim().match(/^assinatura\s+(.+)$/i);
-    regras.push({ tipo: a ? 'assinatura' : 'dado', trecho: (a ? a[1] : m[1]).trim(), anos: Number(m[2].replace(',', '.')) });
+    regras.push({ tipo: a ? 'assinatura' : 'dado', trecho: (a ? a[1] : m[1]).trim().toLowerCase(), anos: Number(m[2].replace(',', '.')), linha: linha.trim() });
   }
   return regras.sort((a, b) => b.trecho.length - a.trecho.length); // o trecho mais específico vence
 }
+
+// o trecho é comparado sem diferenciar maiúsculas
+export const casa = (item, r) => String(item.local).toLowerCase().includes(r.trecho);
 
 export function aplicaMosca(item, regras, { migracao, quebra, anoAtual = new Date().getFullYear() }) {
   if (item.estado !== ESTADO.VULNERAVEL || item.fraco_hoje) return item;
   const kex = item.uso === 'troca-de-chave' || item.uso === 'cifra';
   const assin = item.uso === 'assinatura' || item.uso === 'autenticacao';
   if (!kex && !assin) return item;
-  const r = regras.find(r => r.tipo === (assin ? 'assinatura' : 'dado') && String(item.local).includes(r.trecho));
+  const r = regras.find(r => r.tipo === (assin ? 'assinatura' : 'dado') && casa(item, r));
   if (!r) return item;
   const X = r.anos, Y = migracao, Z = quebra - anoAtual;
   const conta = `X ${X} + Y ${Y} = ${X + Y} ${X + Y > Z ? '>' : '≤'} Z ${Z} (quebra em ${quebra})`;

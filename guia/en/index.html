@@ -393,7 +393,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 36 tests pass, and the kit measures real sites.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 38 tests pass, and the kit measures real sites.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -403,7 +403,7 @@
 
 <section id="resumo"><div class="wrap"><div class="col">
   <p class="kicker">In one sentence</p>
-  <p class="frase"><strong>You want your data to stay secret 10 years from now, not just today.</strong> RSA and elliptic curves are the locks that protect almost the whole internet. A large quantum computer will open both. This free kit does three things:</p>
+  <p class="frase"><strong>You want your data to stay secret for many years, not just today.</strong> RSA and elliptic curves are the locks that protect almost the whole internet. A large quantum computer will open both. This free kit does three things:</p>
   <ul class="tres-j">
     <li><b>looks for</b> where you use these locks: sites, remote access to servers (SSH), files and code;</li>
     <li><b>measures</b> what is already protected by the new lock, the post-quantum one;</li>
@@ -586,7 +586,7 @@
       <tr><th>Medical records, legal cases, trade secrets</th><td>already behind, at the top</td><td>20 years or more</td><td>20 + 2 = 22, exceeds 4</td></tr>
       <tr><th>Contracts, payroll, personal data (LGPD, Brazil's data-protection law)</th><td>already behind, at the top</td><td>5 to 10 years</td><td>even at the minimum, 5 + 2 = 7 exceeds 4</td></tr>
       <tr><th>Shopping cart, login session</th><td>can wait for the normal cycle</td><td>days, up to 1 year</td><td>1 + 2 = 3, does not exceed 4</td></tr>
-      <tr><th>The company's root certificate (internal CA), a device's firmware</th><td>"assinatura" that moves to the top</td><td>as long as the key needs to stay valid, for example 15 years</td><td>15 + 2 = 17, exceeds 4</td></tr>
+      <tr><th>The company's root certificate (internal CA), a device's firmware</th><td>signature that rises to the top</td><td>as long as the key needs to stay valid, for example 15 years</td><td>15 + 2 = 17, exceeds 4</td></tr>
     </tbody>
   </table>
   </div>
@@ -594,7 +594,7 @@
     <div class="bloco">
       <h3>What the kit does with this calculation</h3>
       <ul class="lista sim">
-        <li><div><strong>The AI asks for the X of each site, server, and folder.</strong><span>You answer in years, in your own words: "the clinic's site, 25; the store, 1". And, separately, how long each signing key stays valid: "the root certificate, 15". These are two different windows, and the kit does not mix one with the other.</span></div></li>
+        <li><div><strong>The AI asks for the X of each site, server, and folder.</strong><span>You answer in years, in your own words: "the clinic's site, 25; the store, 1". And, separately, how long each signing key stays valid: "the root certificate, 15". These are two different windows, and the kit does not mix one with the other. A device's key is only included if it appears in the folders you point the kit to.</span></div></li>
         <li><div><strong>What is already behind moves to the top.</strong><span>Among the urgent items, these come first, with the calculation written next to them.</span></div></li>
         <li><div><strong>Short-lived data drops to the normal cycle.</strong><span>Only when you gave the window and the math works out. A key exchange with no answer stays urgent; a signature with no answer stays in the normal cycle.</span></div></li>
       </ul>
@@ -749,7 +749,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>36</b><span>tests pass: keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
+    <div class="numero"><b>38</b><span>tests pass: keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>

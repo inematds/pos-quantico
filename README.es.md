@@ -65,7 +65,7 @@ Sin bibliotecas que instalar: usa Node 24.7+ (que trae OpenSSL 3.5, con ML-KEM y
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 34/34 ok (con --rede: 36/36)
+./pqc teste          # → 36/36 ok (con --rede: 38/38)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -83,7 +83,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `modelos/plano-migracao.md` | plan en 5 fases (0 a 4) con la regla de Mosca y los plazos del NIST (en portugués) |
 | `modelos/segredo.exemplo.txt` | modelo de `segredo.txt`: por cuántos años el dato de cada sitio, servidor o carpeta necesita permanecer secreto (la X de la regla de Mosca; comentarios en portugués) |
 | `modelos/perguntas-fornecedor.md` | correo listo para banco, nube, VPN y ERP, con tabla para evaluar la respuesta (en portugués) |
-| `testes/rodar.sh` | 36 pruebas: 34 sin internet (incluyendo 5 servidores TLS locales: híbrido, híbrido NIST, X25519, TLS 1.2 RSA y DHE; más 10 de la regla de Mosca) + 2 con `--rede` |
+| `testes/rodar.sh` | 38 pruebas: 36 sin internet (incluyendo 5 servidores TLS locales: híbrido, híbrido NIST, X25519, TLS 1.2 RSA y DHE; más 12 de la regla de Mosca) + 2 con `--rede` |
 
 ## Cómo leer el resultado
 
@@ -105,7 +105,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Paso | Comando | Quién |
 |---|---|---|---|
 | 1 | Entender el problema y el orden de la migración | leer [ROADMAP.md](ROADMAP.md) (en portugués) | 🧠 |
-| 2 | Comprobar si el entorno mide PQ (Node 24.7+) y si el kit funciona | `./pqc teste` → `34/34 ok` (con `--rede`: `36/36`) | ⚙️ |
+| 2 | Comprobar si el entorno mide PQ (Node 24.7+) y si el kit funciona | `./pqc teste` → `36/36 ok` (con `--rede`: `38/38`) | ⚙️ |
 | 3 | Ver en la práctica qué cambia en el código y en el tamaño de las claves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir qué dato necesita permanecer secreto, y por cuánto tiempo | completar la fase 0 de `modelos/plano-migracao.md` y copiar `modelos/segredo.exemplo.txt` a `segredo.txt`, con la X de cada objetivo | 🧠 |
 | 5 | Diagnóstico de cada máquina, sitio, servidor SSH y repositorio | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (usa `segredo.txt` automáticamente; `--migracao` y `--quebra` cambian la Y y el año de la ruptura) | ⚙️ |

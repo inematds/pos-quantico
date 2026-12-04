@@ -65,7 +65,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 34/34 ok (with --rede: 36/36)
+./pqc teste          # → 36/36 ok (with --rede: 38/38)
 ./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
 ```
 
@@ -83,7 +83,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | `modelos/plano-migracao.md` | 5-phase plan (0 to 4) with Mosca's rule and the NIST deadlines |
 | `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 36 tests: 34 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA, and DHE; plus 10 for Mosca's rule) + 2 with `--rede` |
+| `testes/rodar.sh` | 38 tests: 36 without internet (including 5 local TLS servers: hybrid, NIST hybrid, X25519, TLS 1.2 RSA, and DHE; plus 12 for Mosca's rule) + 2 with `--rede` |
 
 ## How to read the result
 
@@ -105,7 +105,7 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `34/34 ok` (with `--rede`: `36/36`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `36/36 ok` (with `--rede`: `38/38`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
 | 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
 | 5 | Diagnostic of each machine, site, SSH server, and repository | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (uses `segredo.txt` on its own; `--migracao` and `--quebra` change the Y and the break year) | ⚙️ |

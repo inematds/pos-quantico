@@ -15,11 +15,13 @@ Regra de Mosca: se **X + Y > Z**, você já está atrasado.
 - **Y** = anos que a migração vai levar
 - **Z** = anos até alguém conseguir quebrar RSA/ECC (ninguém sabe; planeje com 2030–2035, o prazo do NIST)
 
-| Dado | Exemplo | Secreto por (X) | Prioridade |
-|---|---|---|---|
-| Prontuário, processo judicial, segredo industrial | clínica, advocacia, P&D | 20+ anos | 🔴 |
-| Dados pessoais (LGPD), contratos, folha | quase todo mundo | 5–10 anos | 🟡 |
-| Sessão de login, cache, logs de 30 dias | sites | dias | ⚪ |
+Exemplos com Y = 2 anos e quebra em 2030 (em 2026, Z = 4), a mesma conta que o relatório faz:
+
+| Dado | Exemplo | Secreto por (X) | X + Y > Z? | No relatório |
+|---|---|---|---|---|
+| Prontuário, processo judicial, segredo industrial | clínica, advocacia, P&D | 20+ anos | 22 > 4 | 🔴 já atrasado |
+| Dados pessoais (LGPD), contratos, folha | quase todo mundo | 5–10 anos | 7 a 12 > 4 | 🔴 já atrasado |
+| Sessão de login, cache, logs de 30 dias | sites | dias | 2 ≤ 4 | 🟡 ciclo normal |
 
 Preencha para o seu caso:
 

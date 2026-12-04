@@ -65,7 +65,7 @@ pos-quantico/
 ├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
 ├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt
-├── testes/rodar.sh             36 testes (2 deles com --rede)
+├── testes/rodar.sh             38 testes (2 deles com --rede)
 ├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
 ├── saida/                      relatórios gerados (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
@@ -90,7 +90,7 @@ git init && printf 'saida/\nnode_modules/\n' > .gitignore
 Conferência: `ls` → `configs  kit  modelos  testes`
 
 ### Passo 2: a regra de prioridade
-🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (95 linhas, no repo)
+🤖 Claude Code · arquivo `kit/lib/classifica.mjs` (99 linhas, no repo)
 
 Este é o coração do kit. Uma única função decide o estado e a prioridade de qualquer achado:
 
@@ -107,7 +107,7 @@ Antes disso, a função já trata os casos especiais: híbrido (ML-KEM com X2551
 Prompt:
 > Crie `kit/lib/classifica.mjs` (ESM, sem dependências). Exporte `classifica({algoritmo, uso, bits})`, que devolve `{estado, prioridade, motivo}`. Estados: pos-quantico, pq-hibrido, vulneravel, nao-testado, ok. Regras: nome com mlkem/sntrup/kyber junto de x25519/p256 = pq-hibrido; ML-KEM/ML-DSA/SLH-DSA = pos-quantico; DSA ou RSA < 2048 = vulneravel/alta; RSA, ECDSA, ECDH, Ed25519, X25519 e DH com uso troca-de-chave ou cifra = vulneravel/alta; o mesmo com assinatura ou autenticação = vulneravel/media; AES-256/ChaCha20/SHA-2/SHA-3 = ok; o resto = nao-testado. Atenção: Ed25519 é tão vulnerável quanto RSA. Marque DSA e RSA < 2048 com `fraco_hoje: true`. Exporte também `ORDEM_PRIORIDADE`.
 >
-> Depois, a regra de Mosca no mesmo arquivo. `lePrazos(texto)` lê linhas `<trecho do local> <anos>` (prazo do dado, tipo `dado`) e `assinatura <trecho> <anos>` (vida da chave, tipo `assinatura`), com `#` de comentário; linha sem anos é erro e ordena do trecho mais comprido para o mais curto. `aplicaMosca(item, regras, {migracao, quebra, anoAtual})` só mexe em item `vulneravel`, sem `fraco_hoje`, com uso troca-de-chave ou cifra, cujo `local` contém o trecho de uma regra do tipo `dado`. Com X = anos do trecho, Y = migracao e Z = quebra − anoAtual: se X + Y > Z, fica alta com `mosca: 'atrasado'`; senão desce para media com `mosca: 'no-prazo'`. Com uso assinatura ou autenticação, só vale regra do tipo `assinatura` (o prazo do dado nunca sobe chave), e X é o tempo que a chave precisa valer: X + Y > Z sobe para alta com `mosca: 'atrasado'`; senão não muda (assinatura nunca desce). Escreva a conta no `motivo`. Não testado e já protegido nunca mudam.
+> Depois, a regra de Mosca no mesmo arquivo. `lePrazos(texto)` lê linhas `<trecho do local> <anos>` (prazo do dado, tipo `dado`) e `assinatura <trecho> <anos>` (vida da chave, tipo `assinatura`), com `#` de comentário; linha sem anos ou `assinatura` sem trecho é erro; o trecho é comparado sem diferenciar maiúsculas (exporte `casa(item, regra)`) e ordena do trecho mais comprido para o mais curto. `aplicaMosca(item, regras, {migracao, quebra, anoAtual})` só mexe em item `vulneravel`, sem `fraco_hoje`, com uso troca-de-chave ou cifra, cujo `local` contém o trecho de uma regra do tipo `dado`. Com X = anos do trecho, Y = migracao e Z = quebra − anoAtual: se X + Y > Z, fica alta com `mosca: 'atrasado'`; senão desce para media com `mosca: 'no-prazo'`. Com uso assinatura ou autenticação, só vale regra do tipo `assinatura` (o prazo do dado nunca sobe chave), e X é o tempo que a chave precisa valer: X + Y > Z sobe para alta com `mosca: 'atrasado'`; senão não muda (assinatura nunca desce). Escreva a conta no `motivo`. Não testado e já protegido nunca mudam.
 
 Conferência:
 ```bash
@@ -175,10 +175,10 @@ log=$(timeout 15 ssh -vv ... "$host" true 2>&1 | tr -d '\r\"')
 Conferência: `kit/checa-ssh.sh github.com >/dev/null` → `pq-hibrido   github.com:22   sntrup761x25519-sha512@openssh.com …`
 
 ### Passo 6: o relatório
-🤖 Claude Code · arquivo `kit/relatorio.mjs` (103 linhas, no repo)
+🤖 Claude Code · arquivo `kit/relatorio.mjs` (108 linhas, no repo)
 
 Prompt:
-> Crie `kit/relatorio.mjs`. Ele lê N arquivos JSON com `kit:"pos-quantico"`, junta os `itens` e gera Markdown com: placar (alta, média, já PQ/híbrido, não testado), "como ler", ferramentas da máquina (de `capacidade`), uma tabela por prioridade (tipo, onde, algoritmo, estado, por quê) e "O que fazer", com uma ação por tipo de achado (ferramenta, tls, ssh, sshd-kex, ssh-host-key, ssh-chave-usuario, ssh-authorized-keys, certificado, gpg, codigo). Use a opção `--saida`. Com `--segredo arq` (mais `--migracao`, padrão 2, e `--quebra`, padrão 2030), aplique `aplicaMosca` em cada item antes de ordenar, ponha os atrasados e os `fraco_hoje` primeiro dentro da alta e escreva uma linha de resumo com X, Y, Z e as contagens. Sem `--segredo`, a saída fica igual à de antes.
+> Crie `kit/relatorio.mjs`. Ele lê N arquivos JSON com `kit:"pos-quantico"`, junta os `itens` e gera Markdown com: placar (alta, média, já PQ/híbrido, não testado), "como ler", ferramentas da máquina (de `capacidade`), uma tabela por prioridade (tipo, onde, algoritmo, estado, por quê) e "O que fazer", com uma ação por tipo de achado (ferramenta, tls, ssh, sshd-kex, ssh-host-key, ssh-chave-usuario, ssh-authorized-keys, certificado, gpg, codigo). Use a opção `--saida`. Com `--segredo arq` (mais `--migracao`, padrão 2, e `--quebra`, padrão 2030), aplique `aplicaMosca` em cada item antes de ordenar, ponha os atrasados e os `fraco_hoje` primeiro dentro da alta e escreva uma linha de resumo com X, Y, Z e as contagens, mais um aviso com as linhas do arquivo de prazos que não casaram com nenhum alvo. Sem `--segredo`, a saída fica igual à de antes.
 
 Conferência: `node kit/relatorio.mjs /tmp/inv.json | head -3` → `# Relatório de migração pós-quântica`
 
@@ -246,7 +246,7 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 ```
 → `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
-Conferência sem internet: `./pqc teste` → `34/34 ok`. Com internet: `./pqc teste --rede` → `36/36 ok`.
+Conferência sem internet: `./pqc teste` → `36/36 ok`. Com internet: `./pqc teste --rede` → `38/38 ok`.
 
 ## 5. Agendamento e monitoramento
 

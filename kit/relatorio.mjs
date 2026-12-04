@@ -5,7 +5,7 @@
 // --segredo liga a regra de Mosca: quanto tempo o dado de cada alvo precisa ficar secreto.
 
 import fs from 'node:fs';
-import { ORDEM_PRIORIDADE, lePrazos, aplicaMosca } from './lib/classifica.mjs';
+import { ORDEM_PRIORIDADE, lePrazos, aplicaMosca, casa } from './lib/classifica.mjs';
 
 const args = process.argv.slice(2);
 let saida = null, segredo = null, migracao = 2, quebra = 2030; const arqs = [];
@@ -43,7 +43,7 @@ const ACAO = {
   'ssh-chave-usuario': 'Assinatura não sofre "colher agora": trocar RSA por Ed25519 hoje para higiene, e por ML-DSA quando o OpenSSH suportar.',
   'ssh-authorized-keys': 'Revisar quem tem acesso; remover chaves RSA < 3072 e DSA.',
   'certificado': 'Certificados PQ ainda não existem na Web pública. Manter RSA-2048+/ECDSA, encurtar validade e automatizar renovação (ACME) para trocar rápido quando ML-DSA chegar.',
-  'gpg': 'Chave GPG de CIFRA é prioridade: o que foi cifrado com ela pode ser aberto no futuro. Não usar para dados de vida longa; avaliar GnuPG 2.5+ com Kyber.',
+  'gpg': 'Chave GPG de CIFRA: o que foi cifrado com ela pode ser aberto no futuro. Não usar para dados de vida longa; avaliar GnuPG 2.5+ com Kyber.',
   'codigo': 'Ver kit/demo-pqc.mjs: substituir RSA-OAEP/ECDH por KEM híbrido (X25519 + ML-KEM-768). Assinaturas: planejar ML-DSA-65.',
 };
 
@@ -60,9 +60,14 @@ L.push(`| **${prio.alta || 0}** | ${prio.media || 0} | ${(cont['pos-quantico'] |
 L.push('');
 if (regras) {
   const atrasado = itens.filter(i => i.mosca === 'atrasado').length, noPrazo = itens.filter(i => i.mosca === 'no-prazo').length;
-  const semX = itens.filter(i => i.estado === 'vulneravel' && !i.fraco_hoje && ['troca-de-chave', 'cifra', 'assinatura', 'autenticacao'].includes(i.uso) && !i.mosca && !regras.some(r => r.tipo === (['assinatura', 'autenticacao'].includes(i.uso) ? 'assinatura' : 'dado') && String(i.local).includes(r.trecho))).length;
+  const semX = itens.filter(i => i.estado === 'vulneravel' && !i.fraco_hoje && ['troca-de-chave', 'cifra', 'assinatura', 'autenticacao'].includes(i.uso) && !i.mosca && !regras.some(r => r.tipo === (['assinatura', 'autenticacao'].includes(i.uso) ? 'assinatura' : 'dado') && casa(i, r))).length;
+  const semAlvo = regras.filter(r => !itens.some(i => casa(i, r)));
   L.push(`**Regra de Mosca** (X + Y > Z = já atrasado) com Y = ${migracao} ano(s) de migração e quebra em ${quebra} (Z = ${quebra - new Date().getFullYear()} anos; ninguém sabe a data, o NIST planeja com 2030–2035): **${atrasado}** já atrasado(s), ${noPrazo} cabe(m) no ciclo normal porque o dado é de vida curta, ${semX} sem prazo informado (ficam na prioridade pelo tipo). Prazos em \`${segredo}\`.`);
   L.push('');
+  if (semAlvo.length) {
+    L.push(`> ⚠️ **${semAlvo.length} linha(s) do arquivo de prazos não casaram com nenhum alvo** (erro de digitação, ou o alvo não foi medido): ${semAlvo.map(r => '`' + r.linha + '`').join(', ')}`);
+    L.push('');
+  }
 }
 L.push('> **Como ler:** *alta* = troca de chave ou cifra clássica. O dado que passa por ali hoje pode ser guardado e aberto no futuro ("colher agora, decifrar depois"). *média* = assinatura/autenticação clássica: só cai quando o atacante tiver a máquina no momento do ataque, então entra no ciclo normal de troca até 2030. *não testado* nunca conta como bom nem como ruim.' + (regras ? ' Com a regra de Mosca ligada, a troca de chave cujo dado é de vida curta (X + Y ≤ Z) desce para *média*, e a que já está atrasada (X + Y > Z) vem no topo da *alta*. Chave de assinatura com linha `assinatura` que precisa valer além da quebra também sobe para *alta*; assinatura nunca desce.' : ''));
 L.push('');
