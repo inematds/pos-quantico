@@ -615,21 +615,22 @@
   </div>
   <div class="questao" id="quem-troca">
   <h3 class="q-tit"><span>3</span>O banco vai me avisar? Quem troca o quê?</h3>
-  <p class="sub">Não existe um kit oficial do governo para baixar. Existem ordens para o próprio governo americano e listas do que comprar. No Brasil, o Banco Central diz que estuda o tema e ainda não tem regra (conferido em 04/12/2026).</p>
+  <p class="sub"><b>Provavelmente não vai avisar, e não precisa.</b> A troca acontece sem você perceber, numa atualização do app ou do navegador. Se alguém mandar mensagem pedindo para você "ativar" algo, é golpe. E não existe um kit oficial do governo para baixar: existem ordens para o próprio governo americano e listas do que comprar.</p>
   <div class="duas">
     <div class="bloco">
       <h3>O que o governo dos EUA pede</h3>
       <ul class="lista">
-        <li><div><strong>Prazo para os sistemas sensíveis do governo.</strong><span>Ordem de 22/06/2026: trocar a troca de chave até o fim de 2030 e as assinaturas até o fim de 2031. Vale para órgãos federais e fornecedores do governo americano, não para empresas brasileiras.</span></div></li>
+        <li><div><strong>Prazo para os sistemas sensíveis do governo.</strong><span>Ordem de 22/06/2026: os órgãos federais trocam a troca de chave até o fim de 2030 e as assinaturas até o fim de 2031. Para os fornecedores do governo, a mesma ordem pede uma regra de contratação, ainda em proposta. Nada disso vale para empresas brasileiras.</span></div></li>
         <li><div><strong>Inventário obrigatório.</strong><span>Cada órgão tem de listar onde usa criptografia. É o que o kit faz, em escala pequena.</span></div></li>
-        <li><div><strong>Lista de compras.</strong><span>Em nuvem, software web, rede e proteção de computadores já existe opção pós-quântica, e o governo só compra essa (CISA, janeiro de 2026).</span></div></li>
+        <li><div><strong>Lista de compras.</strong><span>A agência de cibersegurança dos EUA (CISA) publicou, em janeiro de 2026, os tipos de produto que já têm opção pós-quântica: nuvem, software web, rede e proteção de computadores. Nesses tipos, o governo só compra essa.</span></div></li>
         <li><div><strong>O que ainda vem.</strong><span>O guia oficial do que esse inventário deve conter, previsto para por volta de março de 2027.</span></div></li>
+        <li><div><strong>E no Brasil?</strong><span>Em março de 2026 o Banco Central disse que estuda o tema. Não achamos nenhuma regra até 04/12/2026.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
       <h3>Como vai ser na prática</h3>
       <ul class="lista sim">
-        <li><div><strong>Banco e grandes sites trocam do lado deles.</strong><span>Você só mantém o app e o navegador atualizados. Ninguém vai pedir para você "ativar" nada: mensagem assim é golpe.</span></div></li>
+        <li><div><strong>Banco e grandes sites trocam do lado deles, sem aviso.</strong><span>Você só mantém o app e o navegador atualizados. Ninguém vai pedir para você "ativar" nada: mensagem assim é golpe.</span></div></li>
         <li><div><strong>Navegador, celular e nuvem já trocam sozinhos.</strong><span>Google e Cloudflare já usam o cadeado híbrido (medido em 03/12/2026).</span></div></li>
         <li><div><strong>O que é da empresa não troca sozinho.</strong><span>Servidor próprio, VPN, acesso remoto, sistemas internos e contratos com fornecedores. É aí que entra o kit.</span></div></li>
       </ul>
@@ -659,8 +660,9 @@
         <li><div><strong>Trocar certificados.</strong><span>Certificado pós-quântico para sites ainda não está à venda; a previsão é 2027.</span></div></li>
         <li><div><strong>Revisar todo o seu código.</strong><span>Ele acha os usos comuns por busca de texto, mas não substitui uma revisão.</span></div></li>
         <li><div><strong>Achar sozinho tudo o que existe na sua rede.</strong><span>Ele mede o que você aponta: sites, servidores e pastas.</span></div></li>
-        <li><div><strong>Ver por dentro de aparelhos e programas fechados.</strong><span>VPN de fábrica, firewall, roteador e sistema de terceiro se confirmam pelo e-mail ao fornecedor.</span></div></li>
-        <li><div><strong>Medir e-mail e VPN.</strong><span>Hoje ele mede sites (HTTPS) e acesso remoto (SSH).</span></div></li>
+        <li><div><strong>Ver por dentro de aparelhos e programas fechados.</strong><span>A VPN (o túnel que liga você à rede da empresa), o firewall (o porteiro da rede), o roteador e o sistema de terceiro se confirmam pelo e-mail ao fornecedor.</span></div></li>
+        <li><div><strong>Medir todo tipo de e-mail e de VPN.</strong><span>Ele mede sites, acesso remoto (SSH) e serviços com cadeado direto. E-mail que só liga o cadeado no meio da conversa e VPNs como IPsec, WireGuard e OpenVPN ficam de fora.</span></div></li>
+        <li><div><strong>Acertar o SSH de um servidor novo a partir de um computador antigo.</strong><span>Se o seu computador tem uma versão antiga do SSH (como no Ubuntu 24.04), um servidor que já usa o cadeado novo mais recente pode aparecer como vulnerável. Na dúvida, meça de um computador atualizado.</span></div></li>
         <li><div><strong>Servir de certificado de conformidade.</strong><span>É um diagnóstico para orientar a troca, não um selo do governo.</span></div></li>
         <li><div><strong>Proteger o que já foi gravado.</strong><span>A troca protege daqui para frente.</span></div></li>
       </ul>

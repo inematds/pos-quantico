@@ -26,33 +26,36 @@ Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the
 
 ## What the government asks for, how it will work in practice, and what the kit does not do
 
+**Will the bank warn you?** Probably not, and it doesn't need to: the change comes in an update to the app, the browser, or its server. A message asking you to "enable quantum protection" is a scam.
+
 **There is no official kit to download.** The US government published orders for itself and lists of what to buy:
 
-- **Executive Order 14412 (22/06/2026):** sensitive government systems must replace key exchange by 31/12/2030 and signatures by 31/12/2031. It applies to federal agencies and suppliers to the US government, not to Brazilian companies.
-- **OMB M-26-15 (24/06/2026):** each agency makes an automatic inventory of where it uses cryptography (the "cryptographic bill of materials", CBOM). The kit does this on a small scale.
-- **CISA list (23/01/2026):** types of products that already have a post-quantum option (cloud, web software, network, computer protection). For these types, the government only buys what is post-quantum.
+- **Executive Order 14412 (22/06/2026):** federal agencies' high-value systems must switch their key exchange by 31/12/2030 and their signatures by 31/12/2031. For government suppliers, the order calls for a procurement rule (FAR) requiring post-quantum standards by 31/12/2030, still a proposal. None of this applies to Brazilian companies.
+- **OMB M-26-15 (24/06/2026):** each agency does an automatic inventory of where it uses cryptography (the "cryptographic bill of materials", CBOM). The kit does this on a small scale.
+- **CISA list (23/01/2026, under the earlier order, EO 14306 of 2025):** product types that already have a post-quantum option (cloud, web software, network, computer protection). For these types, the government only buys what is post-quantum.
 - **Statement of 02/12/2026** (NSA, CISA, the White House and the 8 companies): asks to speed up. It brings no new rule.
-- **What is still coming:** the official guide to the minimum CBOM content (NIST and CISA, expected around March 2027) and a CISA list with specific products.
-- **Brazil:** as of 04/12/2026 there is no Central Bank rule on the topic; the Central Bank says it is studying it.
+- **What is still coming:** the official guide on the minimum content of the CBOM (NIST and CISA, expected around March 2027) and a CISA list with specific products.
+- **Brazil:** in 03/2026 the Central Bank said it is studying the topic; we found no rule as of 04/12/2026.
 
 **In practice:**
 
 | Who | What happens | What you do |
 |---|---|---|
-| Bank, large websites, browser, phone, cloud | they switch on their side, by update (Google and Cloudflare already use the hybrid) | keep everything updated; ignore any message asking you to "turn on quantum protection" (it is a scam) |
-| Your company | your own server, VPN, remote access, internal systems and suppliers do **not** switch by themselves | inventory (the kit), plan, and press your suppliers |
+| Bank, large sites, browser, phone, cloud | they switch on their side, by update and without notifying the customer (Google and Cloudflare already use the hybrid) | keep everything updated; ignore any message asking you to "enable quantum protection" (it's a scam) |
+| Your company | your own server, VPN, remote access, internal systems and suppliers do **not** switch on their own | inventory (the kit), plan, and press your suppliers |
 
 **What the kit does not do:**
 
-- it does not change anything by itself: it only reads, and each change goes through your yes;
-- it does not find everything on the network by itself: it measures what you point to;
+- it changes nothing on its own: it only reads, and each change goes through your yes;
+- it does not discover everything on the network by itself: it measures what you point it to;
 - it cannot see inside closed devices and programs (factory VPN, firewall, HSM, firmware, third-party system): for these, use the email in `modelos/perguntas-fornecedor.md` (in Portuguese);
-- it measures direct HTTPS and SSH; it does not measure email (STARTTLS) or IPsec VPN;
-- it does not replace certificates (the post-quantum certificate for the public Web is expected in 2027);
-- it is not a certification of compliance with the US order or with FIPS;
+- it measures TLS directly on any port (sites, email 993/465, SSL VPN on 443) and SSH; it does not measure STARTTLS (587/25/143) or IPsec, WireGuard or OpenVPN VPN;
+- for SSH, it uses your machine's client: with OpenSSH < 9.9 (Ubuntu 24.04 ships 9.6), a server that only offers `mlkem768x25519` shows up as vulnerable; measure from a 9.9+ client;
+- it does not replace certificates (the post-quantum certificate for the public Web is planned for 2027);
+- it is not a certification of compliance with the American order or with FIPS;
 - it does not protect what has already been recorded: it protects from now on.
 
-Sources: [CISA, category list](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [order deadlines (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [order and M-26-15 (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare on the order](https://blog.cloudflare.com/post-quantum-eo-2026) · [Central Bank studies the topic (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
+Sources: [CISA, category list](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [order deadlines (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [OMB M-26-15 (official PDF)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) · [the order (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare on the order](https://blog.cloudflare.com/post-quantum-eo-2026) · [Central Bank studies the topic (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
 
 ---
 

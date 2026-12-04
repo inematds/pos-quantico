@@ -77,5 +77,6 @@ Ir para o [README](README.md) → "O processo, do início ao fim".
 - OpenSSH e pós-quântico: https://www.openssh.com/pq.html · notas do 10.0: https://www.openssh.com/txt/release-10.0
 - Resumo da versão final do IR 8547 (CSA): https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/
 - CISA, lista de categorias de produto com PQC (23/01/2026): https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president
-- Ordem executiva 14412 e OMB M-26-15 (junho de 2026): https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography · https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/
+- OMB M-26-15 (24/06/2026, PDF oficial): https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf
+- Ordem executiva 14412 (22/06/2026): https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography · https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/
 - Banco Central do Brasil estuda o tema, sem norma (Finsiders): https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/
