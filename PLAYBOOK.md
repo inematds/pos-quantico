@@ -85,7 +85,7 @@ pos-quantico/
 ├── testes/servidor-starttls.mjs SMTP, IMAP, POP3, Postgres falsos + contadores de conexão
 ├── saida/                      rodadas e historico.jsonl (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
-├── README.en.md · README.es.md · guia/ · FALHAS.md   tradução, página e registro de falhas (opcionais para o kit)
+├── README.en.md · README.es.md · guia/ · capa/ · .github/workflows/pages.yml · .nojekyll · FALHAS.md   tradução, página, publicação e registro de falhas (opcionais para o kit)
 └── .gitignore
 ```
 
@@ -93,9 +93,9 @@ pos-quantico/
 
 Há dois caminhos. Escolha um:
 - **Construir com agente (padrão deste playbook):** comece pelo passo 1 e use o prompt de cada passo. O arquivo do repo serve de gabarito.
-- **Copiar:** em vez do passo 1, rode `git clone <URL-do-repo> pos-quantico && cd pos-quantico`. Pule os prompts e rode só as conferências.
+- **Copiar:** em vez do passo 1, rode `git clone https://github.com/inematds/pos-quantico && cd pos-quantico`. Pule os prompts e rode só as conferências.
 
-Os passos 4, 5 e 8 conectam em cloudflare.com e github.com. Sem internet, use a conferência local do passo 10 (servidores TLS em 127.0.0.1).
+Os passos 4, 5 e 8 conectam em cloudflare.com e github.com, e a conferência do passo 13 em smtp.gmail.com. Sem internet, use a conferência local do passo 10 (servidores TLS em 127.0.0.1) e, para o STARTTLS, os testes do passo 14 (servidores falsos em 127.0.0.1).
 
 ### Passo 1: criar a pasta
 🧠 você
@@ -153,7 +153,7 @@ const roda = (cmd, a) => { const r = spawnSync(cmd, a, { encoding: 'utf8', timeo
 Conferência: `node kit/inventario.mjs --saida /tmp/inv.json` → `inventário: N itens · alta X · média Y → /tmp/inv.json`
 
 ### Passo 4: checagem de TLS
-🤖 Claude Code · arquivo `kit/checa-tls.mjs` (60 linhas, no repo)
+🤖 Claude Code · arquivo `kit/checa-tls.mjs` (neste passo, uns 60; no repo, 108 com o STARTTLS do passo 13)
 
 A ideia é oferecer **só** o grupo híbrido. Se o aperto de mão fechar, o servidor é pós-quântico. Se não fechar, tente o clássico para separar "servidor clássico" de "sem conexão".
 
@@ -177,7 +177,7 @@ nao-testado  nao-existe.invalid:443           ?
 ```
 
 ### Passo 5: checagem de SSH
-🤖 Claude Code · arquivo `kit/checa-ssh.sh` (38 linhas, no repo)
+🤖 Claude Code · arquivo `kit/checa-ssh.sh` (41 linhas, no repo)
 
 O script roda `ssh -vv` com `PreferredAuthentications=none`, `BatchMode=yes` e `UserKnownHostsFile=/dev/null`. Assim ele para antes do login e não grava nada. Depois lê a linha `kex: algorithm:`.
 
@@ -222,7 +222,7 @@ node kit/demo-pqc.mjs gerar /tmp/ch && echo oi > /tmp/a && node kit/demo-pqc.mjs
 → última linha `IGUAL`
 
 ### Passo 8: o comando único
-🤖 Claude Code · arquivo `pqc` (93 linhas no repo; neste passo, uns 55)
+🤖 Claude Code · arquivo `pqc` (96 linhas no repo; neste passo, uns 55)
 
 Prompt:
 > Crie o script bash `pqc` na raiz. Subcomandos: `diagnostico [--sites a,b] [--ssh h1,h2] [--codigo DIR] [--certs DIR] [--ssh-dir DIR]`, `site`, `ssh`, `demo` (gera chaves numa pasta temporária, cifra, decifra, assina, verifica e compara) e `teste`. Avise no stderr se o Node não tiver ML-KEM. Sem subcomando, mostre a ajuda.
@@ -302,7 +302,7 @@ Conferência: `node kit/checa-tls.mjs smtp://smtp.gmail.com:587` → `pq-hibrido
 🤖 Claude Code · arquivo `kit/auditoria.mjs` (205 linhas, no repo) e subcomandos no `pqc`
 
 Prompt:
-> Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` para o `checa-ssh.sh` usar `-F none`; (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem. No `pqc`, crie `descobre`, `auditoria` e `versao` (lê o `VERSION`). O `pqc auditoria` aceita `--escopo`, `--web`, `--sites`, `--ssh` (só para a auditoria), `--codigo`, `--ssh-dir`, `--sem-sistema` (auditoria e inventário), `--certs` (só inventário) e `--segredo`, `--migracao`, `--quebra` (só relatório); opção desconhecida sai com código 2. Cada rodada grava numa pasta nova `saida/AAAAMMDD-HHMMSS`, com sufixo `-2`, `-3`… se já existir (duas rodadas no mesmo segundo não podem se misturar); a pasta de saída muda com `PQC_SAIDA`. Ele roda auditoria, inventário e relatório e repassa o código 3. Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
+> Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` (no `checa-ssh.sh`, com essa variável, acrescente `-F none` ao `ssh`, para um ProxyJump do `~/.ssh/config` não levar a conexão a outro host); (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) acha a rodada anterior (a pasta mais recente de `saida/` que tem `auditoria.json`), guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas (O que eu tenho? O que está vulnerável? O que não consegui verificar? O que mudou desde a última auditoria?) e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem (a URL da API muda com `PQC_TELEGRAM_API`, que os testes usam). No `pqc`, crie `descobre`, `auditoria` e `versao` (lê o `VERSION`). O `pqc auditoria` aceita `--escopo`, `--web`, `--sites`, `--ssh` (só para a auditoria), `--codigo`, `--ssh-dir`, `--sem-sistema` (auditoria e inventário), `--certs` (só inventário) e `--segredo`, `--migracao`, `--quebra` (só relatório); opção desconhecida sai com código 2. Cada rodada grava numa pasta nova `saida/AAAAMMDD-HHMMSS`, com sufixo `-2`, `-3`… se já existir (duas rodadas no mesmo segundo não podem se misturar); a pasta de saída muda com `PQC_SAIDA`. Ele roda auditoria, inventário e relatório e repassa o código 3. Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
 
 Antes, crie `testes/servidor-starttls.mjs` (31 linhas, no repo). Prompt:
 > Crie servidores falsos em 127.0.0.1: SMTP (a resposta do EHLO em dois pedaços), IMAP, POP3, Postgres com `S`, Postgres com `N`, SMTP sem STARTTLS e TLS direto, todos com `X25519MLKEM768` ou, com o argumento `classico`, só `X25519`. Em 127.0.0.2 e 127.0.0.3, um servidor que só anota cada conexão num arquivo: é a prova de que o que está fora do escopo não recebe conexão.
