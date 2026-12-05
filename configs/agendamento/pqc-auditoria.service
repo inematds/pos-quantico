@@ -9,6 +9,8 @@
 # Código de saída 3 = regressão: o systemd marca a unidade como falha (veja OnFailure).
 [Unit]
 Description=Kit pós-quântico: auditoria periódica
+# Para disparar outra coisa na regressão (e-mail, script), descomente. Fica em [Unit], não em [Service]:
+# OnFailure=meu-aviso@%n.service
 
 [Service]
 Type=oneshot
@@ -18,5 +20,3 @@ TimeoutStartSec=30min
 # Telegram é opcional e fica desligado. Para ligar, com o SEU bot:
 # Environment=PQC_TELEGRAM_TOKEN=123:abc
 # Environment=PQC_TELEGRAM_CHAT=-100123
-# Para disparar outra coisa na regressão (e-mail, script):
-# OnFailure=meu-aviso@%n.service

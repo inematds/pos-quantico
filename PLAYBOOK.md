@@ -245,7 +245,7 @@ printf 'Host *\n KexAlgorithms mlkem768x25519-sha256\n' > /tmp/c && ssh -G -F /t
 → `Bad SSH2 KexAlgorithms`. Isso prova que a escolha da linha certa importa.
 
 ### Passo 10: os testes
-🤖 Claude Code · arquivo `testes/rodar.sh` (90 linhas, no repo)
+🤖 Claude Code · arquivo `testes/rodar.sh` (neste passo, uns 110; no repo, 261 com os testes dos passos 11 a 14)
 
 Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados RSA e EC, e código com `publicEncrypt`, `createECDH`, `RS256` e `ML-KEM`. Depois conferem a classificação, os casos `nao-testado`, a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura e o relatório.
 
@@ -296,10 +296,10 @@ node kit/descobre.mjs --sem-sistema --ssh-dir /tmp/sshvazio --codigo /tmp/d --sa
 Prompt:
 > No `checa-tls.mjs`, aceite `smtp://`, `imap://`, `pop3://` e `postgres://`, e use o STARTTLS sozinho nas portas 25/587, 143, 110 e 5432 quando o alvo vier sem esquema. Antes do aperto de mão, converse o mínimo: no SMTP, a saudação 220, `EHLO`, a resposta 250 completa (ela pode chegar em vários pedaços: só limpe o buffer quando chegar a última linha, `250 `), `STARTTLS` e 220. No IMAP, `a1 STARTTLS` e `a1 OK`. No POP3, `STLS` e `+OK`. No Postgres, os 8 bytes do SSLRequest e a resposta `S`. Depois, `tls.connect({socket})`. Se o servidor não oferecer TLS (sem STARTTLS no EHLO, ou `N` no Postgres), responda `vulneravel`, algoritmo "sem TLS", `fraco_hoje`. Nenhum login.
 
-Conferência: `node kit/checa-tls.mjs smtp://smtp.gmail.com:587` → `pq-hibrido  smtp.gmail.com:587  X25519MLKEM768`
+Conferência: `node kit/checa-tls.mjs smtp://smtp.gmail.com:587 >/dev/null` → `pq-hibrido  smtp.gmail.com:587  X25519MLKEM768`
 
 ### Passo 14: a auditoria
-🤖 Claude Code · arquivo `kit/auditoria.mjs` (205 linhas, no repo) e subcomandos no `pqc`
+🤖 Claude Code · arquivo `kit/auditoria.mjs` (213 linhas, no repo) e subcomandos no `pqc`
 
 Prompt:
 > Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` (no `checa-ssh.sh`, com essa variável, acrescente `-F none` ao `ssh`, para um ProxyJump do `~/.ssh/config` não levar a conexão a outro host); (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) acha a rodada anterior (a pasta mais recente de `saida/` que tem `auditoria.json`), guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); o que está na `memoria` e sumiu da rodada continua como perda de cobertura em toda rodada, até voltar ou ganhar uma regra `fora`; (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas (O que eu tenho? O que está vulnerável? O que não consegui verificar? O que mudou desde a última auditoria?) e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem (a URL da API muda com `PQC_TELEGRAM_API`, que os testes usam). No `pqc`, crie `descobre`, `auditoria` e `versao` (lê o `VERSION`). O `pqc auditoria` aceita `--escopo`, `--web`, `--sites`, `--ssh` (só para a auditoria), `--codigo`, `--ssh-dir`, `--sem-sistema` (auditoria e inventário), `--certs` (só inventário) e `--segredo`, `--migracao`, `--quebra` (só relatório); opção desconhecida sai com código 2. Cada rodada grava numa pasta nova `saida/AAAAMMDD-HHMMSS`, com sufixo `-2`, `-3`… se já existir (duas rodadas no mesmo segundo não podem se misturar); a pasta de saída muda com `PQC_SAIDA`. Ele roda auditoria, inventário e relatório e repassa o código 3. Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
@@ -331,7 +331,7 @@ systemctl --user daemon-reload && systemctl --user enable --now pqc-auditoria.ti
 loginctl enable-linger $USER     # para rodar mesmo sem ninguém logado
 ```
 
-O timer roda toda segunda às 06:00. Código 3 = regressão: o systemd marca a unidade como falha, e o `OnFailure=` do `.service` pode disparar o seu aviso. Sem systemd, use a linha de `configs/agendamento/cron.txt` (rode `mkdir -p saida` antes, porque a linha grava em `saida/cron.log`). Códigos de saída: 0 = rodou sem regressão, 2 = erro de uso (opção desconhecida, pasta não criada), 3 = regressão.
+O timer roda toda segunda às 06:00. Código 3 = regressão: o systemd marca a unidade como falha, e o `OnFailure=` (na seção `[Unit]` do `.service`, já comentado no modelo) pode disparar o seu aviso. Sem systemd, use a linha de `configs/agendamento/cron.txt` (rode `mkdir -p saida` antes, porque a linha grava em `saida/cron.log`; o cron também tem PATH mínimo, então, com Node do nvm, ponha a linha `PATH=` do modelo). Códigos de saída: 0 = rodou sem regressão, 2 = erro de uso (opção desconhecida, linha inválida no `escopo.txt`, pasta não criada), 3 = regressão.
 
 Conferência: `systemctl --user list-timers pqc-auditoria.timer` → a próxima segunda, 06:00. Para ver as rodadas: `tail -3 saida/historico.jsonl` e `ls saida/*/ALERTA.md`. Para ver a última: `journalctl --user -u pqc-auditoria`. Para parar: `systemctl --user disable --now pqc-auditoria.timer`.
 

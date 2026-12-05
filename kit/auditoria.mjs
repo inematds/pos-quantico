@@ -43,9 +43,10 @@ fs.mkdirSync(pasta, { recursive: true });
 const raiz = path.dirname(path.resolve(pasta));
 
 // ---------- 1. descobrir ----------
-const desc = descobre(opt);
+let desc, regrasEscopo;
+try { desc = descobre(opt); regrasEscopo = opt.escopo ? leEscopo(fs.readFileSync(opt.escopo, 'utf8')) : null; }
+catch (e) { console.error(`auditoria: ${e.message}`); process.exit(2); } // escopo.txt com linha inválida = erro de uso
 const porEp = new Map(desc.endpoints.map(e => [`${e.protocolo}|${e.endpoint}`, e]));
-const regrasEscopo = opt.escopo ? leEscopo(fs.readFileSync(opt.escopo, 'utf8')) : null;
 // --sites/--ssh valem como autorização, mas uma regra 'fora' do escopo.txt continua vencendo
 const informa = (alvo, protocolo, padrao) => {
   const limpo = alvo.replace(/^[a-z0-9]+:\/\//i, '').replace(/\/.*$/, '');

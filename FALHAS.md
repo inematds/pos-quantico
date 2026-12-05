@@ -2,6 +2,8 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-12-05 | OnFailure= do modelo systemd estava em [Service] (ignorado): aviso de regressão nunca dispararia (revisor PLAYBOOK 7,5) | movido para [Unit], conferido com systemd-analyze verify | prompt |
+| 2026-12-05 | site medido só com --sites sumia sem aviso na 2ª rodada sem ele (revisor guia 7) | memoria cobra perda de cobertura em toda rodada + teste de 3 rodadas | prompt |
 | 2026-12-05 | pedido do guia não perguntava pelos sites fora da máquina (site num provedor): ficavam sem medição e sem aviso (revisor 7,5) | pedido pergunta e passa --sites/--ssh; 'já tem o kit' avisa | prompt |
 | 2026-12-05 | PLAYBOOK ficou na 1.1.0 (regra do @), prompts sem os testes, .gitignore sem segredo/escopo (revisor 6,5) | passos 1, 10–14 e seção 5 corrigidos; 1.1.2 | prompt |
 | 2026-12-05 | duas auditorias no mesmo segundo caíam na mesma pasta e a segunda não tinha com quem comparar (teste intermitente) | pasta única por rodada (sufixo -2, -3…) e teste | infra |
