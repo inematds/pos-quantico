@@ -7,7 +7,7 @@
 <title>Kit pós-quântico — saia do RSA: o kit diz o que trocar primeiro</title>
 <meta name="description" content="Kit grátis do INEMA. O RSA e as curvas elípticas vão cair, e o tráfego gravado hoje abre depois. Você cola um pedido na sua IA; o kit acha onde você usa o cadeado antigo, mede o que já é pós-quântico e diz o que trocar primeiro.">
 <meta property="og:title" content="Kit pós-quântico — saia do RSA">
-<meta property="og:description" content="O RSA vai cair. Dado gravado abre depois. O kit diz o que trocar. Grátis no inema.club, direto na internet.">
+<meta property="og:description" content="O RSA tem prazo. Dado gravado abre depois. O kit diz o que trocar. Grátis no inema.club, direto na internet.">
 <meta property="og:image" content="https://inematds.github.io/pos-quantico/guia/assets/banner.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,9 +381,9 @@
   <div class="h-top">
     <h1>
       <span class="marcao"><span class="vigia">Pós-quântico</span> <span class="esp">Kit para sair do RSA</span></span><span class="vh">: </span>
-      <span class="manchete"><span class="l">O RSA vai cair.</span> <span class="l">Quem grava hoje lê depois.</span> <span class="l"><em>O kit diz o que trocar.</em></span></span>
+      <span class="manchete"><span class="l">O RSA tem prazo.</span> <span class="l">Quem grava hoje lê depois.</span> <span class="l"><em>O kit diz o que trocar.</em></span></span>
     </h1>
-    <p class="lead">O cadeado que protege seus sites, servidores e arquivos pode ser aberto no futuro, e quem grava o tráfego hoje vai poder ler tudo. Você cola um pedido na sua IA. O kit acha onde você usa esse cadeado antigo e diz o que trocar primeiro.</p>
+    <p class="lead">O RSA é o cadeado que protege seus sites, servidores e arquivos. Ele pode ser aberto no futuro, e quem grava o tráfego hoje vai poder ler tudo. Você cola um pedido na sua IA. O kit acha onde você usa esse cadeado antigo e diz o que trocar primeiro.</p>
   </div>
   <figure class="f2"><img src="assets/banner.jpg" alt="Kit pós-quântico: saia do RSA e migre na ordem certa" width="1400" height="788"></figure>
   <div class="h-bot">
@@ -480,7 +480,7 @@
   <div class="cartoes3">
     <div class="bloco"><h3>Você decide o que ele pode medir</h3><p class="mut">Achar não é medir. O kit só testa o que está na sua lista de autorizados, o escopo. O resto aparece como pendente, esperando o seu sim. Senha que estiver no código nunca vai para o relatório.</p></div>
     <div class="bloco"><h3>Pode rodar sozinho, sem IA</h3><p class="mut">Uma vez por semana, por exemplo, sem gastar a sua assinatura: é só programa. Quem configura é a sua IA. Peça: "deixe a auditoria do kit pós-quântico rodando toda semana, com o modelo de configs/agendamento, incluindo os meus sites e servidores que ficam fora desta máquina". O aviso fica num arquivo na sua máquina. O aviso pelo Telegram é opcional e vem desligado.</p></div>
-    <div class="bloco"><h3>Já tem o kit?</h3><p class="mut">Cole de novo o pedido de "Para começar", lá embaixo. Ele mesmo atualiza o kit, roda o teste, mostra o que a descoberta achou e monta com você a lista do que pode ser medido. Sem essa lista, a auditoria nova só mostra o que achou e não mede nada sozinha. Se você media um site ou servidor com o kit antigo, diga o nome quando a IA perguntar: ele volta para a medição. Os relatórios antigos (na pasta saida) e o arquivo com os prazos que você informou (segredo.txt) continuam como estão. A primeira rodada depois da atualização vira a base, e a comparação começa na segunda. A lista de tudo o que mudou está no <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p></div>
+    <div class="bloco"><h3>Já tem o kit?</h3><p class="mut">Abra a IA na mesma pasta onde está o kit antigo e cole de novo o pedido de "Para começar", lá embaixo. Ele mesmo atualiza o kit, roda o teste, mostra o que a descoberta achou e monta com você a lista do que pode ser medido. Sem essa lista, a auditoria nova só mostra o que achou e não mede nada sozinha. Se você media um site ou servidor com o kit antigo, diga o nome quando a IA perguntar: ele volta para a medição. Os relatórios antigos (na pasta saida) e o arquivo com os prazos que você informou (segredo.txt) continuam como estão. A primeira rodada depois da atualização vira a base, e a comparação começa na segunda. A lista de tudo o que mudou está no <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p></div>
   </div>
 </div></section>
 
@@ -541,7 +541,7 @@
       <p class="bom">É o que prova quem é quem: certificado do site, chave de acesso ao servidor.</p>
       <p>Uma assinatura falsa só funciona no momento do ataque. Não dá para gravar hoje e falsificar o passado. Por isso entra no ciclo normal de troca, até 2030. A exceção é a chave que ainda vai estar em uso quando o cadeado antigo cair (o certificado-mãe de quem emite certificados, o programa interno de um aparelho): essa sobe para o grupo 1.</p>
       <p class="analogia"><b>Como no dia a dia:</b> o crachá da empresa. Quando inventarem como copiar crachás, você troca. O crachá que a pessoa usou ontem não deixa a pessoa entrar ontem de novo.</p>
-      <ul class="chips"><li>certificados</li><li>chaves de acesso SSH</li><li>assinatura de documentos</li><li>tokens de login</li></ul>
+      <ul class="chips"><li>certificados</li><li>chaves de acesso SSH</li><li>assinatura de documentos</li><li>tokens de login (o passe de quem já entrou)</li></ul>
       <p class="origem">Atenção: trocar RSA por Ed25519 não resolve. É outro cadeado clássico, e cai junto.</p>
       </div>
     </article>
@@ -623,7 +623,7 @@
       <h3>O que a conta não muda</h3>
       <ul class="lista">
         <li><div><strong>Assinatura nunca desce.</strong><span>Ela não pode ser falsificada no passado, então só sobe: quando você diz que a chave precisa valer além da quebra (a do certificado-mãe, a de um aparelho), ela vai para o topo, como a exceção do grupo 2, que sobe para o grupo 1.</span></div></li>
-        <li><div><strong>O que já é fraco hoje.</strong><span>RSA curto, DSA e Diffie-Hellman curto continuam urgentes, com qualquer prazo.</span></div></li>
+        <li><div><strong>O que já é fraco hoje.</strong><span>RSA curto, DSA (um tipo antigo de assinatura) e Diffie-Hellman curto continuam urgentes, com qualquer prazo.</span></div></li>
         <li><div><strong>A incerteza do Z.</strong><span>Se a quebra vier só em 2035, o Z vira 9 e um contrato de 10 anos ainda passa. A conta ajuda a ordenar; não promete data.</span></div></li>
       </ul>
     </div>
@@ -726,7 +726,7 @@
         <li><div><strong>Achar tudo o que existe na sua rede.</strong><span>Ele acha o que esta máquina e o seu código mostram. Aparelho desligado, rede isolada e sistema de terceiro ficam de fora, e o relatório diz quanto não deu para medir.</span></div></li>
         <li><div><strong>Sair da sua máquina para procurar.</strong><span>Ele não varre a rede nem consulta serviços de fora para achar endereços. Só lê o que já está na máquina e no código.</span></div></li>
         <li><div><strong>Ver por dentro de aparelhos e programas fechados.</strong><span>A VPN (o túnel que liga você à rede da empresa), o firewall (o porteiro da rede), o roteador e o sistema de terceiro se confirmam pelo e-mail ao fornecedor.</span></div></li>
-        <li><div><strong>Medir todo tipo de VPN e de banco.</strong><span>Ele mede sites, acesso remoto (SSH), e-mail (inclusive o que liga o cadeado no meio da conversa) e o banco Postgres. VPNs como IPsec, WireGuard e OpenVPN, e bancos como MySQL, ficam de fora.</span></div></li>
+        <li><div><strong>Medir todo tipo de VPN e de banco.</strong><span>Ele mede sites, acesso remoto (SSH), e-mail (inclusive o que liga o cadeado no meio da conversa) e o banco de dados Postgres. VPNs como IPsec, WireGuard e OpenVPN, e bancos como MySQL, ficam de fora.</span></div></li>
         <li><div><strong>Acertar o SSH de um servidor novo a partir de um computador antigo.</strong><span>Se o seu computador tem uma versão antiga do SSH (como no Ubuntu 24.04), um servidor que já usa o cadeado novo mais recente pode aparecer como vulnerável. Na dúvida, meça de um computador atualizado.</span></div></li>
         <li><div><strong>Servir de certificado de conformidade.</strong><span>É um diagnóstico para orientar a troca, não um selo do governo.</span></div></li>
         <li><div><strong>Proteger o que já foi gravado.</strong><span>A troca protege daqui para frente.</span></div></li>
@@ -775,7 +775,7 @@
     <div class="numero"><b>6.800×</b><span>mais rápido gerar a chave pós-quântica (0,02 ms) do que uma RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>maior o pacote: 1.088 bytes contra 384 do RSA. O custo da troca está no tamanho, não no processador.</span></div>
   </div>
-  <p class="sub">Medições feitas nesta máquina em 03/12/2026. No SSH, o GitHub já usa o modo híbrido e o GitLab ainda não; a medição depende da versão do seu programa de SSH, e o relatório avisa quando ela é antiga.</p>
+  <p class="sub">Testes rodados em 05/12/2026. As medições de sites, de velocidade e de tamanho foram feitas nesta máquina em 03/12/2026. No SSH, o GitHub já usa o modo híbrido e o GitLab ainda não; a medição depende da versão do seu programa de SSH, e o relatório avisa quando ela é antiga.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">

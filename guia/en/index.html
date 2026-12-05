@@ -7,7 +7,7 @@
 <title>Post-quantum kit — get off RSA: the kit tells you what to swap first</title>
 <meta name="description" content="Free INEMA kit. RSA and elliptic curves will fall, and traffic recorded today can be opened later. You paste a request into your AI; the kit finds where you use the old lock, measures what is already post-quantum and tells you what to swap first.">
 <meta property="og:title" content="Post-quantum kit — get off RSA">
-<meta property="og:description" content="RSA will fall. Recorded data opens later. The kit tells you what to swap. Free at inema.club, right on the web.">
+<meta property="og:description" content="RSA has an expiration date. Recorded data opens later. The kit tells you what to swap. Free at inema.club, right on the web.">
 <meta property="og:image" content="https://inematds.github.io/pos-quantico/guia/assets/banner-en.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,9 +381,9 @@
   <div class="h-top">
     <h1>
       <span class="marcao"><span class="vigia">Post-quantum</span> <span class="esp">Kit to get off RSA</span></span><span class="vh">: </span>
-      <span class="manchete"><span class="l">RSA will fall.</span> <span class="l">Recorded today, read later.</span> <span class="l"><em>The kit tells you what to swap.</em></span></span>
+      <span class="manchete"><span class="l">RSA has an expiration date.</span> <span class="l">Recorded today, read later.</span> <span class="l"><em>The kit tells you what to swap.</em></span></span>
     </h1>
-    <p class="lead">The lock that protects your sites, servers and files may be opened in the future, and whoever records your traffic today will be able to read everything. You paste a request into your AI. The kit finds where you use that old lock and tells you what to swap first.</p>
+    <p class="lead">RSA is the lock that protects your sites, servers and files. It may be opened in the future, and whoever records your traffic today will be able to read everything. You paste a request into your AI. The kit finds where you use that old lock and tells you what to swap first.</p>
   </div>
   <figure class="f2"><img src="../assets/banner-en.jpg" alt="Post-quantum kit: get off RSA and migrate in the right order" width="1400" height="788"></figure>
   <div class="h-bot">
@@ -480,7 +480,7 @@
   <div class="cartoes3">
     <div class="bloco"><h3>You decide what it may measure</h3><p class="mut">Finding is not measuring. The kit only tests what is on your list of authorized targets, the scope. Everything else shows up as pending, waiting for your yes. A password found in the code never goes into the report.</p></div>
     <div class="bloco"><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using up your subscription: it is just a program. Your AI sets it up. Ask: "keep the post-quantum kit audit running every week, using the template in configs/agendamento, including my sites and servers that live outside this machine". The alert goes into a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
-    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Paste the request from "To start", further down, again. It updates the kit by itself, runs the test, shows what the discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. If you used to measure a site or server with the old kit, say its name when the AI asks: it goes back into the measurement. The old reports (in the saida folder) and the file with the deadlines you gave (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
+    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Open the AI in the same folder where the old kit is, and paste the request from "To start", further down, again. It updates the kit by itself, runs the test, shows what the discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. If you used to measure a site or server with the old kit, say its name when the AI asks: it goes back into the measurement. The old reports (in the saida folder) and the file with the deadlines you gave (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
   </div>
 </div></section>
 
@@ -541,7 +541,7 @@
       <p class="bom">It is what proves who is who: the site's certificate, the server access key.</p>
       <p>A forged signature only works at the moment of the attack. You cannot record it today and forge the past. That is why it goes into the normal switchover cycle, through 2030. The exception is a key that will still be in use when the old lock falls (the root certificate of whoever issues certificates, a device's internal firmware): that one moves up to group 1.</p>
       <p class="analogia"><b>In everyday terms:</b> the company badge. When someone invents how to copy badges, you swap. The badge a person used yesterday does not let that person in again yesterday.</p>
-      <ul class="chips"><li>certificates</li><li>SSH access keys</li><li>document signing</li><li>login tokens</li></ul>
+      <ul class="chips"><li>certificates</li><li>SSH access keys</li><li>document signing</li><li>login tokens (the pass of someone who has already signed in)</li></ul>
       <p class="origem">Careful: swapping RSA for Ed25519 does not solve it. It is another classic lock, and it falls together.</p>
       </div>
     </article>
@@ -623,7 +623,7 @@
       <h3>What the calculation does not change</h3>
       <ul class="lista">
         <li><div><strong>A signature never drops down.</strong><span>It cannot be forged retroactively, so it only moves up: when you say the key needs to stay valid past the break (the root certificate's, a device's), it goes to the top, like the group 2 exception that moves up to group 1.</span></div></li>
-        <li><div><strong>What is already weak today.</strong><span>Short RSA, DSA and short Diffie-Hellman stay urgent, with any window.</span></div></li>
+        <li><div><strong>What is already weak today.</strong><span>Short RSA, DSA (an old type of signature) and short Diffie-Hellman stay urgent, with any window.</span></div></li>
         <li><div><strong>The uncertainty of Z.</strong><span>If the break only comes in 2035, Z becomes 9 and a 10-year contract still exceeds it. The calculation helps with ordering; it does not promise a date.</span></div></li>
       </ul>
     </div>
@@ -726,7 +726,7 @@
         <li><div><strong>Find everything that exists on your network.</strong><span>It finds what this machine and your code show. Powered-off devices, isolated networks, and third-party systems stay out, and the report says how much could not be measured.</span></div></li>
         <li><div><strong>Leave your machine to search.</strong><span>It does not scan the network or query outside services to find addresses. It only reads what is already on the machine and in the code.</span></div></li>
         <li><div><strong>To look inside closed devices and programs.</strong><span>The VPN (the tunnel that connects you to the company network), the firewall (the network's doorman), the router, and third-party systems are confirmed by emailing the vendor.</span></div></li>
-        <li><div><strong>Measure every kind of VPN and database.</strong><span>It measures sites, remote access (SSH), email (including the kind that turns the lock on mid-conversation), and Postgres databases. VPNs such as IPsec, WireGuard, and OpenVPN, and databases such as MySQL, stay out.</span></div></li>
+        <li><div><strong>Measure every kind of VPN and database.</strong><span>It measures sites, remote access (SSH), email (including the kind that turns the lock on mid-conversation), and the Postgres database. VPNs such as IPsec, WireGuard, and OpenVPN, and databases such as MySQL, stay out.</span></div></li>
         <li><div><strong>To get the SSH of a new server right from an old computer.</strong><span>If your computer has an old version of SSH (as in Ubuntu 24.04), a server that already uses the newest padlock may show up as vulnerable. If in doubt, measure from an up-to-date computer.</span></div></li>
         <li><div><strong>To serve as a compliance certificate.</strong><span>It is a diagnosis to guide the switch, not a government seal.</span></div></li>
         <li><div><strong>To protect what has already been recorded.</strong><span>The switch protects from now on.</span></div></li>
@@ -775,7 +775,7 @@
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>
   </div>
-  <p class="sub">Measurements taken on this machine on Dec 3, 2026. On SSH, GitHub already uses hybrid mode and GitLab does not yet; the measurement depends on the version of your SSH program, and the report warns you when it is old.</p>
+  <p class="sub">Tests run on Dec 5, 2026. The measurements of sites, speed and size were taken on this machine on Dec 3, 2026. On SSH, GitHub already uses hybrid mode and GitLab does not yet; the measurement depends on the version of your SSH program, and the report warns you when it is old.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
