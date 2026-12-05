@@ -2,12 +2,15 @@
 // Verifica se um site negocia TLS pós-quântico (híbrido X25519MLKEM768).
 //
 // Uso: node kit/checa-tls.mjs host[:porta] [host2 ...] [--saida arq.json]
+//      também smtp://host:587, imap://host:143, pop3://host:110 e postgres://host:5432 (STARTTLS);
+//      sem esquema, as portas 25/587, 143, 110 e 5432 já usam o STARTTLS do protocolo certo.
 //
 // Três respostas possíveis, nunca duas:
 //   pq-hibrido   o servidor aceitou X25519MLKEM768
 //   vulneravel   o servidor só fechou com troca de chave clássica
 //   nao-testado  não deu para medir (rede, timeout, ou este Node não tem ML-KEM)
-// Só faz o aperto de mão TLS; não envia nenhuma requisição HTTP.
+// Só faz o aperto de mão TLS; não envia nenhuma requisição HTTP. No STARTTLS, só a saudação
+// e o pedido de TLS do protocolo (EHLO/STARTTLS, STARTTLS, STLS, SSLRequest): nenhum login.
 
 import tls from 'node:tls';
 import net from 'node:net';
@@ -23,10 +26,51 @@ if (!alvos.length) { console.error('uso: node kit/checa-tls.mjs host[:porta] ...
 let clientePq = true;
 try { crypto.generateKeyPairSync('ml-kem-768'); } catch { clientePq = false; }
 
-function aperto(host, porta, grupos) {
+const STARTTLS = { 25: 'smtp', 587: 'smtp', 143: 'imap', 110: 'pop3', 5432: 'postgres' };
+const PADRAO = { smtp: 587, imap: 143, pop3: 110, postgres: 5432 };
+
+// Conversa o mínimo de cada protocolo até ele aceitar TLS. Devolve o socket pronto,
+// ou { semTls: motivo } se o servidor não oferece TLS (dado trafega aberto).
+function preambulo(host, porta, proto) {
+  return new Promise((ok, falha) => {
+    const s = net.connect({ host, port: porta, timeout: 8000 });
+    let buf = Buffer.alloc(0), passo = 0;
+    const fim = (v, e) => { s.removeAllListeners('data'); s.setTimeout(0); if (e) { s.destroy(); falha(e); } else ok(v); };
+    s.on('timeout', () => fim(null, new Error('timeout')));
+    s.on('error', (e) => fim(null, e));
+    s.on('close', () => fim(null, new Error(`conexão fechada no ${proto}`)));
+    if (proto === 'postgres') s.on('connect', () => s.write(Buffer.from([0, 0, 0, 8, 4, 210, 22, 47])));
+    s.on('data', (d) => {
+      buf = Buffer.concat([buf, d]);
+      if (proto === 'postgres') { s.removeAllListeners('close'); return buf[0] === 0x53 ? fim(s) : (s.destroy(), fim({ semTls: 'o Postgres respondeu que não tem TLS (ssl = off)' })); }
+      const txt = buf.toString('latin1');
+      if (!/\r?\n$/.test(txt)) return;
+      const linhas = txt.trim().split(/\r?\n/); const ult = linhas[linhas.length - 1];
+      buf = Buffer.alloc(0);
+      if (proto === 'smtp') {
+        if (passo === 0) { if (!/^220 /.test(ult)) return; passo = 1; s.write('EHLO pqc-kit\r\n'); }
+        else if (passo === 1) { if (!/^250 /.test(ult)) return; if (!/STARTTLS/i.test(txt)) { s.end(); s.removeAllListeners('close'); return fim({ semTls: 'o servidor SMTP não oferece STARTTLS' }); } passo = 2; s.write('STARTTLS\r\n'); }
+        else { s.removeAllListeners('close'); return /^220/.test(ult) ? fim(s) : fim(null, new Error(`STARTTLS recusado: ${ult.slice(0, 60)}`)); }
+      } else if (proto === 'imap') {
+        if (passo === 0) { if (!/^\* (OK|PREAUTH)/i.test(ult)) return; passo = 1; s.write('a1 STARTTLS\r\n'); }
+        else { if (!/^a1 /i.test(ult)) return; s.removeAllListeners('close'); return /^a1 OK/i.test(ult) ? fim(s) : (s.end(), fim({ semTls: 'o servidor IMAP não aceita STARTTLS' })); }
+      } else if (proto === 'pop3') {
+        if (passo === 0) { if (!/^\+OK/.test(ult)) return; passo = 1; s.write('STLS\r\n'); }
+        else { s.removeAllListeners('close'); return /^\+OK/.test(ult) ? fim(s) : (s.end(), fim({ semTls: 'o servidor POP3 não aceita STLS' })); }
+      }
+    });
+  });
+}
+
+async function aperto(host, porta, grupos, proto = null) {
+  let socket = null;
+  if (proto) {
+    try { socket = await preambulo(host, porta, proto); } catch (e) { return { ok: false, erro: e.code || e.message }; }
+    if (socket.semTls) return { ok: false, semTls: socket.semTls };
+  }
   return new Promise((ok) => {
     let fim = false;
-    const s = tls.connect({ host, port: porta, servername: net.isIP(host) ? undefined : host, ecdhCurve: grupos, timeout: 8000, rejectUnauthorized: false }, () => {
+    const s = tls.connect({ ...(socket ? { socket } : { host, port: porta }), servername: net.isIP(host) ? undefined : host, ecdhCurve: grupos, timeout: 8000, rejectUnauthorized: false }, () => {
       const ek = s.getEphemeralKeyInfo() || {}; const cifra = s.getCipher()?.name || '';
       // TLS 1.2 sem grupo nomeado: DHE = Diffie-Hellman; sem efêmera nenhuma = RSA transportando a chave (o pior caso)
       const grupo = ek.name || (ek.type === 'DH' || /^DHE-/.test(cifra) ? `dh-${ek.size || '?'}` : /^ECDHE-/.test(cifra) ? 'ecdh' : 'rsa (transporte de chave)');
@@ -42,17 +86,21 @@ function aperto(host, porta, grupos) {
 
 const itens = [];
 for (const alvo of alvos) {
-  const [host, p] = alvo.replace(/^https?:\/\//, '').replace(/\/.*$/, '').split(':');
-  const porta = Number(p || 443);
-  const base = { tipo: 'tls', local: `${host}:${porta}`, uso: 'troca-de-chave' };
+  const esq = (alvo.match(/^([a-z0-9]+):\/\//i) || [])[1]?.toLowerCase();
+  const [host, p] = alvo.replace(/^[a-z0-9]+:\/\//i, '').replace(/\/.*$/, '').split(':');
+  const proto = PADRAO[esq] ? esq : (!esq || esq === 'tls' || esq === 'https') ? (STARTTLS[Number(p)] || null) : null;
+  const porta = Number(p || PADRAO[proto] || 443);
+  const base = { tipo: 'tls', local: `${host}:${porta}`, uso: 'troca-de-chave', ...(proto ? { starttls: proto } : {}) };
   if (!clientePq) { itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `este Node (${process.version}, OpenSSL ${process.versions.openssl}) não tem ML-KEM; use Node 24.7+` }); continue; }
+  const via = proto ? ` (STARTTLS ${proto})` : '';
   // 1) oferece SÓ os híbridos (X25519 e curvas NIST): se fechar, o servidor suporta PQ.
-  const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024');
-  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}`, cert: pq.cert }); continue; }
+  const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024', proto);
+  if (pq.semTls) { itens.push({ ...base, algoritmo: 'sem TLS', estado: 'vulneravel', prioridade: 'alta', fraco_hoje: true, motivo: `${pq.semTls}: o dado passa sem cifra nenhuma, já hoje` }); continue; }
+  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}${via}`, cert: pq.cert }); continue; }
   // 2) não fechou: tenta clássico para separar "servidor clássico" de "não consegui conectar".
-  const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072');
-  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert });
-  else itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `sem conexão: ${cl.erro}` });
+  const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072', proto);
+  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra}${via} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert });
+  else itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `sem conexão${via}: ${cl.erro}` });
 }
 
 for (const i of itens) console.error(`${i.estado.padEnd(12)} ${i.local.padEnd(32)} ${i.algoritmo}${i.cert ? `  · cert ${i.cert.chave}${i.cert.bits ? ' ' + i.cert.bits : ''}` : ''}`);

@@ -1,0 +1,27 @@
+# Escopo autorizado: o que o ./pqc auditoria pode medir sozinho.
+# Copie para escopo.txt na raiz do kit (fica fora do git) e troque pelos seus alvos.
+# O ./pqc descobre e o ./pqc auditoria usam o escopo.txt sozinhos quando ele existe.
+#
+# Sem escopo.txt nada é medido sozinho: a descoberta só lista. O que você passar em
+# --sites e --ssh conta como autorizado, porque foi você quem pediu.
+#
+# Uma regra por linha:
+#   dentro <alvo>   pode medir
+#   fora   <alvo>   nunca medir ('fora' vence 'dentro')
+# O que não casa com nenhuma regra fica "pendente": aparece no relatório pedindo autorização.
+#
+# Alvo:
+#   empresa.com.br        o domínio e todos os subdomínios
+#   *.empresa.com.br      só os subdomínios
+#   192.168.1.0/24        faixa IPv4
+#   10.0.0.5 / localhost  um IP
+#   db.interno:5432       só aquela porta
+#
+# O nome é comparado como texto: o kit não consulta DNS para decidir o escopo.
+# Medir = abrir a conexão e fazer só o aperto de mão (TLS, STARTTLS ou SSH), sem login.
+# Só ponha 'dentro' o que é seu ou o que você tem autorização para testar.
+
+dentro localhost
+dentro minhaempresa.com.br
+dentro 192.168.1.0/24
+fora   parceiro-que-nao-autorizou.com.br

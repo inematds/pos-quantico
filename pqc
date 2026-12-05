@@ -5,10 +5,16 @@
 #        [--segredo prazos.txt] [--migracao ANOS] [--quebra ANO]
 #        → saida/<data-hora>/{inventario,tls,ssh}.json + relatorio.md
 #        Regra de Mosca: com segredo.txt na raiz (ou --segredo), cada alvo ganha o seu X.
-#   ./pqc site   a.com [b.com ...]       só TLS
+#   ./pqc descobre [--escopo escopo.txt] [--codigo DIR]   lista os endpoints desta máquina e do código (não mede nada)
+#   ./pqc auditoria [--escopo escopo.txt] [--codigo DIR] [--sites ..] [--ssh ..] [--segredo ..]
+#        descobre + mede só o que o escopo autoriza + inventário + compara com a rodada anterior
+#        → saida/<data-hora>/{auditoria.md,relatorio.md,...}; código 3 = regressão (ALERTA.md)
+#        Com escopo.txt na raiz ele é usado sozinho. Feito para rodar num timer (configs/agendamento/).
+#   ./pqc site   a.com [b.com ...]       só TLS (smtp://, imap://, pop3://, postgres:// = STARTTLS)
 #   ./pqc ssh    host  [host2 ...]       só SSH
 #   ./pqc demo                           cifra híbrida + assinatura ML-DSA + comparação com RSA
 #   ./pqc teste [--rede]                 roda a suíte
+#   ./pqc versao                         versão do kit
 #
 # Tudo é só leitura. Nada aqui muda configuração da máquina.
 set -euo pipefail
@@ -39,6 +45,36 @@ case "$cmd" in
     node "$K/relatorio.mjs" "$D"/*.json "${rel_args[@]}" --saida "$D/relatorio.md"
     echo "pronto: $D/relatorio.md"
     ;;
+  descobre)
+    a=(); [ -f "$RAIZ/escopo.txt" ] && a+=(--escopo "$RAIZ/escopo.txt")
+    node "$K/descobre.mjs" "${a[@]}" "$@" --saida /dev/null
+    ;;
+  auditoria)
+    aud=(); inv=(); rel=(); sites=""; hosts=""
+    [ -f "$RAIZ/escopo.txt" ] && aud+=(--escopo "$RAIZ/escopo.txt")
+    [ -f "$RAIZ/segredo.txt" ] && rel+=(--segredo "$RAIZ/segredo.txt")
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --escopo|--web) aud+=("$1" "$2"); shift 2;;
+        --sites|--ssh) aud+=("$1" "$2"); shift 2;;
+        --codigo) aud+=("$1" "$2"); inv+=("$1" "$2"); shift 2;;
+        --ssh-dir) aud+=("$1" "$2"); inv+=("$1" "$2"); shift 2;;
+        --certs) inv+=("$1" "$2"); shift 2;;
+        --sem-sistema) aud+=("$1"); inv+=("$1"); shift;;
+        --segredo|--migracao|--quebra) rel+=("$1" "$2"); shift 2;;
+        *) echo "opção desconhecida: $1" >&2; exit 2;;
+      esac
+    done
+    D="${PQC_SAIDA:-$RAIZ/saida}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$D"
+    node "$K/inventario.mjs" "${inv[@]}" --saida "$D/inventario.json"
+    set +e; node "$K/auditoria.mjs" --pasta "$D" "${aud[@]}"; cod=$?; set -e
+    [ $cod -ne 0 ] && [ $cod -ne 3 ] && exit $cod
+    node "$K/relatorio.mjs" "$D"/inventario.json $(ls "$D"/tls.json "$D"/ssh.json 2>/dev/null) "${rel[@]}" --saida "$D/relatorio.md"
+    echo "pronto: $D/auditoria.md (as 4 perguntas) e $D/relatorio.md (detalhe por prioridade)"
+    [ $cod -eq 3 ] && echo "🚨 REGRESSÃO: veja $D/ALERTA.md" >&2
+    exit $cod
+    ;;
+  versao) cat "$RAIZ/VERSION" ;;
   site) node "$K/checa-tls.mjs" "$@" >/dev/null ;;
   ssh)  "$K/checa-ssh.sh" "$@" >/dev/null ;;
   demo)
@@ -53,5 +89,5 @@ case "$cmd" in
     echo; node "$K/demo-pqc.mjs" comparar
     ;;
   teste) "$RAIZ/testes/rodar.sh" "$@" ;;
-  *) sed -n '2,13p' "$0" ;;
+  *) sed -n '2,20p' "$0" ;;
 esac

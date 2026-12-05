@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Testes do kit. Gera exemplos numa pasta temporária e confere a classificação.
 #   testes/rodar.sh          só local (sem rede)
-#   testes/rodar.sh --rede   também checa cloudflare.com (TLS) e github.com (SSH)
+#   testes/rodar.sh --rede   também checa cloudflare.com (TLS), github.com (SSH) e smtp.gmail.com:587 (STARTTLS)
 set -uo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 falhas=0; total=0
 confere() { total=$((total+1)); if eval "$2"; then echo "  ok   $1"; else echo "  FALHA $1"; falhas=$((falhas+1)); fi; }
+# base de N portas seguidas livres, abaixo da faixa efêmera (32768+), para os servidores locais de teste
+porta_livre() { local usadas b i ok; usadas=" $(ss -Htln 2>/dev/null | awk '{n=split($4,a,":"); printf "%s ", a[n]}') "
+  for _ in $(seq 200); do b=$((20000 + RANDOM % 12000)); ok=1; for i in $(seq 0 $(($1-1))); do [[ "$usadas" == *" $((b+i)) "* ]] && { ok=0; break; }; done; [ $ok = 1 ] && { echo $b; return; }; done; echo $b; }
 campo() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const i=j.itens.find(i=>i.local.includes(process.argv[2]));console.log(i?i[process.argv[3]]:"AUSENTE")' "$1" "$2" "$3"; }
 
 echo "== exemplos"
@@ -49,7 +52,7 @@ confere "SSH sem conexão = nao-testado"    '[ "$(campo $T/ssh.json nao-existe e
 
 echo "== TLS contra servidores locais (sem internet)"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/srv.key" -subj /CN=localhost -days 2 -out "$T/srv.crt" 2>/dev/null
-P=$((20000 + RANDOM % 20000))
+P=$(porta_livre 5)
 node "$RAIZ/testes/servidor-tls.mjs" "$T/srv.crt" "$T/srv.key" $P > "$T/srv.log" 2>&1 & SRV=$!
 for _ in $(seq 50); do grep -q pronto "$T/srv.log" 2>/dev/null && break; sleep 0.1; done
 node "$RAIZ/kit/checa-tls.mjs" 127.0.0.1:$P 127.0.0.1:$((P+1)) 127.0.0.1:$((P+2)) 127.0.0.1:$((P+3)) 127.0.0.1:$((P+4)) --saida "$T/tlsl.json" 2>/dev/null
@@ -110,12 +113,126 @@ confere "'assinatura' sem trecho é recusada"         '! node "$RAIZ/kit/relator
 echo "linha sem anos" > "$T/ruim.txt"
 confere "arquivo de prazos inválido é recusado"    '! node "$RAIZ/kit/relatorio.mjs" "$T/inv.json" --segredo "$T/ruim.txt" >/dev/null 2>&1'
 
+
+echo "== escopo"
+esc() { node -e 'import(process.argv[1]).then(m=>{const r=m.leEscopo(process.argv[2].replace(/;/g,"\n"));console.log(m.noEscopo(process.argv[3],r))})' "$RAIZ/kit/lib/escopo.mjs" "$1" "$2"; }
+confere "domínio cobre subdomínio"                '[ "$(esc "dentro inema.club" api.inema.club:443)" = dentro ] && [ "$(esc "dentro inema.club" xinema.club:443)" = pendente ]'
+confere "faixa /24 e 'fora' vence 'dentro'"       '[ "$(esc "dentro 10.0.0.0/24;fora 10.0.0.9" 10.0.0.5:22)" = dentro ] && [ "$(esc "dentro 10.0.0.0/24;fora 10.0.0.9" 10.0.0.9:22)" = fora ] && [ "$(esc "dentro 10.0.0.0/24" 10.0.1.5:22)" = pendente ]'
+confere "regra com porta só vale para a porta"    '[ "$(esc "dentro db.interno:5432" db.interno:5432)" = dentro ] && [ "$(esc "dentro db.interno:5432" db.interno:22)" = pendente ]'
+confere "sem escopo, tudo é pendente"             '[ "$(esc "" a.com:443)" = pendente ]'
+echo "talvez a.com" > "$T/esc-ruim.txt"
+confere "escopo com linha inválida é recusado"    '! node "$RAIZ/kit/descobre.mjs" --sem-sistema --escopo "$T/esc-ruim.txt" --saida /dev/null 2>/dev/null'
+
+echo "== descoberta local"
+mkdir -p "$T/d/ssh" "$T/d/web" "$T/d/app/node_modules"
+cat > "$T/d/ssh/config" <<'EOC'
+Host producao
+  HostName srv.interno
+  Port 2222
+Host *
+  ServerAliveInterval 30
+EOC
+cat > "$T/d/ssh/known_hosts" <<'EOK'
+git.interno.com.br ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA
+[bastion.interno]:2200 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA
+|1|abcdefghijklmnopqrstuvwxyz0=|abcdefghijklmnopqrstuvwxyz0= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA
+EOK
+cat > "$T/d/web/loja.conf" <<'EON'
+server {
+  listen 443 ssl;
+  server_name loja.interno www.loja.interno;
+}
+EON
+cat > "$T/d/app/.env" <<'EOE'
+DATABASE_URL=postgres://admin:SuperSecreta123@db.interno:5432/app?sslmode=require
+API_KEY=sk-live-XYZ987
+SMTP_URL=smtp://usuario:Senha456@mail.interno:587
+EOE
+cat > "$T/d/app/cliente.js" <<'EOJ'
+const r = await fetch('https://api.parceiro.com.br/v1/pagar?token=TokenSecreto789');
+const doc = 'https://example.com/docs';
+const banco = 'mysql://root:RaizSecreta@legado.interno/erp';
+EOJ
+echo "x = 'https://nao-ler.interno'" > "$T/d/app/node_modules/lib.js"
+node "$RAIZ/kit/descobre.mjs" --sem-sistema --ssh-dir "$T/d/ssh" --web "$T/d/web" --codigo "$T/d/app" --saida "$T/d/desc.json" 2> "$T/d/desc.err"
+dep() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const e=j.endpoints.find(e=>e.endpoint===process.argv[2]);console.log(e?e[process.argv[3]]+(process.argv[4]?"|"+e.origens.map(o=>o.fonte).join(","):""):"AUSENTE")' "$T/d/desc.json" "$@"; }
+confere "ssh config: HostName e Port"             '[ "$(dep srv.interno:2222 protocolo)" = ssh ]'
+confere "known_hosts em texto e com [host]:porta" '[ "$(dep git.interno.com.br:22 protocolo)" = ssh ] && [ "$(dep bastion.interno:2200 protocolo)" = ssh ]'
+confere "known_hosts com hash vira aviso"         'grep -q "1 entrada(s) com hash" "$T/d/desc.err"'
+confere "nginx: server_name com TLS"              '[ "$(dep loja.interno:443 protocolo)" = tls ] && [ "$(dep www.loja.interno:443 protocolo)" = tls ]'
+confere ".env: postgres e smtp com a origem"      '[ "$(dep db.interno:5432 protocolo x)" = "postgres|env" ] && [ "$(dep mail.interno:587 protocolo)" = smtp ]'
+confere "código: https e mysql (não mensurável)"  '[ "$(dep api.parceiro.com.br:443 protocolo x)" = "tls|codigo" ] && [ "$(dep legado.interno:3306 protocolo)" = nao-suportado:mysql ]'
+confere "example.com e node_modules ignorados"    '[ "$(dep example.com:443 protocolo)" = AUSENTE ] && [ "$(dep nao-ler.interno:443 protocolo)" = AUSENTE ]'
+confere "sem escopo, nada fica 'dentro'"          '! grep -q "\"escopo\": \"dentro\"" "$T/d/desc.json"'
+confere "nenhum segredo do .env e do código vaza" '! grep -rqE "SuperSecreta123|sk-live|XYZ987|Senha456|usuario|admin|TokenSecreto789|RaizSecreta|sslmode|pagar" "$T/d/desc.json" "$T/d/desc.err"'
+
+echo "== auditoria: escopo, STARTTLS, cobertura (servidores locais)"
+Q=$(porta_livre 10); : > "$T/conexoes.log"
+node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" > "$T/st.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st.log" 2>/dev/null && break; sleep 0.1; done
+mkdir -p "$T/a/app" "$T/a/saida"
+cat > "$T/a/app/config.yml" <<EOA
+smtp: smtp://127.0.0.1:$Q
+imap: imap://127.0.0.1:$((Q+1))
+pop: pop3://127.0.0.1:$((Q+2))
+banco: postgres://app:SegredoDoBanco@127.0.0.1:$((Q+3))/app
+banco_velho: postgres://127.0.0.1:$((Q+4))/app
+correio_velho: smtp://127.0.0.1:$((Q+5))
+api: https://127.0.0.1:$((Q+6))
+cache: redis://127.0.0.1:6379
+caido: https://127.0.0.1:$((Q+8))
+proibido: https://127.0.0.2:$((Q+7))
+sem_autorizacao: https://127.0.0.3:$((Q+7))
+EOA
+printf 'dentro 127.0.0.1\nfora 127.0.0.2\n' > "$T/a/escopo.txt"
+PQC_SAIDA="$T/a/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/a/escopo.txt" --codigo "$T/a/app" > "$T/a/r1.log" 2>&1; C1=$?
+A1=$(ls -d "$T"/a/saida/2* | tail -1)
+aud() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const e=j.endpoints.find(e=>e.endpoint===process.argv[2]);const v=process.argv[3].split(".").reduce((o,k)=>o&&o[k],e);console.log(e?v:"AUSENTE")' "$1/auditoria.json" "$2" "$3"; }
+confere "auditoria roda e gera as 4 perguntas"    '[ $C1 = 0 ] && grep -q "## 1. O que tenho" "$A1/auditoria.md" && grep -q "## 4. O que mudou" "$A1/auditoria.md" && [ -s "$A1/relatorio.md" ]'
+confere "STARTTLS SMTP mede o híbrido"            '[ "$(aud $A1 127.0.0.1:$Q troca_de_chave.estado)" = pq-hibrido ]'
+confere "STARTTLS IMAP e POP3 medidos"            '[ "$(aud $A1 127.0.0.1:$((Q+1)) troca_de_chave.estado)" = pq-hibrido ] && [ "$(aud $A1 127.0.0.1:$((Q+2)) troca_de_chave.estado)" = pq-hibrido ]'
+confere "Postgres com TLS (SSLRequest) medido"    '[ "$(aud $A1 127.0.0.1:$((Q+3)) troca_de_chave.estado)" = pq-hibrido ]'
+confere "Postgres e SMTP sem TLS = sem cifra"     '[ "$(aud $A1 127.0.0.1:$((Q+4)) troca_de_chave.algoritmo)" = "sem TLS" ] && [ "$(aud $A1 127.0.0.1:$((Q+5)) troca_de_chave.algoritmo)" = "sem TLS" ]'
+confere "dois eixos: troca híbrida, cert RSA"     '[ "$(aud $A1 127.0.0.1:$((Q+6)) troca_de_chave.estado)" = pq-hibrido ] && [ "$(aud $A1 127.0.0.1:$((Q+6)) autenticacao.estado)" = vulneravel ]'
+confere "redis = não mensurável"                  '[ "$(aud $A1 127.0.0.1:6379 cobertura)" = nao-mensuravel ]'
+confere "sem resposta = indisponível, não seguro" '[ "$(aud $A1 127.0.0.1:$((Q+8)) cobertura)" = indisponivel ] && [ "$(aud $A1 127.0.0.1:$((Q+8)) troca_de_chave)" = undefined ]'
+confere "fora e pendente: listados, não medidos"  '[ "$(aud $A1 127.0.0.2:$((Q+7)) escopo)" = fora ] && [ "$(aud $A1 127.0.0.3:$((Q+7)) cobertura)" = descoberto ]'
+confere "fora/pendente não recebem conexão"       '[ ! -s "$T/conexoes.log" ]'
+confere "aviso de cobertura no topo"              'grep -q "Nenhuma exposição detectada não quer dizer ambiente protegido" "$A1/auditoria.md" && grep -q "Primeira auditoria" "$A1/auditoria.md"'
+confere "segredo da URL não vai para a saída"     '! grep -rq "SegredoDoBanco" "$T/a/saida" "$T/a/r1.log"'
+kill $ST 2>/dev/null; wait $ST 2>/dev/null
+
+echo "== auditoria: regressão e perda de cobertura"
+sleep 1
+node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" classico > "$T/st2.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st2.log" 2>/dev/null && break; sleep 0.1; done
+# o SMTP (porta Q) cai: fica só o resto, agora clássico
+kill $ST 2>/dev/null; wait $ST 2>/dev/null
+node -e '
+const [cert,key,P,log]=process.argv.slice(1);const fs=require("fs"),tls=require("tls"),net=require("net");
+const ctx={cert:fs.readFileSync(cert),key:fs.readFileSync(key),ecdhCurve:"X25519"};
+net.createServer(s=>{s.on("error",()=>{});s.once("data",()=>s.write("S",()=>{const t=new tls.TLSSocket(s,{isServer:true,secureContext:tls.createSecureContext(ctx)});t.on("error",()=>{});t.on("secure",()=>t.end())}))}).listen(+P+3,"127.0.0.1",()=>console.log("pronto"));
+setTimeout(()=>process.exit(0),60000)' "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" > "$T/st3.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st3.log" 2>/dev/null && break; sleep 0.1; done
+node -e 'require("http").createServer((q,r)=>{let b="";q.on("data",d=>b+=d);q.on("end",()=>{require("fs").writeFileSync(process.argv[1],q.url+"\n"+b);r.end("{\"ok\":true}")})}).listen(+process.argv[2],"127.0.0.1",()=>console.log("pronto"));setTimeout(()=>process.exit(0),60000)' "$T/telegram.txt" $((Q+9)) > "$T/tg.log" 2>&1 & TG=$!
+for _ in $(seq 50); do grep -q pronto "$T/tg.log" 2>/dev/null && break; sleep 0.1; done
+PQC_SAIDA="$T/a/saida" PQC_TELEGRAM_TOKEN=tok PQC_TELEGRAM_CHAT=123 PQC_TELEGRAM_API=http://127.0.0.1:$((Q+9)) "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/a/escopo.txt" --codigo "$T/a/app" > "$T/a/r2.log" 2>&1; C2=$?
+kill $ST $TG 2>/dev/null; wait $ST $TG 2>/dev/null
+A2=$(ls -d "$T"/a/saida/2* | tail -1)
+confere "híbrido → clássico = regressão, código 3" '[ $C2 = 3 ] && [ -s "$A2/ALERTA.md" ] && grep -q "127.0.0.1:$((Q+3))" "$A2/ALERTA.md"'
+confere "servidor que caiu = perda de cobertura"  'node -e "const j=require(\"$A2/auditoria.json\");const p=j.mudancas.perda_cobertura.map(x=>x.endpoint),r=j.mudancas.regressoes.map(x=>x.endpoint);process.exit(p.includes(\"127.0.0.1:$Q\")&&!r.includes(\"127.0.0.1:$Q\")?0:1)"'
+confere "histórico guarda as duas rodadas"        '[ "$(wc -l < "$T/a/saida/historico.jsonl")" = 2 ] && [ -s "$A1/auditoria.json" ]'
+confere "Telegram só com as variáveis definidas"  'grep -q "REGRESSÃO" "$T/telegram.txt" && grep -q "/bottok/sendMessage" "$T/telegram.txt" && ! grep -q Telegram "$T/a/r1.log"'
+confere "./pqc versao lê o VERSION"               '[ "$("$RAIZ/pqc" versao)" = "$(cat "$RAIZ/VERSION")" ]'
+
 if [ "${1:-}" = "--rede" ]; then
   echo "== com rede"
   node "$RAIZ/kit/checa-tls.mjs" cloudflare.com --saida "$T/tls2.json" 2>/dev/null
   confere "cloudflare.com negocia X25519MLKEM768" '[ "$(campo $T/tls2.json cloudflare estado)" = pq-hibrido ]'
   "$RAIZ/kit/checa-ssh.sh" github.com --saida "$T/ssh2.json" 2>/dev/null
   confere "github.com SSH é híbrido"       '[ "$(campo $T/ssh2.json github estado)" = pq-hibrido ]'
+  node "$RAIZ/kit/checa-tls.mjs" smtp://smtp.gmail.com:587 --saida "$T/tls3.json" 2>/dev/null
+  confere "STARTTLS num SMTP real (smtp.gmail.com:587) mede" '[ "$(campo $T/tls3.json gmail estado)" != nao-testado ] && [ "$(campo $T/tls3.json gmail estado)" != AUSENTE ]'
 fi
 
 echo; echo "$((total-falhas))/$total ok"
