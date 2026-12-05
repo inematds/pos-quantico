@@ -1,0 +1,31 @@
+# Mudanças do kit
+
+Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `./pqc teste`.
+
+## 1.1.0 (05/12/2026): o kit acha sozinho e avisa quando algo piora
+
+**Novo**
+- `./pqc descobre`: lista os endpoints sem medir nada e sem usar a rede. Procura em `~/.ssh/config`, no `known_hosts` (as entradas com hash não dão para ler e viram aviso), nas portas abertas da máquina, nas portas publicadas do Docker, no nginx, no Apache, no Caddy e nas URLs do código e do `.env`. Cada endpoint diz de onde veio.
+- `./pqc auditoria`: descobre, mede só o que o escopo autoriza, roda o inventário e compara com a rodada anterior. Responde quatro perguntas em `auditoria.md`: o que tenho, o que está vulnerável, o que não consegui verificar e o que mudou.
+- `escopo.txt` (modelo em `modelos/escopo.exemplo.txt`), com regras `dentro` e `fora`. Sem regra que case, o endpoint fica **pendente**: aparece no relatório e não recebe conexão. Uma regra `fora` vence até o `--sites`.
+- Três eixos por endpoint: **escopo** (dentro, pendente, fora), **cobertura** (medido, não mensurável, indisponível, só descoberto) e **resultado por uso** (troca de chave e autenticação, separados).
+- Histórico: cada rodada fica em `saida/<data-hora>/` e ganha uma linha em `saida/historico.jsonl`.
+- Regressão: um endpoint que estava protegido e voltou ao cadeado antigo gera `ALERTA.md` e sai com código 3. Isso vale mesmo que ele tenha ficado fora do ar no meio. Servidor que caiu conta como **perda de cobertura**, com aviso separado, e nunca como seguro.
+- STARTTLS: SMTP (25/587), IMAP (143), POP3 (110) e Postgres (SSLRequest). Servidor sem TLS aparece como "sem TLS", vulnerável já hoje.
+- Modelos de agendamento em `configs/agendamento/` (systemd e cron), sem IA. O kit não instala nada sozinho.
+- Aviso local sempre. O Telegram é opcional e vem desligado: só funciona com `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT`.
+- `./pqc versao` e o arquivo `VERSION`.
+
+**Proteção**
+- De URL e de `.env` só sai protocolo, host e porta. Se a senha tiver `@`, `/` ou `#`, a URL fica ambígua: o kit descarta o endereço e avisa, sem gravar nada dela.
+- Na auditoria, o SSH ignora o `~/.ssh/config` (`-F none`), para que um ProxyJump não leve a conexão a um host fora do escopo.
+
+**Igual a antes**
+- `./pqc diagnostico`, `site`, `ssh`, `demo` e `teste` aceitam as mesmas opções. A pasta `saida/`, o `segredo.txt` e o `escopo.txt` ficam fora do git, e o `git pull` não mexe neles.
+- A primeira auditoria depois da atualização vira a base. A comparação começa na segunda.
+
+**Testes:** 71 no total, 68 sem internet e 3 com `--rede`. Na 1.0.0 eram 39 (37 e 2).
+
+## 1.0.0 (04/12/2026)
+
+Diagnóstico (`./pqc diagnostico`), inventário da máquina e do código, checagem de TLS e SSH, relatório por prioridade, regra de Mosca alvo por alvo (`segredo.txt`), demo de cifra híbrida e ML-DSA, configs de SSH e TLS, guia em PT, EN e ES.

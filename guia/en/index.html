@@ -115,6 +115,9 @@
 
   /* precisa / não faz */
   .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .quatro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .quatro .bloco h3{margin-top:0}
+  .quatro .n4{font-family:Sora,sans-serif;font-weight:700;color:var(--amb);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
   .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
   .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
   .lista{list-style:none;margin:0;padding:0}
@@ -164,7 +167,7 @@
     .antesdepois{aspect-ratio:16/10}
     .passo{grid-template-columns:1fr;gap:18px}
     .ph-passo{aspect-ratio:16/9}
-    .duas{grid-template-columns:1fr}
+    .duas,.quatro{grid-template-columns:1fr}
     section{padding:52px 0}
   }
   @media (max-width:480px){
@@ -365,7 +368,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Sections">
-    <a href="#jeitos">The order</a><a href="#prazo">The window</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
+    <a href="#novo">What's new</a><a href="#jeitos">The order</a><a href="#prazo">The deadline</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
   </nav>
   <span class="lang" aria-label="Language">
     <a href="../">PT</a>
@@ -393,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 4, 2026: 37 tests pass without internet, and 2 more with internet, and the kit measures real sites.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 68 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -405,8 +408,8 @@
   <p class="kicker">In one sentence</p>
   <p class="frase"><strong>You want your data to stay secret for many years, not just today.</strong> RSA and elliptic curves are the locks that protect almost the whole internet. A large quantum computer will open both. This free kit does three things:</p>
   <ul class="tres-j">
-    <li><b>looks for</b> where you use these locks: sites, remote access to servers (SSH), files and code;</li>
-    <li><b>measures</b> what is already protected by the new lock, the post-quantum one;</li>
+    <li><b>finds on its own</b> where you use these locks: sites, remote access to servers (SSH), email, databases, files, and code;</li>
+    <li><b>measures</b> what is already protected by the new lock, the post-quantum one, and warns you when something gets worse;</li>
     <li><b>puts in order</b> what to swap first, in a report and a plan.</li>
   </ul>
   <p class="mut">It only reads. You are the one who changes something, with your AI, after you understand.</p>
@@ -440,18 +443,18 @@
   <div class="passos">
     <article class="passo">
       <header><span class="n">1</span><h3>Paste the request and say what to look at</h3></header>
-      <div class="quem"><span class="tag">You</span><p>Paste the request into your AI and say which are your sites, servers and code folders.</p></div>
+      <div class="quem"><span class="tag">You</span><p>Paste the request into your AI, and say where your code is and what the kit may measure.</p></div>
       <div class="quem"><span class="tag ia">The AI</span><p>Reads the kit and runs its test, to be sure the measurement works on your machine.</p></div>
       <p class="porque"><span>Why</span>A measurement that does not work would say "all good" without having looked.</p>
     </article>
     <article class="passo">
       <header><span class="n">2</span><h3>The kit looks and measures</h3></header>
-      <div class="quem"><span class="tag vigia">The program</span><p>Looks for the old locks on the machine, in access keys, in certificates and in code. Tests each site and each server.</p></div>
+      <div class="quem"><span class="tag vigia">The program</span><p>Finds on its own the sites, servers, email services, and databases that the machine and the code use, and the old locks in keys, certificates, and code. It tests only what you authorized.</p></div>
       <p class="porque"><span>Why</span>It only reads. Nothing changes on your machine while it looks.</p>
     </article>
     <article class="passo">
       <header><span class="n">3</span><h3>The report puts things in order</h3></header>
-      <div class="quem"><span class="tag vigia">The program</span><p>Sorts into urgent, can wait, already protected and could not be measured.</p></div>
+      <div class="quem"><span class="tag vigia">The program</span><p>Sorts everything into urgent, can wait, already protected, and could not measure, and tells you what changed since the last time.</p></div>
       <div class="quem"><span class="tag ia">The AI</span><p>Explains each item in plain language and builds the plan with you.</p></div>
       <p class="porque"><span>Why</span>Swapping everything at once breaks things. Swapping in order protects what matters most first.</p>
     </article>
@@ -461,6 +464,23 @@
       <div class="quem"><span class="tag ia">The AI</span><p>Applies one swap at a time, with a backup, and runs the kit again to prove it worked.</p></div>
       <p class="porque"><span>Why</span>Only what the kit measured afterward counts as done.</p>
     </article>
+  </div>
+</div></section>
+
+<section id="novo"><div class="wrap">
+  <p class="kicker">New in version 1.1</p>
+  <h2>You no longer need to know the list. The kit finds, measures, and warns you when something gets worse.</h2>
+  <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions.</p>
+  <div class="quatro">
+    <div class="bloco"><p class="n4">Question 1</p><h3>What do I have?</h3><p class="mut">The list of what the kit found: the servers you connect to, the open ports on this machine, and the databases and email services your code uses. Each item says where it came from.</p></div>
+    <div class="bloco"><p class="n4">Question 2</p><h3>What is vulnerable?</h3><p class="mut">The old key exchange (urgent) is kept apart from the old signature (can wait). A site can have the new exchange and still use an old certificate: both show up.</p></div>
+    <div class="bloco"><p class="n4">Question 3</p><h3>What could I not verify yet?</h3><p class="mut">What nobody authorized it to measure, what the kit does not know how to measure, and what did not respond. No problem found does not mean everything is protected, and the report says how much was left out.</p></div>
+    <div class="bloco"><p class="n4">Question 4</p><h3>What changed since the last time?</h3><p class="mut">Each run is saved and compared with the previous one. If something that was protected went back to the old lock, an alert is raised. A server that is down shows up as "no measurement", never as safe.</p></div>
+  </div>
+  <div class="cartoes3">
+    <div class="bloco"><h3>You decide what it may measure</h3><p class="mut">Finding is not measuring. The kit only tests what is on your list of authorized targets, the scope. Everything else shows up as pending, waiting for your yes. A password found in the code never goes into the report.</p></div>
+    <div class="bloco"><p class="n4"></p><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using your subscription: it is just a program. The alert is saved in a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
+    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Ask your AI: "update the post-quantum kit with git pull and run the test". Your reports and your segredo.txt stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. Everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
   </div>
 </div></section>
 
@@ -694,7 +714,7 @@
         <li><div><strong>A computer with Linux or macOS. On Windows, use WSL.</strong><span>WSL is Linux running inside Windows; your AI installs it. To measure a server from the inside, run the kit on it too.</span></div></li>
         <li><div><strong>Claude Code or Codex.</strong><span>Through your subscription. The AI reads the kit and explains the report.</span></div></li>
         <li><div><strong>A recent version of Node (24.7 or newer).</strong><span>It is the program the kit uses to measure. Your AI installs it if it is missing.</span></div></li>
-        <li><div><strong>The list of what to look at.</strong><span>Your sites, your servers and your code folders.</span></div></li>
+        <li><div><strong>Say what may be measured.</strong><span>The kit finds the sites, servers, and databases on its own. You say which ones are yours (the scope) and where your code is.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
@@ -703,9 +723,10 @@
         <li><div><strong>To change anything on its own.</strong><span>It only reads. Each swap goes through your yes.</span></div></li>
         <li><div><strong>To swap certificates.</strong><span>Post-quantum certificates for sites are not on sale yet; the forecast is 2027.</span></div></li>
         <li><div><strong>To review all your code.</strong><span>It finds the common uses by text search, but it does not replace a review.</span></div></li>
-        <li><div><strong>To automatically find everything that exists on your network.</strong><span>It measures what you point it at: websites, servers, and folders.</span></div></li>
+        <li><div><strong>Find everything that exists on your network.</strong><span>It finds what this machine and your code show. Powered-off devices, isolated networks, and third-party systems stay out, and the report says how much could not be measured.</span></div></li>
+        <li><div><strong>Leave your machine to search.</strong><span>It does not scan the network or query outside services to find addresses. It only reads what is already on the machine and in the code.</span></div></li>
         <li><div><strong>To look inside closed devices and programs.</strong><span>The VPN (the tunnel that connects you to the company network), the firewall (the network's doorman), the router, and third-party systems are confirmed by emailing the vendor.</span></div></li>
-        <li><div><strong>To measure every kind of email and VPN.</strong><span>It measures websites, remote access (SSH), and services with a direct padlock. Email that only turns on the padlock in the middle of the conversation, and VPNs such as IPsec, WireGuard, and OpenVPN, are left out.</span></div></li>
+        <li><div><strong>Measure every kind of VPN and database.</strong><span>It measures sites, remote access (SSH), email (including the kind that turns the lock on mid-conversation), and Postgres databases. VPNs such as IPsec, WireGuard, and OpenVPN, and databases such as MySQL, stay out.</span></div></li>
         <li><div><strong>To get the SSH of a new server right from an old computer.</strong><span>If your computer has an old version of SSH (as in Ubuntu 24.04), a server that already uses the newest padlock may show up as vulnerable. If in doubt, measure from an up-to-date computer.</span></div></li>
         <li><div><strong>To serve as a compliance certificate.</strong><span>It is a diagnosis to guide the switch, not a government seal.</span></div></li>
         <li><div><strong>To protect what has already been recorded.</strong><span>The switch protects from now on.</span></div></li>
@@ -719,7 +740,7 @@
   <h2>To start, paste this request into your AI</h2>
   <ol class="tres">
     <li><p>Open <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> or <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> in any folder. They are AIs that run programs on your computer, always asking permission.</p></li>
-    <li><p>Paste the request. The AI downloads the kit, tests it, asks what to look at and explains the report.</p></li>
+    <li><p>Paste the request. The AI downloads the kit, tests it, shows what it found, asks what it may measure, and explains the report.</p></li>
     <li><p>Say yes only to the swaps that make sense. At the end, ask it to measure again.</p></li>
   </ol>
   <div class="pedido">
@@ -728,7 +749,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me which are my sites, my SSH servers, and my code folders, for how many years the data passing through each one needs to stay secret, and for how many years each signing key needs to stay valid (record this in segredo.txt, with separate "assinatura" lines for the keys, starting from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the diagnostic (it only reads) and explain the report to me in plain language: what is urgent (key exchange and cipher), what can wait (signatures, except long-lived keys), what is already protected, and what could not be measured. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one switchover at a time with a backup and test before applying, and run the diagnostic again at the end to prove that each item became post-quantum.</pre>
+<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether measuring works on this machine. Then run discovery (./pqc descobre: it only lists, it measures nothing), show me what it found, and ask me which of these addresses are mine and may be measured (write that to escopo.txt, from modelos/escopo.exemplo.txt), where my code is, how many years the data that goes through each one must stay secret, and how many years each signing key must stay valid (write that to segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit (./pqc auditoria, it only reads) and explain to me in plain language the four answers: what I have, what is vulnerable (the urgent part, key exchange and encryption, and the part that can wait, signatures, except long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup and a test before applying, and run the audit again at the end to prove that each item became post-quantum.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -749,7 +770,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>39</b><span>tests pass (37 without internet and 2 with internet): keys, certificates, code, Mosca's rule, 5 simulated site types, 1 real site (cloudflare.com) and 1 real SSH server (github.com).</span></div>
+    <div class="numero"><b>71</b><span>tests pass (68 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>
@@ -765,6 +786,8 @@
     <details><summary>Does it cost anything?</summary><p>The kit is free and open. The AI works through your Claude or Codex subscription.</p></details>
     <details><summary>Can it break something?</summary><p>The measurement only reads. Swaps are done one at a time, with a backup, and the kit brings a warning for each trap (for example, the configuration line that knocks out the old SSH).</p></details>
     <details><summary>I am an individual. Do I need this?</summary><p>For you, the main thing is to let everything update on its own and to distrust messages about "quantum security". The kit is for people who have a site, server, system or long-lived data.</p></details>
+    <details><summary>Can it test a server that isn't mine?</summary><p>Only if you put that server on the list of what may be measured. What it finds that is not on the list stays pending, with no connection at all. A "fora" line on the list blocks it for good.</p></details>
+    <details><summary>Can I leave it running on its own?</summary><p>Yes. The kit includes a template to run once a week, without AI and without using your subscription. If something that was protected gets worse, it writes an alert.</p></details>
     <details><summary>Does swapping RSA for Ed25519 solve it?</summary><p>No. Ed25519 is an elliptic curve, another classic lock that the quantum computer also opens. The kit flags both.</p></details>
   </div>
 </div></div></section>
@@ -779,7 +802,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Footer">
-    <span>Post-quantum kit · INEMA kit</span>
+    <span>Post-quantum kit · version 1.1.0 · INEMA kit</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
   </nav>

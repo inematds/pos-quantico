@@ -115,6 +115,9 @@
 
   /* precisa / não faz */
   .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .quatro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .quatro .bloco h3{margin-top:0}
+  .quatro .n4{font-family:Sora,sans-serif;font-weight:700;color:var(--amb);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
   .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
   .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
   .lista{list-style:none;margin:0;padding:0}
@@ -164,7 +167,7 @@
     .antesdepois{aspect-ratio:16/10}
     .passo{grid-template-columns:1fr;gap:18px}
     .ph-passo{aspect-ratio:16/9}
-    .duas{grid-template-columns:1fr}
+    .duas,.quatro{grid-template-columns:1fr}
     section{padding:52px 0}
   }
   @media (max-width:480px){
@@ -365,7 +368,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Secciones">
-    <a href="#jeitos">El orden</a><a href="#prazo">El plazo</a><a href="#importantes">Cuestiones</a><a href="#comecar">En la práctica</a><a href="#video">Video</a><a href="#prova">Medido</a>
+    <a href="#novo">Novedades</a><a href="#jeitos">El orden</a><a href="#prazo">El plazo</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#video">Video</a><a href="#prova">Medido</a>
   </nav>
   <span class="lang" aria-label="Idioma">
     <a href="../">PT</a>
@@ -393,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. Sin saber programar: pegas un pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Solo mira, no cambia nada. Necesitas Claude Code o Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 04/12/2026: pasan 37 pruebas sin internet, y 2 más con internet, y el kit mide sitios de verdad.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 05/12/2026: 68 pruebas pasan sin internet, y 3 más con internet, y el kit mide sitios y servidores de verdad.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Candado viejo y llave junto a un módulo de seguridad nuevo en un maletín" width="1100" height="734"></figure>
@@ -405,8 +408,8 @@
   <p class="kicker">En una frase</p>
   <p class="frase"><strong>Quieres que tus datos sigan siendo secretos durante muchos años, y no solo hoy.</strong> El RSA y las curvas elípticas son los candados que protegen casi todo internet. Un computador cuántico grande va a abrir los dos. Este kit gratuito hace tres cosas:</p>
   <ul class="tres-j">
-    <li><b>busca</b> dónde usas esos candados: sitios, acceso remoto a los servidores (SSH), archivos y código;</li>
-    <li><b>mide</b> lo que ya está protegido por el candado nuevo, el poscuántico;</li>
+    <li><b>busca por sí solo</b> dónde usas esos candados: sitios, acceso remoto a los servidores (SSH), correo, bases de datos, archivos y código;</li>
+    <li><b>mide</b> lo que ya está protegido por el candado nuevo, el poscuántico, y avisa cuando algo empeora;</li>
     <li><b>ordena</b> qué cambiar primero, en un informe y en un plan.</li>
   </ul>
   <p class="mut">Solo lee. Quien cambia algo eres tú, con tu IA, después de entender.</p>
@@ -440,18 +443,18 @@
   <div class="passos">
     <article class="passo">
       <header><span class="n">1</span><h3>Pega el pedido y di qué mirar</h3></header>
-      <div class="quem"><span class="tag">Tú</span><p>Pegas el pedido en tu IA y dices cuáles son tus sitios, servidores y carpetas de código.</p></div>
+      <div class="quem"><span class="tag">Tú</span><p>Pegas el pedido en tu IA, le dices dónde está tu código y qué puede medir el kit.</p></div>
       <div class="quem"><span class="tag ia">La IA</span><p>Lee el kit y corre su prueba, para estar segura de que la medición funciona en tu máquina.</p></div>
       <p class="porque"><span>Por qué</span>Una medición que no funciona diría "todo bien" sin haber mirado.</p>
     </article>
     <article class="passo">
       <header><span class="n">2</span><h3>El kit busca y mide</h3></header>
-      <div class="quem"><span class="tag vigia">El programa</span><p>Busca los candados viejos en la máquina, en las llaves de acceso, en los certificados y en el código. Prueba cada sitio y cada servidor.</p></div>
+      <div class="quem"><span class="tag vigia">El programa</span><p>Encuentra por sí solo los sitios, servidores, correos y bases que usan la máquina y el código, y los candados antiguos en las claves, los certificados y el código. Prueba solo lo que tú autorizaste.</p></div>
       <p class="porque"><span>Por qué</span>Solo lee. Nada cambia en tu máquina mientras mira.</p>
     </article>
     <article class="passo">
       <header><span class="n">3</span><h3>El informe pone todo en orden</h3></header>
-      <div class="quem"><span class="tag vigia">El programa</span><p>Separa en urgente, puede esperar, ya protegido y no se pudo medir.</p></div>
+      <div class="quem"><span class="tag vigia">El programa</span><p>Separa en urgente, puede esperar, ya protegido y no se pudo medir, y dice qué cambió desde la última vez.</p></div>
       <div class="quem"><span class="tag ia">La IA</span><p>Explica cada punto en lenguaje simple y arma el plan contigo.</p></div>
       <p class="porque"><span>Por qué</span>Cambiar todo de una vez rompe cosas. Cambiar en orden protege primero lo que más importa.</p>
     </article>
@@ -461,6 +464,23 @@
       <div class="quem"><span class="tag ia">La IA</span><p>Aplica un cambio a la vez, con copia de seguridad, y corre el kit de nuevo para probar que salió bien.</p></div>
       <p class="porque"><span>Por qué</span>Solo cuenta como hecho lo que el kit midió después.</p>
     </article>
+  </div>
+</div></section>
+
+<section id="novo"><div class="wrap">
+  <p class="kicker">Nuevo en la versión 1.1</p>
+  <h2>Ya no necesitas saber la lista. El kit la encuentra, la mide y avisa cuando algo empeora.</h2>
+  <p class="sub">Antes, tú decías qué sitios y servidores mirar. Ahora el kit busca por sí solo en la máquina y en tu código, y cada ronda responde cuatro preguntas.</p>
+  <div class="quatro">
+    <div class="bloco"><p class="n4">Pregunta 1</p><h3>¿Qué tengo?</h3><p class="mut">La lista de lo que el kit encontró: los servidores a los que accedes, los puertos abiertos de esta máquina, las bases de datos y los correos que usa tu código. Cada ítem dice de dónde salió.</p></div>
+    <div class="bloco"><p class="n4">Pregunta 2</p><h3>¿Qué es vulnerable?</h3><p class="mut">El intercambio de claves antiguo (urgente) queda separado de la firma antigua (puede esperar). Un sitio puede tener el intercambio nuevo y aún usar un certificado antiguo: aparecen los dos.</p></div>
+    <div class="bloco"><p class="n4">Pregunta 3</p><h3>¿Qué todavía no pude verificar?</h3><p class="mut">Lo que nadie autorizó medir, lo que el kit no sabe medir y lo que no respondió. Que no se encuentre ningún problema no significa que todo esté protegido, y el informe dice cuánto quedó fuera.</p></div>
+    <div class="bloco"><p class="n4">Pregunta 4</p><h3>¿Qué cambió desde la última vez?</h3><p class="mut">Cada ronda se guarda y se compara con la anterior. Si algo que estaba protegido volvió al candado antiguo, sale una alerta. Un servidor caído aparece como "sin medición", nunca como seguro.</p></div>
+  </div>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Tú decides qué puede medir</h3><p class="mut">Encontrar no es medir. El kit solo prueba lo que está en tu lista de autorizados, el alcance. Lo demás aparece como pendiente, esperando tu sí. Una contraseña que esté en el código nunca va al informe.</p></div>
+    <div class="bloco"><h3>Puede correr solo, sin IA</h3><p class="mut">Una vez por semana, por ejemplo, sin gastar tu suscripción: es solo un programa. El aviso queda en un archivo en tu máquina. El aviso por Telegram es opcional y viene desactivado.</p></div>
+    <div class="bloco"><h3>¿Ya tienes el kit?</h3><p class="mut">Pídele a tu IA: "actualiza el kit poscuántico con git pull y corre la prueba". Tus informes y tu segredo.txt quedan como están. La primera ronda después de la actualización pasa a ser la base, y la comparación empieza en la segunda. Todo lo que cambió está en el <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (en portugués).</p></div>
   </div>
 </div></section>
 
@@ -694,7 +714,7 @@
         <li><div><strong>Un computador con Linux o macOS. En Windows, usa WSL.</strong><span>WSL es Linux funcionando dentro de Windows; tu IA lo instala. Para medir un servidor por dentro, corre el kit en él también.</span></div></li>
         <li><div><strong>Claude Code o Codex.</strong><span>Con tu suscripción. La IA lee el kit y explica el informe.</span></div></li>
         <li><div><strong>Una versión reciente de Node (24.7 o más nueva).</strong><span>Es el programa que el kit usa para medir. Tu IA lo instala, si falta.</span></div></li>
-        <li><div><strong>La lista de qué mirar.</strong><span>Tus sitios, tus servidores y las carpetas de tu código.</span></div></li>
+        <li><div><strong>Decir qué se puede medir.</strong><span>El kit encuentra por sí solo los sitios, servidores y bases. Tú dices cuáles son tuyos (el alcance) y dónde está tu código.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
@@ -703,9 +723,10 @@
         <li><div><strong>Cambiar nada solo.</strong><span>Solo lee. Cada cambio pasa por tu sí.</span></div></li>
         <li><div><strong>Cambiar certificados.</strong><span>El certificado poscuántico para sitios aún no está a la venta; la previsión es 2027.</span></div></li>
         <li><div><strong>Revisar todo tu código.</strong><span>Encuentra los usos comunes con búsqueda de texto, pero no reemplaza una revisión.</span></div></li>
-        <li><div><strong>Encontrar por sí solo todo lo que existe en tu red.</strong><span>Mide lo que tú señalas: sitios, servidores y carpetas.</span></div></li>
+        <li><div><strong>Encontrar todo lo que existe en tu red.</strong><span>Encuentra lo que esta máquina y tu código muestran. Los equipos apagados, las redes aisladas y los sistemas de terceros quedan fuera, y el informe dice cuánto no se pudo medir.</span></div></li>
+        <li><div><strong>Salir de tu máquina para buscar.</strong><span>No escanea la red ni consulta servicios externos para encontrar direcciones. Solo lee lo que ya está en la máquina y en el código.</span></div></li>
         <li><div><strong>Ver por dentro de equipos y programas cerrados.</strong><span>La VPN (el túnel que te conecta a la red de la empresa), el firewall (el portero de la red), el router y el sistema de terceros se confirman con un correo al proveedor.</span></div></li>
-        <li><div><strong>Medir todo tipo de correo y de VPN.</strong><span>Mide sitios, acceso remoto (SSH) y servicios con candado directo. El correo que solo activa el candado a mitad de la conversación y las VPN como IPsec, WireGuard y OpenVPN quedan fuera.</span></div></li>
+        <li><div><strong>Medir todo tipo de VPN y de base de datos.</strong><span>Mide sitios, acceso remoto (SSH), correo (incluido el que activa el candado en medio de la conversación) y la base Postgres. Las VPN como IPsec, WireGuard y OpenVPN, y bases como MySQL, quedan fuera.</span></div></li>
         <li><div><strong>Acertar con el SSH de un servidor nuevo desde un computador antiguo.</strong><span>Si tu computador tiene una versión antigua de SSH (como en Ubuntu 24.04), un servidor que ya usa el candado nuevo más reciente puede aparecer como vulnerable. Si tienes dudas, mide desde un computador actualizado.</span></div></li>
         <li><div><strong>Servir como certificado de conformidad.</strong><span>Es un diagnóstico para orientar el cambio, no un sello del gobierno.</span></div></li>
         <li><div><strong>Proteger lo que ya fue grabado.</strong><span>El cambio protege de aquí en adelante.</span></div></li>
@@ -719,7 +740,7 @@
   <h2>Para empezar, pega este pedido en tu IA</h2>
   <ol class="tres">
     <li><p>Abre <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> en cualquier carpeta. Son IAs que ejecutan programas en tu computador, siempre pidiendo permiso.</p></li>
-    <li><p>Pega el pedido. La IA descarga el kit, lo prueba, pregunta qué mirar y explica el informe.</p></li>
+    <li><p>Pega el pedido. La IA descarga el kit, lo prueba, muestra lo que encontró, pregunta qué puede medir y explica el informe.</p></li>
     <li><p>Di sí solo a los cambios que tengan sentido. Al final, pide medir de nuevo.</p></li>
   </ol>
   <div class="pedido">
@@ -728,7 +749,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar el pedido</span></button>
     </div>
-<pre id="pedidoTxt">Clona el repositorio https://github.com/inematds/pos-quantico y lee el README y el ROADMAP. Corre la prueba del kit (./pqc teste) y dime si la medición funciona en esta máquina. Después pregúntame cuáles son mis sitios, mis servidores SSH y las carpetas de mi código, por cuántos años el dato que pasa por cada uno necesita seguir siendo secreto y por cuántos años cada clave de firma necesita seguir valiendo (guárdalo en segredo.txt, con líneas "assinatura" separadas para las claves, a partir de modelos/segredo.exemplo.txt, para que el informe aplique la regla de Mosca). Ejecuta el diagnóstico (solo lee) y explícame el informe en lenguaje sencillo: qué es urgente (cambio de clave y de cifrado), qué puede esperar (firmas, salvo las claves de vida larga), qué ya está protegido y qué no se pudo medir. No cambies ninguna configuración ni código antes de mi sí. Con mi sí: arma mi plan a partir de modelos/plano-migracao.md, prepara un cambio a la vez con copia de seguridad y pruébalo antes de aplicarlo, y ejecuta el diagnóstico de nuevo al final para probar que cada ítem pasó a ser poscuántico.</pre>
+<pre id="pedidoTxt">Clona el repositorio https://github.com/inematds/pos-quantico (si la carpeta ya existe, actualízala con git pull) y lee el README y el ROADMAP. Corre la prueba del kit (./pqc teste) y dime si la medición funciona en esta máquina. Después corre el descubrimiento (./pqc descobre: solo lista, no mide nada), muéstrame lo que encontró y pregúntame cuáles de esas direcciones son mías y se pueden medir (guárdalo en escopo.txt, a partir de modelos/escopo.exemplo.txt), dónde está mi código, durante cuántos años el dato que pasa por cada una debe permanecer secreto y durante cuántos años cada clave de firma debe seguir siendo válida (guárdalo en segredo.txt, con líneas "assinatura" separadas para las claves, a partir de modelos/segredo.exemplo.txt, para que el informe aplique la regla de Mosca). Corre la auditoría (./pqc auditoria, solo lee) y explícame en lenguaje simple las cuatro respuestas: qué tengo, qué es vulnerable (lo urgente, intercambio de claves y cifrado, y lo que puede esperar, firmas, salvo las claves de vida larga), qué no se pudo verificar y qué cambió desde la última auditoría. No cambies ninguna configuración ni código antes de mi sí. Con mi sí: arma mi plan a partir de modelos/plano-migracao.md, prepara un cambio a la vez con copia de seguridad y prueba antes de aplicar, y corre la auditoría de nuevo al final para demostrar que cada ítem pasó a ser poscuántico.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -749,7 +770,7 @@
   <p class="kicker">Medido</p>
   <h2>Medido en sitios y servidores de verdad</h2>
   <div class="numeros">
-    <div class="numero"><b>39</b><span>pruebas pasan (37 sin internet y 2 con internet): llaves, certificados, código, la regla de Mosca, 5 tipos de sitio simulados, 1 sitio real (cloudflare.com) y 1 servidor SSH real (github.com).</span></div>
+    <div class="numero"><b>71</b><span>pruebas pasan (68 sin internet y 3 con internet): claves, certificados, código, la regla de Mosca, el descubrimiento, el alcance, la regresión, sitios, correos y bases simulados, 1 sitio real (cloudflare.com), 1 servidor SSH real (github.com) y 1 servidor de correo real (Gmail).</span></div>
     <div class="numero"><b>4 de 4</b><span>sitios medidos ya usan el modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>más rápido generar la llave poscuántica (0,02 ms) que una RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>mayor el paquete: 1.088 bytes contra 384 del RSA. El costo del cambio está en el tamaño, no en el procesador.</span></div>
@@ -765,6 +786,8 @@
     <details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. La IA trabaja con tu suscripción de Claude o de Codex.</p></details>
     <details><summary>¿Puede romper algo?</summary><p>La medición solo lee. Los cambios se hacen uno por vez, con copia de seguridad, y el kit trae el aviso de cada trampa (por ejemplo, la línea de configuración que deja sin acceso al SSH antiguo).</p></details>
     <details><summary>Soy persona física. ¿Necesito esto?</summary><p>Para ti, lo principal es dejar que todo se actualice solo y desconfiar de mensajes sobre "seguridad cuántica". El kit es para quien tiene sitio, servidor, sistema o datos de vida larga.</p></details>
+    <details><summary>¿Puede probar un servidor que no es mío?</summary><p>Solo si pones ese servidor en la lista de lo que se puede medir. Lo que encuentra y no está en la lista queda como pendiente, sin ninguna conexión. Una línea "fora" en la lista lo bloquea para siempre.</p></details>
+    <details><summary>¿Se puede dejar corriendo solo?</summary><p>Sí. El kit trae el modelo para correr una vez por semana, sin IA y sin gastar tu suscripción. Si algo que estaba protegido empeora, guarda una alerta.</p></details>
     <details><summary>¿Cambiar RSA por Ed25519 resuelve?</summary><p>No. Ed25519 es una curva elíptica, otro candado clásico que el computador cuántico también abre. El kit marca los dos.</p></details>
   </div>
 </div></div></section>
@@ -779,7 +802,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Pie de página">
-    <span>Kit poscuántico · kit de INEMA</span>
+    <span>Kit poscuántico · versión 1.1.0 · kit de INEMA</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
   </nav>

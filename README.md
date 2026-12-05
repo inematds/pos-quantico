@@ -17,10 +17,32 @@ Guia completo (o que é, para quem, como começar): **https://inematds.github.io
 Abra o Claude Code ou o Codex numa pasta qualquer e cole:
 
 ```text
-Clone o repositório https://github.com/inematds/pos-quantico e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte quais são os meus sites, os meus servidores SSH e as pastas do meu código, por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, com linhas "assinatura" separadas para as chaves, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode o diagnóstico (ele só lê) e me explique o relatório em linguagem simples: o que é urgente (troca de chave e cifra), o que pode esperar (assinaturas, menos as chaves de vida longa), o que já está protegido e o que não deu para medir. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode o diagnóstico de novo no fim para provar que cada item virou pós-quântico.
+Clone o repositório https://github.com/inematds/pos-quantico (se a pasta já existir, atualize com git pull) e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois rode a descoberta (./pqc descobre: ela só lista, não mede nada), me mostre o que ela achou e me pergunte quais desses endereços são meus e podem ser medidos (grave isso em escopo.txt, a partir de modelos/escopo.exemplo.txt), onde fica o meu código, por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, com linhas "assinatura" separadas para as chaves, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode a auditoria (./pqc auditoria, ela só lê) e me explique em linguagem simples as quatro respostas: o que eu tenho, o que está vulnerável (o urgente, troca de chave e cifra, e o que pode esperar, assinaturas, menos as chaves de vida longa), o que não deu para verificar e o que mudou desde a última auditoria. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode a auditoria de novo no fim para provar que cada item virou pós-quântico.
 ```
 
-Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md](ROADMAP.md)
+Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md](ROADMAP.md) · Mudanças: [CHANGELOG.md](CHANGELOG.md)
+
+## Novidades da 1.1.0: o que atualizamos
+
+Antes você dizia quais sites e servidores olhar. Agora o kit acha sozinho e responde quatro perguntas a cada rodada:
+
+1. **O que tenho?** Endpoints achados no `~/.ssh/config`, no `known_hosts`, nas portas abertas, no Docker, no nginx, no Apache e no Caddy, e nas URLs do código e do `.env`. Cada um diz de onde veio.
+2. **O que está vulnerável?** A troca de chave e a autenticação aparecem separadas. Um site pode ter troca híbrida e certificado RSA.
+3. **O que não consegui verificar?** O que está pendente (ninguém autorizou), o que está fora do escopo, os protocolos que o kit não mede e o que não respondeu. Nenhum problema detectado não quer dizer ambiente protegido.
+4. **O que mudou?** O kit compara com a rodada anterior: regressão gera `ALERTA.md` e sai com código 3, e a perda de cobertura vem num aviso separado.
+
+O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.txt`). Agora mede também STARTTLS de e-mail e Postgres. Pode rodar sozinho num timer, sem IA (`configs/agendamento/`). Lista completa no [CHANGELOG](CHANGELOG.md).
+
+**Já tem o kit?** Atualize assim:
+
+```bash
+cd pos-quantico && git pull
+./pqc versao         # → 1.1.0
+./pqc teste          # → 68/68 ok
+./pqc descobre       # o que ele acha, sem medir nada
+```
+
+Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A primeira auditoria depois da atualização vira a base, e a comparação começa na segunda.
 
 > **Por que agora?** Em 02/12/2026 o governo dos EUA e oito grandes empresas de tecnologia pediram para acelerar a migração. O motivo principal é o risco "colher agora, decifrar depois": o tráfego gravado hoje pode ser aberto quando houver máquina para isso. Não está confirmado que alguma IA já tenha quebrado RSA. Contexto completo e fontes em [ROADMAP.md](ROADMAP.md).
 
@@ -47,9 +69,9 @@ Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md
 **O que o kit não faz:**
 
 - não muda nada sozinho: só lê, e cada troca passa pelo seu sim;
-- não descobre sozinho tudo o que existe na rede: mede o que você aponta;
+- descobre só o que esta máquina e o código mostram: não varre a rede, não consulta DNS nem a Certificate Transparency e não lê a nuvem. Só mede o que está no `escopo.txt` ou no que você informar;
 - não vê por dentro de aparelhos e programas fechados (VPN de fábrica, firewall, HSM, firmware, sistema de terceiro): para esses, use o e-mail de `modelos/perguntas-fornecedor.md`;
-- mede TLS direto em qualquer porta (sites, e-mail 993/465, VPN SSL na 443) e SSH; não mede STARTTLS (587/25/143) nem VPN IPsec, WireGuard ou OpenVPN;
+- mede TLS direto em qualquer porta (sites, e-mail 993/465, VPN SSL na 443), STARTTLS de e-mail (SMTP 25/587, IMAP 143, POP3 110), Postgres e SSH. Não mede VPN IPsec, WireGuard ou OpenVPN, nem MySQL, Redis, LDAP, RDP ou VNC: esses aparecem como "não mensurável";
 - no SSH, usa o cliente da sua máquina: com OpenSSH < 9.9 (Ubuntu 24.04 traz o 9.6), um servidor que só ofereça `mlkem768x25519` aparece como vulnerável; meça de um cliente 9.9+;
 - não troca certificados (o certificado pós-quântico para a Web pública está previsto para 2027);
 - não é certificação de conformidade com a ordem americana nem com o FIPS;
@@ -65,27 +87,49 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 37/37 ok (com --rede: 39/39)
-./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app
+./pqc teste          # → 68/68 ok (com --rede: 71/71)
+./pqc descobre --codigo ~/seu-app                 # lista o que achou, sem medir
+cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
+./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
+./pqc diagnostico --sites seusite.com.br --ssh seu-servidor --codigo ~/seu-app   # o modo de antes, só o que você aponta
 ```
 
 ## O que tem
 
 | Peça | O que faz |
 |---|---|
-| `./pqc diagnostico` | inventário da máquina + sites + servidores SSH + código → `saida/<data>/relatorio.md` |
+| `./pqc descobre` | lista os endpoints da máquina e do código, com a origem de cada um e o escopo (dentro, pendente, fora). Não mede nada e não usa a rede |
+| `./pqc auditoria` | descobre + mede só o que o escopo autoriza + inventário + comparação com a rodada anterior → `saida/<data>/auditoria.md` (as 4 perguntas) e `relatorio.md`. Código 3 = regressão (`ALERTA.md`) |
+| `./pqc diagnostico` | inventário da máquina + sites + servidores SSH + código → `saida/<data>/relatorio.md` (só o que você aponta) |
+| `kit/descobre.mjs` | fontes: `~/.ssh/config`, `known_hosts`, portas abertas (`ss`), Docker, nginx/Apache/Caddy, URLs do código e do `.env` (só protocolo, host e porta) |
+| `kit/auditoria.mjs` | três eixos por endpoint (escopo, cobertura, resultado por uso), histórico em `saida/historico.jsonl`, regressão × perda de cobertura, aviso local e Telegram opcional |
+| `kit/lib/escopo.mjs` | regras `dentro`/`fora` do `escopo.txt`: domínio, `*.domínio`, IP, faixa `/NN`, `host:porta` |
 | `kit/inventario.mjs` | versões (OpenSSL, OpenSSH, Node), chaves de host e de usuário SSH, `authorized_keys`, `sshd_config`, certificados, chaves GPG e uso de RSA/ECDH/ECDSA no código |
-| `kit/checa-tls.mjs` | o site aceita `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` ou `nao-testado` |
+| `kit/checa-tls.mjs` | o site aceita `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` ou `nao-testado`. Também STARTTLS: `smtp://`, `imap://`, `pop3://`, `postgres://` (ou as portas 25/587, 143, 110 e 5432) |
 | `kit/checa-ssh.sh` | qual troca de chave o servidor SSH negocia (para antes do login) |
 | `kit/relatorio.mjs` | junta tudo em Markdown, por prioridade, com o que fazer. Com `--segredo` aplica a regra de Mosca alvo por alvo |
 | `kit/demo-pqc.mjs` | como trocar RSA no **seu código**: cifra híbrida X25519 + ML-KEM-768 → AES-256-GCM, assinatura ML-DSA-65 e comparação com RSA |
 | `configs/` | SSH (servidor e cliente) e TLS (nginx, Apache, HAProxy, Caddy, Node) prontos para copiar |
 | `modelos/plano-migracao.md` | plano em 5 fases (0 a 4) com a regra de Mosca e os prazos do NIST |
+| `modelos/escopo.exemplo.txt` | modelo do `escopo.txt`: o que o kit pode medir sozinho (`dentro`), o que nunca mede (`fora`) |
+| `configs/agendamento/` | timer do systemd e linha do cron para rodar a auditoria toda semana, sem IA |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 39 testes: 37 sem internet (incluindo 5 servidores TLS locais: híbrido, híbrido NIST, X25519, TLS 1.2 RSA e DHE; mais 12 da regra de Mosca) + 2 com `--rede` |
+| `testes/rodar.sh` | 71 testes: 68 sem internet (5 servidores TLS locais, 12 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 14 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 3 com `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## Como ler o resultado
+
+Na auditoria, cada endpoint tem três eixos:
+
+| Eixo | Valores |
+|---|---|
+| Escopo | `dentro` (medido) · `pendente` (achado, ninguém autorizou, sem conexão) · `fora` (nunca medido) |
+| Cobertura | `medido` · `nao-mensuravel` (protocolo que o kit não mede) · `indisponivel` (não respondeu: não quer dizer seguro) · `descoberto` (só achado) |
+| Resultado, por uso | troca de chave (`pq-hibrido`, `vulneravel`, "sem TLS") e autenticação (certificado ou chave de host), separadas |
+
+Na comparação, **regressão** = estava protegido e voltou ao cadeado antigo (código 3, `ALERTA.md`), mesmo que o endpoint tenha ficado fora do ar no meio. **Perda de cobertura** = era medido e agora não é: aviso separado, nunca conta como seguro.
+
+Estados de cada item:
 
 | Estado | Significa | Prioridade |
 |---|---|---|
@@ -105,17 +149,20 @@ git clone https://github.com/inematds/pos-quantico && cd pos-quantico
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `37/37 ok` (com `--rede`: `39/39`) | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `68/68 ok` (com `--rede`: `71/71`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` e copiar `modelos/segredo.exemplo.txt` para `segredo.txt`, com o X de cada alvo | 🧠 |
-| 5 | Diagnóstico de cada máquina, site, servidor SSH e repositório | `./pqc diagnostico --sites a.com,b.com --ssh host1,host2 --codigo ~/app` (usa o `segredo.txt` sozinho; `--migracao` e `--quebra` mudam o Y e o ano da quebra) | ⚙️ |
-| 6 | Mandar o questionário para os fornecedores | `modelos/perguntas-fornecedor.md` | 🧠 |
-| 7 | Priorizar: o relatório já vem ordenado pela regra de Mosca; copiar os itens 🔴 (os atrasados primeiro) para a fase 2 do plano | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
-| 8 | Atualizar OpenSSL (≥ 3.5) e OpenSSH (≥ 9.9) nos servidores. No Ubuntu 24.04 o `apt` não chega lá (fica em 3.0 e 9.6); as rotas estão em "Como atualizar" abaixo | `do-release-upgrade` (→ 26.04) ou proxy na frente | 🧠 |
-| 9 | Aplicar TLS e SSH híbridos (com sessão aberta de reserva) | `configs/tls/nginx-pqc.conf`, `configs/ssh/sshd-pqc.conf`, depois `sudo sshd -t` / `nginx -t` | 🧠 |
-| 10 | Trocar a cifra RSA no código por KEM híbrido | modelo em `kit/demo-pqc.mjs` | 🧠 |
-| 11 | Medir de novo: tudo que era 🔴 tem que virar `pq-hibrido` | `./pqc diagnostico …` (mesmos alvos) | ⚙️ |
-| 12 | Fases 3 e 4: assinaturas, certificados automáticos e reavaliação semestral | `modelos/plano-migracao.md` + `./pqc diagnostico` a cada 6 meses | 🧠 + ⚙️ |
+| 5 | Ver o que o kit acha sozinho na máquina e no código (não mede nada) | `./pqc descobre --codigo ~/app` | ⚙️ |
+| 6 | Dizer o que pode ser medido: o que é seu fica `dentro`, o que não pode ser tocado fica `fora` | copiar `modelos/escopo.exemplo.txt` para `escopo.txt` e ajustar | 🧠 |
+| 7 | Auditoria de cada máquina: descobre, mede o que o escopo autoriza, faz o inventário e compara | `./pqc auditoria --codigo ~/app [--sites a.com] [--ssh host]` (usa o `escopo.txt` e o `segredo.txt` sozinhos; `--migracao` e `--quebra` mudam o Y e o ano da quebra) → `auditoria.md` + `relatorio.md` | ⚙️ |
+| 8 | Mandar o questionário para os fornecedores, inclusive os dos endpoints "não mensuráveis" | `modelos/perguntas-fornecedor.md` | 🧠 |
+| 9 | Priorizar: o relatório já vem ordenado pela regra de Mosca; copiar os itens 🔴 (os atrasados primeiro) para a fase 2 do plano | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
+| 10 | Atualizar OpenSSL (≥ 3.5) e OpenSSH (≥ 9.9) nos servidores. No Ubuntu 24.04 o `apt` não chega lá (fica em 3.0 e 9.6); as rotas estão em "Como atualizar" abaixo | `do-release-upgrade` (→ 26.04) ou proxy na frente | 🧠 |
+| 11 | Aplicar TLS e SSH híbridos (com sessão aberta de reserva) | `configs/tls/nginx-pqc.conf`, `configs/ssh/sshd-pqc.conf`, depois `sudo sshd -t` / `nginx -t` | 🧠 |
+| 12 | Trocar a cifra RSA no código por KEM híbrido | modelo em `kit/demo-pqc.mjs` | 🧠 |
+| 13 | Medir de novo: tudo que era 🔴 tem que virar `pq-hibrido`, e a seção 4 da auditoria mostra as melhoras | `./pqc auditoria …` (mesmos parâmetros) | ⚙️ |
+| 14 | Deixar a auditoria rodando toda semana, sem IA: regressão vira `ALERTA.md` e código 3 | `configs/agendamento/` (systemd ou cron) | ⚙️ |
+| 15 | Fases 3 e 4: assinaturas, certificados automáticos e reavaliação semestral | `modelos/plano-migracao.md` + leitura da `auditoria.md` mais recente | 🧠 |
 
 ## Exemplo real (desta máquina, 03/12/2026)
 
@@ -143,7 +190,12 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 
 ## Limites conhecidos
 
-- O inventário é **local**: rode em cada servidor.
+- O inventário e a descoberta são **locais**: rode em cada servidor.
+- A descoberta não vê o que nenhuma fonte local mostra: aparelho desligado, rede isolada, serviço só por VPN, sistema de terceiro. Entradas do `known_hosts` com hash (padrão no Ubuntu e no Debian) não dão para ler: o kit conta e avisa.
+- O escopo compara nomes como texto: `dentro 192.168.1.0/24` não cobre `db.interno`, mesmo que ele resolva para essa faixa.
+- Porta aberta sem protocolo conhecido (ex.: 3000, 8080) é listada e não é medida.
+- STARTTLS foi conferido em servidores reais de SMTP (smtp.gmail.com:587), IMAP e POP3 (GMX e Office 365). No Postgres, o caso "sem TLS" foi conferido em bancos reais; o caso com TLS, só no servidor de teste do kit.
+- URL com senha que tenha `@`, `/` ou `#` é descartada (o host ficaria incerto) e vira aviso.
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
 - O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.
@@ -160,4 +212,4 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 
 ## Requisitos
 
-Node 24.7+ (ML-KEM e ML-DSA chegaram no 24.7.0; testado no 24.22.3) · bash · `ssh`/`ssh-keygen` (OpenSSH) · `openssl` (qualquer versão, só para os testes) · `gpg` (opcional).
+Node 24.7+ (ML-KEM e ML-DSA chegaram no 24.7.0; testado no 24.22.3) · bash · `ssh`/`ssh-keygen` (OpenSSH) · `openssl` (qualquer versão, só para os testes) · `ss` (iproute2, para as portas abertas) · `gpg` e `docker` (opcionais).

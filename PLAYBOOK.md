@@ -4,9 +4,15 @@ Este manual mostra como montar, do zero, as ferramentas que encontram RSA e curv
 
 ## 1. O que você vai construir
 
-Você vai construir um comando, `./pqc diagnostico`, que entrega um relatório de migração com as pendências em ordem de prioridade. Ele roda na hora, na sua máquina, sem instalar biblioteca.
+Você vai construir dois comandos. `./pqc diagnostico` entrega um relatório de migração com as pendências em ordem de prioridade, para os alvos que você aponta. `./pqc auditoria` acha os alvos sozinho, mede só o que o escopo autoriza e compara com a rodada anterior. Os dois rodam na hora, na sua máquina, sem instalar biblioteca.
 
 ```
+ ~/.ssh, portas, Docker, nginx, código ──► descobre.mjs ──► endpoints (com origem)
+                                                │  lib/escopo.mjs: dentro · pendente · fora
+                                                ▼
+                                  só "dentro" ──► checa-tls.mjs (TLS e STARTTLS) / checa-ssh.sh
+                                                ▼
+ rodada anterior (saida/*/auditoria.json) ──► auditoria.mjs ──► auditoria.md (4 perguntas) + ALERTA.md
  máquina ──► inventario.mjs ──┐
  sites ────► checa-tls.mjs ───┼──► *.json ──► relatorio.mjs ──► relatorio.md
  SSH ──────► checa-ssh.sh ────┤        (todos usam lib/classifica.mjs)
@@ -36,6 +42,10 @@ Termos usados:
 - **ESM:** módulo JavaScript moderno (`import`/`export`, arquivo `.mjs`).
 - **stdout/stderr:** as duas saídas de texto de um comando, a normal e a de mensagens. Alguns comandos escrevem a versão na segunda.
 - **CBOM:** inventário de criptografia (*Cryptography Bill of Materials*), a lista de onde cada algoritmo é usado.
+- **Endpoint:** um ponto de conexão, `host:porta`, onde dá para medir a criptografia de verdade.
+- **Escopo:** a lista do que o kit pode medir sozinho (`escopo.txt`). Achar não é medir.
+- **STARTTLS:** quando o protocolo começa sem cifra e liga o TLS no meio da conversa (SMTP, IMAP, POP3; no Postgres, o pedido se chama SSLRequest).
+- **Regressão:** um endpoint que estava protegido e voltou ao cadeado antigo. **Perda de cobertura:** era medido e agora não é.
 
 ## 2. Antes de começar
 
@@ -54,20 +64,26 @@ Por que Node: o Node 24 traz o próprio OpenSSL 3.5. Assim você mede TLS pós-q
 
 ```
 pos-quantico/
-├── pqc                         comando único: diagnostico, site, ssh, demo, teste
+├── pqc                         comando único: descobre, auditoria, diagnostico, site, ssh, demo, teste, versao
+├── VERSION · CHANGELOG.md
 ├── kit/
 │   ├── lib/classifica.mjs      regra de prioridade (troca de chave = alta, assinatura = média) + regra de Mosca
+│   ├── lib/escopo.mjs          regras dentro/fora do escopo.txt
+│   ├── descobre.mjs            acha os endpoints da máquina e do código (sem rede)
+│   ├── auditoria.mjs           mede o que está no escopo, compara, histórico, alerta
 │   ├── inventario.mjs          versões, chaves SSH, sshd_config, certificados, GPG, código
-│   ├── checa-tls.mjs           o site aceita X25519MLKEM768?
+│   ├── checa-tls.mjs           o site aceita X25519MLKEM768? (TLS direto e STARTTLS)
 │   ├── checa-ssh.sh            qual troca de chave o servidor SSH negocia
 │   ├── relatorio.mjs           junta os JSON em relatorio.md
 │   └── demo-pqc.mjs            cifra híbrida, assinatura ML-DSA, comparação com RSA
 ├── configs/ssh/                sshd-pqc.conf, cliente-pqc.conf
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
-├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt
-├── testes/rodar.sh             39 testes (2 deles com --rede)
+├── configs/agendamento/        pqc-auditoria.service, .timer, cron.txt
+├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt, escopo.exemplo.txt
+├── testes/rodar.sh             71 testes (3 deles com --rede)
 ├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
-├── saida/                      relatórios gerados (fora do git)
+├── testes/servidor-starttls.mjs SMTP, IMAP, POP3, Postgres falsos + contadores de conexão
+├── saida/                      rodadas e historico.jsonl (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
 └── .gitignore
 ```
@@ -205,7 +221,7 @@ node kit/demo-pqc.mjs gerar /tmp/ch && echo oi > /tmp/a && node kit/demo-pqc.mjs
 → última linha `IGUAL`
 
 ### Passo 8: o comando único
-🤖 Claude Code · arquivo `pqc` (53 linhas, no repo)
+🤖 Claude Code · arquivo `pqc` (93 linhas no repo; neste passo, uns 55)
 
 Prompt:
 > Crie o script bash `pqc` na raiz. Subcomandos: `diagnostico [--sites a,b] [--ssh h1,h2] [--codigo DIR] [--certs DIR] [--ssh-dir DIR]`, `site`, `ssh`, `demo` (gera chaves numa pasta temporária, cifra, decifra, assina, verifica e compara) e `teste`. Avise no stderr se o Node não tiver ML-KEM. Sem subcomando, mostre a ajuda.
@@ -246,29 +262,68 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 ```
 → `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
-Conferência sem internet: `./pqc teste` → `37/37 ok`. Com internet: `./pqc teste --rede` → `39/39 ok`.
+Conferência sem internet: `./pqc teste` → `37/37 ok` neste ponto. Com internet: `./pqc teste --rede` → `39/39 ok`. Os passos 11 a 14 acrescentam testes; no fim, `68/68` e `71/71`.
+
+### Passo 11: o escopo
+🤖 Claude Code · arquivo `kit/lib/escopo.mjs` (60 linhas, no repo)
+
+Prompt:
+> Crie `kit/lib/escopo.mjs` com `leEscopo(texto)` e `noEscopo(endpoint, regras)`. Cada linha do arquivo é `dentro <alvo>` ou `fora <alvo>`, e `#` é comentário. O alvo pode ser `dominio.com` (o domínio e os subdomínios), `*.dominio.com` (só os subdomínios), um IP, `localhost`, uma faixa IPv4 `/NN` ou `host:porta`. `fora` vence `dentro`. Sem regra que case, devolva `pendente`, e sem arquivo, tudo é `pendente`. Linha inválida gera erro com a linha no texto. Compare os nomes como texto, sem consultar DNS.
+
+Conferência:
+```bash
+node -e 'import("./kit/lib/escopo.mjs").then(m=>{const r=m.leEscopo("dentro 10.0.0.0/24\nfora 10.0.0.9");console.log(m.noEscopo("10.0.0.5:22",r),m.noEscopo("10.0.0.9:22",r),m.noEscopo("a.com:443",r))})'
+```
+→ `dentro fora pendente`
+
+### Passo 12: a descoberta
+🤖 Claude Code · arquivo `kit/descobre.mjs` (200 linhas, no repo)
+
+Prompt:
+> Crie `kit/descobre.mjs`, só leitura e sem rede, que exporta `descobre({escopo, codigo, sshDir, web, sistema})` e também roda como CLI (`--escopo`, `--codigo DIR`, `--ssh-dir`, `--web DIR`, `--sem-sistema`, `--saida`). Fontes: `~/.ssh/config` (Host, HostName, Port; pule os curingas), `known_hosts` (em texto e `[host]:porta`; conte as linhas com hash `|1|` e avise), `ss -Htln`, `docker ps` (porta publicada → protocolo pela porta de dentro do container), `server_name` do nginx com `listen … ssl`, `ServerName` do Apache com SSL, os sites do Caddyfile, e as URLs do código e do `.env`. Da URL guarde só protocolo, host e porta. Se a parte antes do host tiver mais de um `@`, ou se houver `@` depois de `/`, `?` ou `#`, descarte a URL e conte num aviso, sem gravar nada dela. Mapeie porta e esquema para `tls`, `ssh`, `smtp`, `imap`, `pop3`, `postgres` ou `nao-suportado:<nome>`, e guarde à parte as portas sem protocolo conhecido. Cada endpoint leva a lista de origens (fonte e arquivo:linha, nunca o conteúdo da linha) e o escopo.
+
+Conferência:
+```bash
+mkdir -p /tmp/d && printf 'DB=postgres://u:Segredo1@db.interno:5432/x\n' > /tmp/d/.env
+node kit/descobre.mjs --sem-sistema --codigo /tmp/d --saida /tmp/d.json; grep -c Segredo1 /tmp/d.json
+```
+→ na tela, entre outras linhas, `pendente  postgres  db.interno:5432  env`; no `grep`, `0`
+
+### Passo 13: STARTTLS no checa-tls
+🤖 Claude Code · `kit/checa-tls.mjs` (mudança)
+
+Prompt:
+> No `checa-tls.mjs`, aceite `smtp://`, `imap://`, `pop3://` e `postgres://`, e use o STARTTLS sozinho nas portas 25/587, 143, 110 e 5432 quando o alvo vier sem esquema. Antes do aperto de mão, converse o mínimo: no SMTP, a saudação 220, `EHLO`, a resposta 250 completa (ela pode chegar em vários pedaços: só limpe o buffer quando chegar a última linha, `250 `), `STARTTLS` e 220. No IMAP, `a1 STARTTLS` e `a1 OK`. No POP3, `STLS` e `+OK`. No Postgres, os 8 bytes do SSLRequest e a resposta `S`. Depois, `tls.connect({socket})`. Se o servidor não oferecer TLS (sem STARTTLS no EHLO, ou `N` no Postgres), responda `vulneravel`, algoritmo "sem TLS", `fraco_hoje`. Nenhum login.
+
+Conferência: `node kit/checa-tls.mjs smtp://smtp.gmail.com:587` → `pq-hibrido  smtp.gmail.com:587  X25519MLKEM768`
+
+### Passo 14: a auditoria
+🤖 Claude Code · arquivo `kit/auditoria.mjs` (205 linhas, no repo) e subcomandos no `pqc`
+
+Prompt:
+> Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` para o `checa-ssh.sh` usar `-F none`; (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem. No `pqc`, crie `descobre`, `auditoria` (inventário + auditoria + relatório, repassando o código 3) e `versao` (lê o `VERSION`). Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
+
+Antes, crie `testes/servidor-starttls.mjs` (30 linhas, no repo). Prompt:
+> Crie servidores falsos em 127.0.0.1: SMTP (a resposta do EHLO em dois pedaços), IMAP, POP3, Postgres com `S`, Postgres com `N`, SMTP sem STARTTLS e TLS direto, todos com `X25519MLKEM768` ou, com o argumento `classico`, só `X25519`. Em 127.0.0.2 e 127.0.0.3, um servidor que só anota cada conexão num arquivo: é a prova de que o que está fora do escopo não recebe conexão.
+
+Conferência: `./pqc teste` → `68/68 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `71/71 ok`.
 
 ## 5. Agendamento e monitoramento
 
-Rode o diagnóstico a cada 6 meses, ou depois de atualizar o servidor. Exemplo com timer do systemd (usuário):
+A auditoria foi feita para rodar sozinha, sem IA: é só código, sempre o mesmo resultado para o mesmo ambiente. Os modelos estão em `configs/agendamento/`. O kit não instala nada sozinho.
 
-```ini
-# ~/.config/systemd/user/pqc.service
-[Service]
-Type=oneshot
-WorkingDirectory=%h/projetos/pos-quantico
-ExecStart=%h/projetos/pos-quantico/pqc diagnostico --sites seusite.com.br --ssh seu-servidor
-
-# ~/.config/systemd/user/pqc.timer
-[Timer]
-OnCalendar=*-01,07-01 09:00
-Persistent=true
-[Install]
-WantedBy=timers.target
+```bash
+cp configs/agendamento/pqc-auditoria.service configs/agendamento/pqc-auditoria.timer ~/.config/systemd/user/
+# troque /CAMINHO/DO/KIT e /CAMINHO/DO/SEU/APP no .service
+systemctl --user daemon-reload && systemctl --user enable --now pqc-auditoria.timer
+loginctl enable-linger $USER     # para rodar mesmo sem ninguém logado
 ```
-Para ligar: `systemctl --user daemon-reload && systemctl --user enable --now pqc.timer`. Para o timer rodar mesmo sem ninguém logado: `loginctl enable-linger $USER`.
 
-Conferência: `systemctl --user list-timers pqc.timer` → uma linha com a próxima execução em 01/01 ou 01/07, às 09:00. Para ver se rodou: `ls saida/` e `journalctl --user -u pqc`. Para parar: `systemctl --user disable --now pqc.timer`.
+O timer roda toda segunda às 06:00. Código 3 = regressão: o systemd marca a unidade como falha, e o `OnFailure=` do `.service` pode disparar o seu aviso. Sem systemd, use a linha de `configs/agendamento/cron.txt`.
+
+Conferência: `systemctl --user list-timers pqc-auditoria.timer` → a próxima segunda, 06:00. Para ver as rodadas: `tail -3 saida/historico.jsonl` e `ls saida/*/ALERTA.md`. Para ver a última: `journalctl --user -u pqc-auditoria`. Para parar: `systemctl --user disable --now pqc-auditoria.timer`.
+
+Telegram (opcional, desligado): descomente `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` no `.service`, com o seu bot. O aviso local continua valendo se o Telegram falhar.
 
 ## 6. Quando der errado
 
@@ -283,10 +338,16 @@ Estes erros aconteceram de verdade na construção:
 | regex marca "spec" como curva elíptica | padrão `ec` sem limite de palavra | `\bec\b` e `\bdh\b` |
 | site TLS 1.2 com RSA aparece `nao-testado` | `getEphemeralKeyInfo()` vem sem nome quando não há chave efêmera | deduzir pelo nome da cifra (`DHE-`, `ECDHE-`, senão RSA) |
 | servidor com híbrido de curva NIST aparece clássico | só `X25519MLKEM768` era oferecido | oferecer também `SecP256r1MLKEM768` e `SecP384r1MLKEM1024` |
+| Postgres do Docker em porta alta dá `ECONNRESET` | sem esquema, a porta 54422 virou TLS direto | a auditoria passa `postgres://` pelo protocolo descoberto |
+| SMTP com STARTTLS aparece "sem TLS" | a resposta do EHLO chegou em dois pacotes e o buffer era limpo antes da última linha | só limpar o buffer na resposta completa (`250 `) |
+| senha com `@` aparece como host no relatório | a regex parava no primeiro `@` | descartar URL ambígua e avisar |
+| servidor clássico depois de uma queda não gera alerta | a comparação olhava só a rodada anterior, em que ele estava fora do ar | guardar o último estado medido (`memoria`) |
+| teste falha às vezes | a porta aleatória já estava aberta na máquina | `porta_livre()` no `rodar.sh` |
 
 ## 7. Próximos passos
 
-- **Escala:** rode `./pqc diagnostico` em cada servidor e junte os JSON num relatório só: `node kit/relatorio.mjs srv1/*.json srv2/*.json`.
+- **Escala:** rode `./pqc auditoria` em cada servidor e junte os JSON num relatório só: `node kit/relatorio.mjs srv1/*.json srv2/*.json`.
+- **Descoberta externa (fora da 1.1):** Certificate Transparency, DNS e varredura de rede ficaram de fora de propósito: são APIs de terceiros ou sondagem ativa. Se entrarem, cada uma vai atrás de uma flag própria e do escopo.
 - **CI:** rode `node kit/inventario.mjs --sem-sistema --codigo . --saida cbom.json` no pipeline e falhe o build se surgir `prioridade: "alta"`.
 - **Produção:** troque o formato didático da demo por HPKE (RFC 9180) quando a sua plataforma tiver.
 - **Assinaturas:** quando as autoridades públicas emitirem certificados ML-DSA, inclua a checagem do algoritmo de assinatura em `checa-tls.mjs`.
