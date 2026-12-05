@@ -147,7 +147,17 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
   // 6. código e .env: só esquema, host e porta das URLs
   const EXT = /(\.(js|mjs|cjs|ts|tsx|jsx|py|go|java|kt|rb|php|cs|rs|c|cc|cpp|h|swift|sh|ya?ml|toml|conf|ini|properties|json|tf|xml)|(^|\/)\.env(\.[\w-]+)?|(^|\/)Dockerfile)$/i;
   const PULAR = new Set(['node_modules', '.git', 'dist', 'build', 'vendor', '.venv', 'venv', '__pycache__', '.next', 'target', 'saida']);
-  const URL_RE = /\b([a-z][a-z0-9+.-]{1,15}):\/\/(?:[^\s/@'"`<>]*@)?(\[[0-9a-f:]+\]|[a-z0-9_.-]+)(?::(\d{1,5}))?/gi;
+  // pega o endereço inteiro até espaço ou aspas; usuário e senha são descartados aqui
+  const URL_RE = /\b([a-z][a-z0-9+.-]{1,15}):\/\/([^\s'"`<>]+)/gi;
+  let ambiguas = 0;
+  const autoridade = (resto) => {
+    const corte = resto.search(/[/?#]/); const aut = corte < 0 ? resto : resto.slice(0, corte);
+    // senha com @, / ou # deixa a URL ambígua: o host pode ser pedaço da senha. Descarta.
+    if ((aut.match(/@/g) || []).length > 1 || (corte >= 0 && resto.slice(corte).includes('@') && !aut.includes('@'))) return null;
+    const hp = aut.slice(aut.lastIndexOf('@') + 1);
+    const m = hp.match(/^(\[[0-9a-f:]+\]|[a-z0-9_.-]+)(?::(\d{1,5}))?$/i);
+    return m ? { host: m[1].replace(/^\[|\]$/g, ''), porta: m[2] } : null;
+  };
   const veCodigo = (p, prof = 0) => {
     if (prof > 12) return;
     let st; try { st = fs.statSync(p); } catch { return; }
@@ -157,12 +167,14 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
     txt.split('\n').forEach((ln, i) => {
       for (const m of ln.matchAll(URL_RE)) {
         const esq = m[1].toLowerCase(); const e = ESQUEMA[esq]; if (!e) continue;
-        const porta = Number(m[3] || e[1]);
-        add(m[2].replace(/^\[|\]$/g, ''), porta, esq === 'https' || esq === 'wss' ? (PORTA[porta] && PORTA[porta] !== 'ssh' ? PORTA[porta] : 'tls') : e[0], /(^|\/)\.env/.test(p) ? 'env' : 'codigo', `${p}:${i + 1}`);
+        const a = autoridade(m[2]); if (!a) { ambiguas++; continue; }
+        const porta = Number(a.porta || e[1]);
+        add(a.host, porta, esq === 'https' || esq === 'wss' ? (PORTA[porta] && PORTA[porta] !== 'ssh' ? PORTA[porta] : 'tls') : e[0], /(^|\/)\.env/.test(p) ? 'env' : 'codigo', `${p}:${i + 1}`);
       }
     });
   };
   for (const d of codigo) veCodigo(d);
+  if (ambiguas) avisos.push(`${ambiguas} endereço(s) no código descartados: a URL tem usuário/senha com @, / ou # e o host ficaria incerto (nada dela foi gravado)`);
 
   for (const [ep, origens] of portasSemProtocolo) if (mapa.has(ep)) mapa.get(ep).origens.unshift(...origens);
   const regras = escopo ? leEscopo(fs.readFileSync(escopo, 'utf8')) : null;

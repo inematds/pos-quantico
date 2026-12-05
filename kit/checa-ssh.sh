@@ -13,11 +13,14 @@ while [ $# -gt 0 ]; do
 done
 [ ${#alvos[@]} -eq 0 ] && { echo "uso: $0 host[:porta] ... [--saida arq.json]" >&2; exit 2; }
 
+# PQC_SSH_SEM_CONFIG=1 (a auditoria usa): ignora ~/.ssh/config e /etc/ssh/ssh_config, para um
+# ProxyJump ou HostName do config não levar a conexão a um host que o escopo não autorizou.
+cfg=(); [ "${PQC_SSH_SEM_CONFIG:-}" = 1 ] && cfg=(-F none)
 cliente_kex=$(ssh -Q kex 2>/dev/null | tr '\n' ',')
 itens=()
 for alvo in "${alvos[@]}"; do
   host="${alvo%%:*}"; porta=22; [[ "$alvo" == *:* ]] && porta="${alvo##*:}"
-  log=$(timeout 15 ssh -vv -p "$porta" -o BatchMode=yes -o ConnectTimeout=8 \
+  log=$(timeout 15 ssh "${cfg[@]}" -vv -p "$porta" -o BatchMode=yes -o ConnectTimeout=8 \
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null \
         -o PreferredAuthentications=none "$host" true 2>&1 | tr -d '\r\"')
   kex=$(printf '%s\n' "$log" | sed -n 's/.*kex: algorithm: \([^ ]*\).*/\1/p' | head -1)

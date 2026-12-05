@@ -21,6 +21,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { descobre } from './descobre.mjs';
 import { classifica } from './lib/classifica.mjs';
+import { leEscopo, noEscopo } from './lib/escopo.mjs';
 
 const K = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -44,11 +45,13 @@ const raiz = path.dirname(path.resolve(pasta));
 // ---------- 1. descobrir ----------
 const desc = descobre(opt);
 const porEp = new Map(desc.endpoints.map(e => [`${e.protocolo}|${e.endpoint}`, e]));
+const regrasEscopo = opt.escopo ? leEscopo(fs.readFileSync(opt.escopo, 'utf8')) : null;
+// --sites/--ssh valem como autorização, mas uma regra 'fora' do escopo.txt continua vencendo
 const informa = (alvo, protocolo, padrao) => {
   const limpo = alvo.replace(/^[a-z0-9]+:\/\//i, '').replace(/\/.*$/, '');
   const ep = /:\d+$/.test(limpo) ? limpo : `${limpo}:${padrao}`;
   const k = `${protocolo}|${ep}`; const e = porEp.get(k) || { endpoint: ep, protocolo, origens: [] };
-  e.origens.push({ fonte: 'informado', onde: 'linha de comando' }); e.escopo = 'dentro'; porEp.set(k, e);
+  e.origens.push({ fonte: 'informado', onde: 'linha de comando' }); e.escopo = noEscopo(ep, regrasEscopo) === 'fora' ? 'fora' : 'dentro'; porEp.set(k, e);
 };
 const ESQ = { smtp: 587, imap: 143, pop3: 110, postgres: 5432 };
 for (const s of sites) { const esq = (s.match(/^([a-z0-9]+):\/\//i) || [])[1]?.toLowerCase(); informa(s, ESQ[esq] ? esq : 'tls', ESQ[esq] || 443); }
@@ -62,7 +65,7 @@ const dentro = desc.endpoints.filter(e => e.escopo === 'dentro');
 const alvoTls = (e) => e.protocolo === 'tls' ? e.endpoint : `${e.protocolo}://${e.endpoint}`;
 const tlsAlvos = dentro.filter(e => MEDE_TLS.has(e.protocolo)).map(alvoTls);
 const sshAlvos = dentro.filter(e => e.protocolo === 'ssh').map(e => e.endpoint);
-const roda = (cmd, a) => new Promise((ok) => { const p = spawn(cmd, a, { stdio: ['ignore', 'pipe', 'inherit'] }); let o = ''; p.stdout.on('data', d => o += d); p.on('close', () => ok(o)); });
+const roda = (cmd, a) => new Promise((ok) => { const p = spawn(cmd, a, { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, PQC_SSH_SEM_CONFIG: '1' } }); let o = ''; p.stdout.on('data', d => o += d); p.on('close', () => ok(o)); });
 // até 8 checagens ao mesmo tempo, cada uma num processo
 async function mede(script, alvos, tipo) {
   const lotes = Array.from({ length: Math.min(8, alvos.length) }, (_, i) => alvos.filter((_, j) => j % 8 === i));
@@ -95,20 +98,27 @@ const anteriores = fs.readdirSync(raiz).filter(d => d !== path.basename(pasta) &
 const antPasta = anteriores.length ? anteriores[anteriores.length - 1] : null;
 const ant = antPasta ? JSON.parse(fs.readFileSync(path.join(raiz, antPasta, 'auditoria.json'), 'utf8')) : null;
 const nivel = (d) => !d ? null : (['pos-quantico', 'pq-hibrido', 'ok'].includes(d.estado) ? 3 : d.estado === 'vulneravel' ? (d.fraco_hoje ? 1 : 2) : null);
+// memória: o último estado MEDIDO de cada endpoint, mesmo que tenha ficado fora do ar no meio.
+// Assim híbrido → indisponível → clássico ainda é regressão.
+const chave = (e) => `${e.protocolo}|${e.endpoint}`;
+const memAnt = ant?.memoria || {};
+const memoria = { ...memAnt };
+for (const e of endpoints) if (e.cobertura === 'medido') memoria[chave(e)] = { pasta: path.basename(pasta), troca_de_chave: e.troca_de_chave, autenticacao: e.autenticacao };
 const mud = { regressoes: [], perda_cobertura: [], novos: [], melhoras: [], sumiram: [] };
 if (ant) {
-  const chave = (e) => `${e.protocolo}|${e.endpoint}`;
   const antes = new Map(ant.endpoints.map(e => [chave(e), e]));
   const agora = new Map(endpoints.map(e => [chave(e), e]));
   for (const e of endpoints) {
     const a = antes.get(chave(e));
-    if (!a) { mud.novos.push({ endpoint: e.endpoint, protocolo: e.protocolo, escopo: e.escopo }); continue; }
-    if (a.cobertura === 'medido' && e.cobertura !== 'medido') mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: 'medido', agora: e.cobertura, motivo: e.motivo || (e.escopo !== 'dentro' ? `escopo ${e.escopo}` : '') });
-    if (a.cobertura !== 'medido' || e.cobertura !== 'medido') continue;
+    if (!a && !memAnt[chave(e)]) { mud.novos.push({ endpoint: e.endpoint, protocolo: e.protocolo, escopo: e.escopo }); continue; }
+    if (a && a.cobertura === 'medido' && e.cobertura !== 'medido') mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: 'medido', agora: e.cobertura, motivo: e.motivo || (e.escopo !== 'dentro' ? `escopo ${e.escopo}` : '') });
+    const m = memAnt[chave(e)];
+    if (!m || e.cobertura !== 'medido') continue;
+    const desde = a && a.cobertura === 'medido' ? '' : ` (última medida: ${m.pasta})`;
     for (const uso of ['troca_de_chave', 'autenticacao']) {
-      const n0 = nivel(a[uso]), n1 = nivel(e[uso]);
+      const n0 = nivel(m[uso]), n1 = nivel(e[uso]);
       if (n0 === null || n1 === null || n0 === n1) continue;
-      (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${a[uso].estado} (${a[uso].algoritmo})`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
+      (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${m[uso].estado} (${m[uso].algoritmo})${desde}`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
     }
   }
   for (const [k, a] of antes) if (!agora.has(k)) (a.cobertura === 'medido' ? mud.perda_cobertura : mud.sumiram).push({ endpoint: a.endpoint, protocolo: a.protocolo, antes: a.cobertura, agora: 'não apareceu na descoberta' });
@@ -123,7 +133,7 @@ const totais = {
   nao_mensuraveis: cont(e => e.cobertura === 'nao-mensuravel'), indisponiveis: cont(e => e.cobertura === 'indisponivel'),
   portas_sem_protocolo: desc.sem_protocolo.length,
 };
-const auditoria = { kit: 'pos-quantico', tipo: 'auditoria', gerado_em: new Date().toISOString(), maquina: desc.maquina, escopo: desc.escopo, anterior: antPasta, totais, mudancas: ant ? mud : null, avisos: desc.avisos, endpoints };
+const auditoria = { kit: 'pos-quantico', tipo: 'auditoria', gerado_em: new Date().toISOString(), maquina: desc.maquina, escopo: desc.escopo, anterior: antPasta, totais, mudancas: ant ? mud : null, avisos: desc.avisos, endpoints, memoria };
 fs.writeFileSync(path.join(pasta, 'auditoria.json'), JSON.stringify(auditoria, null, 2));
 
 // ---------- 5. as quatro perguntas, em Markdown ----------

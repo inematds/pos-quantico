@@ -46,16 +46,16 @@ function preambulo(host, porta, proto) {
       const txt = buf.toString('latin1');
       if (!/\r?\n$/.test(txt)) return;
       const linhas = txt.trim().split(/\r?\n/); const ult = linhas[linhas.length - 1];
-      buf = Buffer.alloc(0);
+      const passa = () => { buf = Buffer.alloc(0); }; // só limpa quando a resposta inteira chegou
       if (proto === 'smtp') {
-        if (passo === 0) { if (!/^220 /.test(ult)) return; passo = 1; s.write('EHLO pqc-kit\r\n'); }
-        else if (passo === 1) { if (!/^250 /.test(ult)) return; if (!/STARTTLS/i.test(txt)) { s.end(); s.removeAllListeners('close'); return fim({ semTls: 'o servidor SMTP não oferece STARTTLS' }); } passo = 2; s.write('STARTTLS\r\n'); }
+        if (passo === 0) { if (!/^220 /.test(ult)) return; passa(); passo = 1; s.write('EHLO pqc-kit\r\n'); }
+        else if (passo === 1) { if (!/^250 /.test(ult)) return; passa(); if (!/STARTTLS/i.test(txt)) { s.end(); s.removeAllListeners('close'); return fim({ semTls: 'o servidor SMTP não oferece STARTTLS' }); } passo = 2; s.write('STARTTLS\r\n'); }
         else { s.removeAllListeners('close'); return /^220/.test(ult) ? fim(s) : fim(null, new Error(`STARTTLS recusado: ${ult.slice(0, 60)}`)); }
       } else if (proto === 'imap') {
-        if (passo === 0) { if (!/^\* (OK|PREAUTH)/i.test(ult)) return; passo = 1; s.write('a1 STARTTLS\r\n'); }
+        if (passo === 0) { if (!/^\* (OK|PREAUTH)/i.test(ult)) return; passa(); passo = 1; s.write('a1 STARTTLS\r\n'); }
         else { if (!/^a1 /i.test(ult)) return; s.removeAllListeners('close'); return /^a1 OK/i.test(ult) ? fim(s) : (s.end(), fim({ semTls: 'o servidor IMAP não aceita STARTTLS' })); }
       } else if (proto === 'pop3') {
-        if (passo === 0) { if (!/^\+OK/.test(ult)) return; passo = 1; s.write('STLS\r\n'); }
+        if (passo === 0) { if (!/^\+OK/.test(ult)) return; passa(); passo = 1; s.write('STLS\r\n'); }
         else { s.removeAllListeners('close'); return /^\+OK/.test(ult) ? fim(s) : (s.end(), fim({ semTls: 'o servidor POP3 não aceita STLS' })); }
       }
     });

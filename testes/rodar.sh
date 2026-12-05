@@ -147,6 +147,9 @@ cat > "$T/d/app/.env" <<'EOE'
 DATABASE_URL=postgres://admin:SuperSecreta123@db.interno:5432/app?sslmode=require
 API_KEY=sk-live-XYZ987
 SMTP_URL=smtp://usuario:Senha456@mail.interno:587
+URL2=postgres://Usr2:Xp@ssw0rd.2024@host2.interno:5432/db
+URL3=postgres://Usr3:Pa/ssLeak3@host3.interno/db
+URL4=postgres://Usr4:Pa#ssLeak4@host4.interno/db
 EOE
 cat > "$T/d/app/cliente.js" <<'EOJ'
 const r = await fetch('https://api.parceiro.com.br/v1/pagar?token=TokenSecreto789');
@@ -164,7 +167,8 @@ confere ".env: postgres e smtp com a origem"      '[ "$(dep db.interno:5432 prot
 confere "código: https e mysql (não mensurável)"  '[ "$(dep api.parceiro.com.br:443 protocolo x)" = "tls|codigo" ] && [ "$(dep legado.interno:3306 protocolo)" = nao-suportado:mysql ]'
 confere "example.com e node_modules ignorados"    '[ "$(dep example.com:443 protocolo)" = AUSENTE ] && [ "$(dep nao-ler.interno:443 protocolo)" = AUSENTE ]'
 confere "sem escopo, nada fica 'dentro'"          '! grep -q "\"escopo\": \"dentro\"" "$T/d/desc.json"'
-confere "nenhum segredo do .env e do código vaza" '! grep -rqE "SuperSecreta123|sk-live|XYZ987|Senha456|usuario|admin|TokenSecreto789|RaizSecreta|sslmode|pagar" "$T/d/desc.json" "$T/d/desc.err"'
+confere "nenhum segredo do .env e do código vaza" '! grep -rqE "SuperSecreta123|sk-live|XYZ987|Senha456|usuario|admin|TokenSecreto789|RaizSecreta|sslmode|pagar|ssw0rd|2024|Usr[234]|Leak|Xp" "$T/d/desc.json" "$T/d/desc.err"'
+confere "senha com @ / # descarta a URL e avisa"  'grep -q "3 endereço(s) no código descartados" "$T/d/desc.err" && [ "$(dep host2.interno:5432 protocolo)" = AUSENTE ]'
 
 echo "== auditoria: escopo, STARTTLS, cobertura (servidores locais)"
 Q=$(porta_livre 10); : > "$T/conexoes.log"
@@ -200,14 +204,13 @@ confere "fora e pendente: listados, não medidos"  '[ "$(aud $A1 127.0.0.2:$((Q+
 confere "fora/pendente não recebem conexão"       '[ ! -s "$T/conexoes.log" ]'
 confere "aviso de cobertura no topo"              'grep -q "Nenhuma exposição detectada não quer dizer ambiente protegido" "$A1/auditoria.md" && grep -q "Primeira auditoria" "$A1/auditoria.md"'
 confere "segredo da URL não vai para a saída"     '! grep -rq "SegredoDoBanco" "$T/a/saida" "$T/a/r1.log"'
+mkdir -p "$T/f/saida"
+PQC_SAIDA="$T/f/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/a/escopo.txt" --sites https://127.0.0.2:$((Q+7)) > "$T/f/r.log" 2>&1
+confere "'fora' do escopo vence o --sites"        '[ "$(aud $(ls -d "$T"/f/saida/2*) 127.0.0.2:$((Q+7)) escopo)" = fora ] && [ ! -s "$T/conexoes.log" ]'
 kill $ST 2>/dev/null; wait $ST 2>/dev/null
 
 echo "== auditoria: regressão e perda de cobertura"
-sleep 1
-node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" classico > "$T/st2.log" 2>&1 & ST=$!
-for _ in $(seq 50); do grep -q pronto "$T/st2.log" 2>/dev/null && break; sleep 0.1; done
-# o SMTP (porta Q) cai: fica só o resto, agora clássico
-kill $ST 2>/dev/null; wait $ST 2>/dev/null
+# rodada 2: o SMTP (porta Q) cai e o Postgres (porta Q+3) volta só com troca de chave clássica
 node -e '
 const [cert,key,P,log]=process.argv.slice(1);const fs=require("fs"),tls=require("tls"),net=require("net");
 const ctx={cert:fs.readFileSync(cert),key:fs.readFileSync(key),ecdhCurve:"X25519"};
@@ -222,6 +225,14 @@ A2=$(ls -d "$T"/a/saida/2* | tail -1)
 confere "híbrido → clássico = regressão, código 3" '[ $C2 = 3 ] && [ -s "$A2/ALERTA.md" ] && grep -q "127.0.0.1:$((Q+3))" "$A2/ALERTA.md"'
 confere "servidor que caiu = perda de cobertura"  'node -e "const j=require(\"$A2/auditoria.json\");const p=j.mudancas.perda_cobertura.map(x=>x.endpoint),r=j.mudancas.regressoes.map(x=>x.endpoint);process.exit(p.includes(\"127.0.0.1:$Q\")&&!r.includes(\"127.0.0.1:$Q\")?0:1)"'
 confere "histórico guarda as duas rodadas"        '[ "$(wc -l < "$T/a/saida/historico.jsonl")" = 2 ] && [ -s "$A1/auditoria.json" ]'
+# rodada 3: o SMTP volta, agora clássico. Na rodada 2 ele estava fora do ar: a regressão tem que aparecer mesmo assim
+sleep 1
+node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" classico > "$T/st4.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st4.log" 2>/dev/null && break; sleep 0.1; done
+PQC_SAIDA="$T/a/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/a/escopo.txt" --codigo "$T/a/app" > "$T/a/r3.log" 2>&1; C3=$?
+kill $ST 2>/dev/null; wait $ST 2>/dev/null
+A3=$(ls -d "$T"/a/saida/2* | tail -1)
+confere "queda no meio não esconde a regressão"   '[ $C3 = 3 ] && grep -q "127.0.0.1:$Q\`" "$A3/ALERTA.md" && grep -q "última medida" "$A3/ALERTA.md"'
 confere "Telegram só com as variáveis definidas"  'grep -q "REGRESSÃO" "$T/telegram.txt" && grep -q "/bottok/sendMessage" "$T/telegram.txt" && ! grep -q Telegram "$T/a/r1.log"'
 confere "./pqc versao lê o VERSION"               '[ "$("$RAIZ/pqc" versao)" = "$(cat "$RAIZ/VERSION")" ]'
 
