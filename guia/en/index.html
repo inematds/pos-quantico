@@ -469,8 +469,8 @@
 
 <section id="novo"><div class="wrap">
   <p class="kicker">New in version 1.1</p>
-  <h2>You no longer need to know the list. The kit finds, measures, and warns you when something gets worse.</h2>
-  <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions.</p>
+  <h2>The kit finds what is on your machine and in your code, measures it, and warns you when something gets worse.</h2>
+  <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions. What stays outside of it, like a site at a hosting provider, you only name once.</p>
   <div class="quatro">
     <div class="bloco"><p class="n4">Question 1</p><h3>What do I have?</h3><p class="mut">The list of what the kit found: the servers you connect to, the open ports on this machine (the entry points it leaves open to the network), and the databases and email services your code uses. Each item says where it came from.</p></div>
     <div class="bloco"><p class="n4">Question 2</p><h3>What is vulnerable?</h3><p class="mut">The old key exchange (urgent) is kept apart from the old signature (can wait). A site can have the new exchange and still use an old certificate: both show up.</p></div>
@@ -480,7 +480,7 @@
   <div class="cartoes3">
     <div class="bloco"><h3>You decide what it may measure</h3><p class="mut">Finding is not measuring. The kit only tests what is on your list of authorized targets, the scope. Everything else shows up as pending, waiting for your yes. A password found in the code never goes into the report.</p></div>
     <div class="bloco"><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using up your subscription: it is just a program. Your AI sets it up. Ask: "keep the post-quantum kit audit running every week, using the template in configs/agendamento". The alert goes into a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
-    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Paste the request from "To start", further down, again. It updates the kit by itself, runs the test, shows what the discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. The old reports (in the saida folder) and the file with the deadlines you gave (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
+    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Paste the request from "To start", further down, again. It updates the kit by itself, runs the test, shows what the discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. If you used to measure a site or server with the old kit, say its name when the AI asks: it goes back into the measurement. The old reports (in the saida folder) and the file with the deadlines you gave (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
   </div>
 </div></section>
 
@@ -714,7 +714,7 @@
         <li><div><strong>A computer with Linux or macOS. On Windows, use WSL.</strong><span>WSL is Linux running inside Windows; your AI installs it. To measure a server from the inside, run the kit on it too.</span></div></li>
         <li><div><strong>Claude Code or Codex.</strong><span>Through your subscription. The AI reads the kit and explains the report.</span></div></li>
         <li><div><strong>A recent version of Node (24.7 or newer).</strong><span>It is the program the kit uses to measure. Your AI installs it if it is missing.</span></div></li>
-        <li><div><strong>Say what may be measured.</strong><span>The kit finds the sites, servers, and databases on its own. You say which ones are yours (the scope) and where your code is.</span></div></li>
+        <li><div><strong>Say what may be measured.</strong><span>The kit finds on its own the sites, servers and databases that show up on the machine and in the code. You tell it which ones are yours (the scope), where your code is, and which ones stay outside of it, like a site at a hosting provider.</span></div></li>
       </ul>
     </div>
     <div class="bloco">
@@ -749,7 +749,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo &lt;pasta&gt;: it only lists, it measures nothing). Show me what it found and ask me which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit with the same folders (./pqc auditoria --codigo &lt;pasta&gt;, it only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.</pre>
+<pre id="pedidoTxt">Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo &lt;pasta&gt;: it only lists, it measures nothing). Show me what it found, ask me if I have sites or servers it didn't find (a site at a hosting provider, a server in the cloud) and which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit with the same folders (./pqc auditoria --codigo &lt;pasta&gt;, with --sites and --ssh for the sites and servers I added; it only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
@@ -802,7 +802,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Footer">
-    <span>Post-quantum kit · version 1.1.1 · INEMA kit</span>
+    <span>Post-quantum kit · version 1.1.2 · INEMA kit</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
   </nav>

@@ -17,14 +17,14 @@ Guía completa (qué es, para quién, cómo empezar): **https://inematds.github.
 Abra Claude Code o Codex en cualquier carpeta y pegue:
 
 ```text
-Clona el repositorio https://github.com/inematds/pos-quantico (si la carpeta ya existe, actualízala con git pull) y lee el README y el ROADMAP. Corre la prueba del kit (./pqc teste) y dime si la medición funciona en esta máquina. Después pregúntame dónde está mi código y corre el descubrimiento con esas carpetas (./pqc descobre --codigo <pasta>: solo lista, no mide nada). Muéstrame lo que encontró y pregúntame cuáles de esas direcciones son mías y se pueden medir (guárdalo en escopo.txt, a partir de modelos/escopo.exemplo.txt), por cuántos años el dato que pasa por cada una tiene que seguir en secreto y por cuántos años cada clave de firma tiene que seguir siendo válida (guárdalo en segredo.txt, con líneas "assinatura" separadas para las claves, a partir de modelos/segredo.exemplo.txt, para que el informe aplique la regla de Mosca). Corre la auditoría con las mismas carpetas (./pqc auditoria --codigo <pasta>, solo lee) y explícame en lenguaje simple las cuatro respuestas: qué tengo, qué está vulnerable (lo urgente, cambio de clave y cifrado, y lo que puede esperar, firmas, menos las claves de vida larga), qué no se pudo verificar y qué cambió desde la última auditoría. No cambies ninguna configuración ni código antes de mi sí. Con mi sí: arma mi plan a partir de modelos/plano-migracao.md, prepara un cambio a la vez con copia de seguridad y prueba antes de aplicar, y corre la auditoría otra vez al final para demostrar que cada ítem pasó a ser poscuántico.
+Clona el repositorio https://github.com/inematds/pos-quantico (si la carpeta ya existe, actualízala con git pull) y lee el README y el ROADMAP. Corre la prueba del kit (./pqc teste) y dime si la medición funciona en esta máquina. Después pregúntame dónde está mi código y corre el descubrimiento con esas carpetas (./pqc descobre --codigo <pasta>: solo lista, no mide nada). Muéstrame lo que encontró, pregúntame si tengo sitios o servidores que no encontró (un sitio en un proveedor, un servidor en la nube) y cuáles de esas direcciones son mías y se pueden medir (guárdalo en escopo.txt, a partir de modelos/escopo.exemplo.txt), por cuántos años el dato que pasa por cada una tiene que seguir en secreto y por cuántos años cada clave de firma tiene que seguir siendo válida (guárdalo en segredo.txt, con líneas "assinatura" separadas para las claves, a partir de modelos/segredo.exemplo.txt, para que el informe aplique la regla de Mosca). Corre la auditoría con las mismas carpetas (./pqc auditoria --codigo <pasta>, con --sites y --ssh para los sitios y servidores que añadí; solo lee) y explícame en lenguaje simple las cuatro respuestas: qué tengo, qué está vulnerable (lo urgente, cambio de clave y cifrado, y lo que puede esperar, firmas, menos las claves de vida larga), qué no se pudo verificar y qué cambió desde la última auditoría. No cambies ninguna configuración ni código antes de mi sí. Con mi sí: arma mi plan a partir de modelos/plano-migracao.md, prepara un cambio a la vez con copia de seguridad y prueba antes de aplicar, y corre la auditoría otra vez al final para demostrar que cada ítem pasó a ser poscuántico.
 ```
 
 Construir desde cero: [PLAYBOOK.md](PLAYBOOK.md) (en portugués) · Entender el tema: [ROADMAP.md](ROADMAP.md) (en portugués) · Cambios: [CHANGELOG.md](CHANGELOG.md) (en portugués)
 
 ## Novedades de la 1.1.0: qué actualizamos
 
-Antes tú decías qué sitios y servidores mirar. Ahora el kit los encuentra solo y responde cuatro preguntas en cada ronda:
+Antes tú decías qué sitios y servidores mirar. Ahora el kit encuentra por sí solo lo que hay en la máquina y en el código, y responde cuatro preguntas en cada ronda. Lo que queda fuera de ella (un sitio en un proveedor, un servidor en la nube) entra con `--sites` y `--ssh`, como antes:
 
 1. **¿Qué tengo?** Endpoints encontrados en `~/.ssh/config`, en `known_hosts`, en los puertos abiertos, en Docker, en nginx, en Apache y en Caddy, y en las URLs del código y del `.env`. Cada uno dice de dónde salió.
 2. **¿Qué es vulnerable?** El intercambio de claves y la autenticación aparecen separados. Un sitio puede tener intercambio híbrido y certificado RSA.
@@ -37,12 +37,12 @@ El kit solo mide lo que está en `escopo.txt` (modelo en `modelos/escopo.exemplo
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.1
+./pqc versao         # → 1.1.2
 ./pqc teste          # → 72/72 ok
 ./pqc descobre       # lo que encuentra, sin medir nada
 ```
 
-Tus informes en `saida/` y tu `segredo.txt` quedan como están. La primera auditoría después de la actualización pasa a ser la base, y la comparación empieza en la segunda. Sin `escopo.txt`, la auditoría solo lista lo que encontró y no mide nada por sí sola: crea el tuyo a partir de `modelos/escopo.exemplo.txt`, o pasa `--sites` y `--ssh` como antes.
+Tus informes en `saida/` y tu `segredo.txt` quedan como están. La primera auditoría después de la actualización pasa a ser la base, y la comparación empieza en la segunda. Sin `escopo.txt`, la auditoría solo lista lo que encontró y no mide nada por sí sola: crea el tuyo a partir de `modelos/escopo.exemplo.txt`, y pasa con `--sites` y `--ssh` los sitios y servidores que ya medías y que no están en esta máquina ni en el código: el descubrimiento no los encuentra por sí solo.
 
 > **¿Por qué ahora?** El 02/12/2026 el gobierno de EE. UU. y ocho grandes empresas de tecnología pidieron acelerar la migración. El motivo principal es el riesgo "cosechar ahora, descifrar después": el tráfico grabado hoy podrá abrirse cuando exista una máquina para ello. No está confirmado que alguna IA ya haya roto RSA. Contexto completo y fuentes en [ROADMAP.md](ROADMAP.md) (en portugués).
 

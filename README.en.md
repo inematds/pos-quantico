@@ -17,14 +17,14 @@ Full guide (what it is, who it's for, how to get started): **https://inematds.gi
 Open Claude Code or Codex in any folder and paste:
 
 ```text
-Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo <pasta>: it only lists, it measures nothing). Show me what it found and ask me which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit with the same folders (./pqc auditoria --codigo <pasta>, it only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.
+Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo <pasta>: it only lists, it measures nothing). Show me what it found, ask me if I have sites or servers it didn't find (a site at a hosting provider, a server in the cloud) and which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit with the same folders (./pqc auditoria --codigo <pasta>, with --sites and --ssh for the sites and servers I added; it only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.
 ```
 
 Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the subject: [ROADMAP.md](ROADMAP.md) (in Portuguese) · Changes: [CHANGELOG.md](CHANGELOG.md) (in Portuguese)
 
 ## What's new in 1.1.0: what we updated
 
-Before, you told the kit which sites and servers to look at. Now the kit finds them on its own and answers four questions on each run:
+Before, you told the kit which sites and servers to look at. Now the kit finds on its own what is on the machine and in the code, and answers four questions every round. What stays outside of it (a site at a hosting provider, a server in the cloud) comes in with `--sites` and `--ssh`, as before:
 
 1. **What do I have?** Endpoints found in `~/.ssh/config`, in `known_hosts`, in open ports, in Docker, nginx, Apache, and Caddy, and in the URLs in your code and `.env`. Each one says where it came from.
 2. **What is vulnerable?** Key exchange and authentication appear separately. A site can have a hybrid exchange and an RSA certificate.
@@ -37,12 +37,12 @@ The kit only measures what is in `escopo.txt` (template in `modelos/escopo.exemp
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.1
+./pqc versao         # → 1.1.2
 ./pqc teste          # → 72/72 ok
 ./pqc descobre       # what it finds, measuring nothing
 ```
 
-Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second. Without `escopo.txt`, the audit only lists what it found and does not measure anything on its own: create yours from `modelos/escopo.exemplo.txt`, or pass `--sites` and `--ssh` as before.
+Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second. Without `escopo.txt`, the audit only lists what it found and does not measure anything on its own: create yours from `modelos/escopo.exemplo.txt`, and pass with `--sites` and `--ssh` the sites and servers you already measured that are not on this machine or in the code: the discovery doesn't find them on its own.
 
 > **Why now?** On 12/02/2026 the US government and eight large technology companies called for accelerating the migration. The main reason is the "harvest now, decrypt later" risk: traffic recorded today can be opened once there is a machine able to do it. It is not confirmed that any AI has already broken RSA. Full context and sources in [ROADMAP.md](ROADMAP.md) (in Portuguese).
 

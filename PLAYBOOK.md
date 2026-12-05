@@ -85,6 +85,7 @@ pos-quantico/
 ├── testes/servidor-starttls.mjs SMTP, IMAP, POP3, Postgres falsos + contadores de conexão
 ├── saida/                      rodadas e historico.jsonl (fora do git)
 ├── README.md · ROADMAP.md · PLAYBOOK.md
+├── README.en.md · README.es.md · guia/ · FALHAS.md   tradução, página e registro de falhas (opcionais para o kit)
 └── .gitignore
 ```
 
@@ -100,8 +101,8 @@ Os passos 4, 5 e 8 conectam em cloudflare.com e github.com. Sem internet, use a 
 🧠 você
 
 ```bash
-mkdir -p ~/projetos/pos-quantico/{kit/lib,configs/ssh,configs/tls,modelos,testes} && cd ~/projetos/pos-quantico
-git init && printf 'saida/\nnode_modules/\n' > .gitignore
+mkdir -p ~/projetos/pos-quantico/{kit/lib,configs/ssh,configs/tls,configs/agendamento,modelos,testes} && cd ~/projetos/pos-quantico
+git init && printf 'saida/\nnode_modules/\nsegredo.txt\nescopo.txt\n' > .gitignore
 ```
 Conferência: `ls` → `configs  kit  modelos  testes`
 
@@ -249,7 +250,7 @@ printf 'Host *\n KexAlgorithms mlkem768x25519-sha256\n' > /tmp/c && ssh -G -F /t
 Os testes geram exemplos numa pasta temporária: chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados RSA e EC, e código com `publicEncrypt`, `createECDH`, `RS256` e `ML-KEM`. Depois conferem a classificação, os casos `nao-testado`, a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura e o relatório.
 
 Prompt:
-> Crie `testes/rodar.sh`. Use `mktemp -d` com `trap` para apagar a pasta no fim. Gere chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados autoassinados RSA-2048 e EC P-256, e um código JS com publicEncrypt, createECDH e RS256, um .py com ML-KEM e um node_modules/ que deve ser ignorado. Rode o inventário com `--sem-sistema` e confira a prioridade de cada item. Confira também `nao-testado` em host inexistente (TLS e SSH), a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura válida, a assinatura de arquivo alterado e as seções do relatório. Com `--rede`, confira que cloudflare.com e github.com dão `pq-hibrido`. Imprima `N/T ok` e saia com código diferente de zero se algo falhar.
+> Crie `testes/rodar.sh`. Use `mktemp -d` com `trap` para apagar a pasta no fim. Gere chaves SSH RSA-1024, RSA-3072, Ed25519 e ECDSA, certificados autoassinados RSA-2048 e EC P-256, e um código JS com publicEncrypt, createECDH e RS256, um .py com ML-KEM e um node_modules/ que deve ser ignorado. Rode o inventário com `--sem-sistema` e confira a prioridade de cada item. Confira também `nao-testado` em host inexistente (TLS e SSH), a cifra de ida e volta, a recusa de arquivo adulterado, a assinatura válida, a assinatura de arquivo alterado e as seções do relatório. Com `--rede`, confira que cloudflare.com e github.com dão `pq-hibrido`. Separe em seções com `echo "== nome"`: inventário (11 testes), checagens sem rede (2: TLS e SSH em host inexistente dão `nao-testado`), TLS contra servidores locais (5, um por servidor do `servidor-tls.mjs`), demo pós-quântica (4), relatório (2) e regra de Mosca (13: dado de prazo curto cai para média, dado de prazo longo sobe e fica "já atrasado", assinatura de vida longa sobe, assinatura de prazo curto nunca desce, o prazo do dado não sobe assinatura, fraco hoje não cai com X = 0). Imprima `N/T ok` e saia com código diferente de zero se algo falhar.
 
 Antes, crie os servidores TLS locais (`testes/servidor-tls.mjs`, 20 linhas, no repo). Prompt:
 > Crie `testes/servidor-tls.mjs <cert.pem> <key.pem> <porta>`. Ele sobe 5 servidores `tls.createServer` em 127.0.0.1, nas portas porta+0 a porta+4: `ecdhCurve:'X25519MLKEM768'`, `ecdhCurve:'SecP256r1MLKEM768'`, `ecdhCurve:'X25519'`, `{maxVersion:'TLSv1.2', ciphers:'AES256-GCM-SHA384'}` (RSA transporta a chave) e `{maxVersion:'TLSv1.2', ciphers:'DHE-RSA-AES256-GCM-SHA384', dhparam:'auto'}`. Imprime `pronto` quando os 5 estiverem ouvindo e sai sozinho em 60 s.
@@ -265,10 +266,10 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 Conferência sem internet: `./pqc teste` → `37/37 ok` neste ponto. Com internet: `./pqc teste --rede` → `39/39 ok`. Os passos 11 a 14 acrescentam testes; no fim, `72/72` e `75/75`.
 
 ### Passo 11: o escopo
-🤖 Claude Code · arquivo `kit/lib/escopo.mjs` (60 linhas, no repo)
+🤖 Claude Code · arquivo `kit/lib/escopo.mjs` (64 linhas, no repo)
 
 Prompt:
-> Crie `kit/lib/escopo.mjs` com `leEscopo(texto)` e `noEscopo(endpoint, regras)`. Cada linha do arquivo é `dentro <alvo>` ou `fora <alvo>`, e `#` é comentário. O alvo pode ser `dominio.com` (o domínio e os subdomínios), `*.dominio.com` (só os subdomínios), um IP, `localhost`, uma faixa IPv4 `/NN` ou `host:porta`. `fora` vence `dentro`. Sem regra que case, devolva `pendente`, e sem arquivo, tudo é `pendente`. Linha inválida gera erro com a linha no texto. Compare os nomes como texto, sem consultar DNS.
+> Crie `kit/lib/escopo.mjs` com `leEscopo(texto)` e `noEscopo(endpoint, regras)`. Cada linha do arquivo é `dentro <alvo>` ou `fora <alvo>`, e `#` é comentário. O alvo pode ser `dominio.com` (o domínio e os subdomínios), `*.dominio.com` (só os subdomínios), um IP, `localhost`, uma faixa IPv4 `/NN` ou `host:porta`. `fora` vence `dentro`. Sem regra que case, devolva `pendente`, e sem arquivo, tudo é `pendente`. Linha inválida gera erro com a linha no texto. Compare os nomes como texto, sem consultar DNS. Acrescente ao `testes/rodar.sh` a seção `== escopo` com 5 testes: domínio e subdomínio, `*.` só subdomínio, faixa IPv4, `fora` vencendo `dentro` e linha inválida dando erro.
 
 Conferência:
 ```bash
@@ -277,15 +278,15 @@ node -e 'import("./kit/lib/escopo.mjs").then(m=>{const r=m.leEscopo("dentro 10.0
 → `dentro fora pendente`
 
 ### Passo 12: a descoberta
-🤖 Claude Code · arquivo `kit/descobre.mjs` (200 linhas, no repo)
+🤖 Claude Code · arquivo `kit/descobre.mjs` (209 linhas, no repo)
 
 Prompt:
-> Crie `kit/descobre.mjs`, só leitura e sem rede, que exporta `descobre({escopo, codigo, sshDir, web, sistema})` e também roda como CLI (`--escopo`, `--codigo DIR`, `--ssh-dir`, `--web DIR`, `--sem-sistema`, `--saida`). Fontes: `~/.ssh/config` (Host, HostName, Port; pule os curingas), `known_hosts` (em texto e `[host]:porta`; conte as linhas com hash `|1|` e avise), `ss -Htln`, `docker ps` (porta publicada → protocolo pela porta de dentro do container), `server_name` do nginx com `listen … ssl`, `ServerName` do Apache com SSL, os sites do Caddyfile, e as URLs do código e do `.env`. Da URL guarde só protocolo, host e porta. Se a parte antes do host tiver mais de um `@`, ou se houver `@` depois de `/`, `?` ou `#`, descarte a URL e conte num aviso, sem gravar nada dela. Mapeie porta e esquema para `tls`, `ssh`, `smtp`, `imap`, `pop3`, `postgres` ou `nao-suportado:<nome>`, e guarde à parte as portas sem protocolo conhecido. Cada endpoint leva a lista de origens (fonte e arquivo:linha, nunca o conteúdo da linha) e o escopo.
+> Crie `kit/descobre.mjs`, só leitura e sem rede, que exporta `descobre({escopo, codigo, sshDir, web, sistema})` e também roda como CLI (`--escopo`, `--codigo DIR`, `--ssh-dir`, `--web DIR`, `--sem-sistema`, `--saida`). Fontes: `~/.ssh/config` (Host, HostName, Port; pule os curingas), `known_hosts` (em texto e `[host]:porta`; conte as linhas com hash `|1|` e avise), `ss -Htln`, `docker ps` (porta publicada → protocolo pela porta de dentro do container), `server_name` do nginx com `listen … ssl`, `ServerName` do Apache com SSL, os sites do Caddyfile, e as URLs do código e do `.env`. Da URL guarde só protocolo, host e porta. Se a parte antes do host tiver mais de um `@`, ou se houver um `@` depois de `/`, `?` ou `#` que não venha logo depois de uma `/`, descarte a URL e conte num aviso, sem gravar nada dela (é a senha com `@`, `/` ou `#` dentro). Um `@` logo depois de `/` é caminho e vale: `registry.npmjs.org/@escopo/pacote`, `site.com/@nome`. Mapeie porta e esquema para `tls`, `ssh`, `smtp`, `imap`, `pop3`, `postgres` ou `nao-suportado:<nome>`, e guarde à parte as portas sem protocolo conhecido. Cada endpoint leva a lista de origens (fonte e arquivo:linha, nunca o conteúdo da linha) e o escopo. Acrescente ao `testes/rodar.sh` a seção `== descoberta local` com 10 testes, com `--ssh-dir` numa pasta de teste: `.env` com senha não vaza (`grep` da senha na saída dá vazio), URL ambígua vira aviso, `@` de caminho continua listado, `known_hosts` com hash vira aviso, nginx/Caddy acham o site, porta conhecida ganha protocolo e porta desconhecida fica à parte.
 
-Conferência:
+Conferência (o `--ssh-dir` vazio deixa de fora o seu `~/.ssh`, que a descoberta lê mesmo com `--sem-sistema`):
 ```bash
-mkdir -p /tmp/d && printf 'DB=postgres://u:Segredo1@db.interno:5432/x\n' > /tmp/d/.env
-node kit/descobre.mjs --sem-sistema --codigo /tmp/d --saida /tmp/d.json; grep -c Segredo1 /tmp/d.json
+mkdir -p /tmp/sshvazio /tmp/d && printf 'DB=postgres://u:Segredo1@db.interno:5432/x\n' > /tmp/d/.env
+node kit/descobre.mjs --sem-sistema --ssh-dir /tmp/sshvazio --codigo /tmp/d --saida /tmp/d.json; grep -c Segredo1 /tmp/d.json
 ```
 → na tela, entre outras linhas, `pendente  postgres  db.interno:5432  env`; no `grep`, `0`
 
@@ -301,10 +302,18 @@ Conferência: `node kit/checa-tls.mjs smtp://smtp.gmail.com:587` → `pq-hibrido
 🤖 Claude Code · arquivo `kit/auditoria.mjs` (205 linhas, no repo) e subcomandos no `pqc`
 
 Prompt:
-> Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` para o `checa-ssh.sh` usar `-F none`; (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem. No `pqc`, crie `descobre`, `auditoria` (inventário + auditoria + relatório, repassando o código 3) e `versao` (lê o `VERSION`). Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
+> Crie `kit/auditoria.mjs --pasta saida/<data>` que: (1) chama `descobre()`, soma o que vier em `--sites` e `--ssh` como autorizado (mas uma regra `fora` continua vencendo) e grava `descoberta.json`; (2) mede só os endpoints `dentro`, até 8 processos ao mesmo tempo, com `PQC_SSH_SEM_CONFIG=1` para o `checa-ssh.sh` usar `-F none`; (3) dá a cada endpoint os três eixos: escopo, cobertura (`medido`, `nao-mensuravel`, `indisponivel`, `descoberto`) e resultado por uso (`troca_de_chave` e `autenticacao`, a partir do certificado ou da chave de host); (4) guarda em `memoria` o último estado MEDIDO de cada endpoint e compara com ele, para que uma queda no meio não esconda a regressão; (5) separa regressão (nível de proteção caiu) de perda de cobertura (era medido e agora não é); (6) grava `auditoria.json`, `auditoria.md` com as 4 perguntas e o aviso "nenhuma exposição detectada não quer dizer ambiente protegido", acrescenta uma linha em `saida/historico.jsonl`, escreve `ALERTA.md` e sai com código 3 se houver regressão; (7) manda aviso pelo Telegram só se `PQC_TELEGRAM_TOKEN` e `PQC_TELEGRAM_CHAT` existirem. No `pqc`, crie `descobre`, `auditoria` e `versao` (lê o `VERSION`). O `pqc auditoria` aceita `--escopo`, `--web`, `--sites`, `--ssh` (só para a auditoria), `--codigo`, `--ssh-dir`, `--sem-sistema` (auditoria e inventário), `--certs` (só inventário) e `--segredo`, `--migracao`, `--quebra` (só relatório); opção desconhecida sai com código 2. Cada rodada grava numa pasta nova `saida/AAAAMMDD-HHMMSS`, com sufixo `-2`, `-3`… se já existir (duas rodadas no mesmo segundo não podem se misturar); a pasta de saída muda com `PQC_SAIDA`. Ele roda auditoria, inventário e relatório e repassa o código 3. Use `escopo.txt` e `segredo.txt` da raiz quando existirem.
 
-Antes, crie `testes/servidor-starttls.mjs` (30 linhas, no repo). Prompt:
+Antes, crie `testes/servidor-starttls.mjs` (31 linhas, no repo). Prompt:
 > Crie servidores falsos em 127.0.0.1: SMTP (a resposta do EHLO em dois pedaços), IMAP, POP3, Postgres com `S`, Postgres com `N`, SMTP sem STARTTLS e TLS direto, todos com `X25519MLKEM768` ou, com o argumento `classico`, só `X25519`. Em 127.0.0.2 e 127.0.0.3, um servidor que só anota cada conexão num arquivo: é a prova de que o que está fora do escopo não recebe conexão.
+
+Testes (prompt):
+> Acrescente ao `testes/rodar.sh` duas seções. `== auditoria: escopo, STARTTLS, cobertura (servidores locais)`, 13 testes: SMTP, IMAP, POP3 e Postgres `S` dão `pq-hibrido`; Postgres `N` e SMTP sem STARTTLS dão "sem TLS"; o contador de conexões de 127.0.0.2 e 127.0.0.3 fica em 0 (pendente e `fora`); `fora` vence `--sites`; endpoint sem protocolo conhecido fica `nao-mensuravel`; o `auditoria.md` tem as 4 perguntas e o aviso de cobertura. `== auditoria: regressão e perda de cobertura`, 7 testes: híbrido que vira clássico (`servidor-starttls.mjs … classico`) gera `ALERTA.md` e código 3; servidor desligado vira perda de cobertura, sem `ALERTA.md`; queda numa rodada e clássico na seguinte ainda é regressão; `historico.jsonl` ganha uma linha por rodada; o Telegram vai para um servidor HTTP falso local (`PQC_TELEGRAM_API`); duas rodadas no mesmo segundo ficam em pastas diferentes; `./pqc versao` imprime o `VERSION`.
+
+Arquivos que acompanham (🧠 você, no repo):
+- `VERSION` com `1.1.2` e `CHANGELOG.md` com o que mudou em cada versão.
+- `modelos/escopo.exemplo.txt`: explica as regras `dentro`/`fora` e traz exemplos comentados (com `#`), para ninguém medir a rede local por copiar sem ler.
+- `configs/agendamento/pqc-auditoria.service` (`Type=oneshot`, `ExecStart=/CAMINHO/DO/KIT/pqc auditoria --codigo /CAMINHO/DO/SEU/APP`, Telegram comentado), `pqc-auditoria.timer` (`OnCalendar=Mon *-*-* 06:00`, `Persistent=true`) e `cron.txt` (a mesma rodada numa linha de cron).
 
 Conferência: `./pqc teste` → `72/72 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `75/75 ok`.
 
@@ -313,13 +322,15 @@ Conferência: `./pqc teste` → `72/72 ok`, com as seções `escopo`, `descobert
 A auditoria foi feita para rodar sozinha, sem IA: é só código, sempre o mesmo resultado para o mesmo ambiente. Os modelos estão em `configs/agendamento/`. O kit não instala nada sozinho.
 
 ```bash
+mkdir -p ~/.config/systemd/user
 cp configs/agendamento/pqc-auditoria.service configs/agendamento/pqc-auditoria.timer ~/.config/systemd/user/
 # troque /CAMINHO/DO/KIT e /CAMINHO/DO/SEU/APP no .service
+# o systemd --user não herda o PATH do seu shell: com Node do nvm, ponha Environment=PATH=<pasta do node 24>:/usr/bin:/bin no .service
 systemctl --user daemon-reload && systemctl --user enable --now pqc-auditoria.timer
 loginctl enable-linger $USER     # para rodar mesmo sem ninguém logado
 ```
 
-O timer roda toda segunda às 06:00. Código 3 = regressão: o systemd marca a unidade como falha, e o `OnFailure=` do `.service` pode disparar o seu aviso. Sem systemd, use a linha de `configs/agendamento/cron.txt`.
+O timer roda toda segunda às 06:00. Código 3 = regressão: o systemd marca a unidade como falha, e o `OnFailure=` do `.service` pode disparar o seu aviso. Sem systemd, use a linha de `configs/agendamento/cron.txt` (rode `mkdir -p saida` antes, porque a linha grava em `saida/cron.log`). Códigos de saída: 0 = rodou sem regressão, 2 = erro de uso (opção desconhecida, pasta não criada), 3 = regressão.
 
 Conferência: `systemctl --user list-timers pqc-auditoria.timer` → a próxima segunda, 06:00. Para ver as rodadas: `tail -3 saida/historico.jsonl` e `ls saida/*/ALERTA.md`. Para ver a última: `journalctl --user -u pqc-auditoria`. Para parar: `systemctl --user disable --now pqc-auditoria.timer`.
 
@@ -346,6 +357,7 @@ Estes erros aconteceram de verdade na construção:
 
 ## 7. Próximos passos
 
+- **Limites conhecidos da 1.1:** o `Include` do `~/.ssh/config` não é lido; o escopo só entende faixas IPv4; endereço IPv6 literal fica como indisponível; entradas do `known_hosts` com hash não dão para ler. Cada um é um bom próximo passo.
 - **Escala:** rode `./pqc auditoria` em cada servidor e junte os JSON num relatório só: `node kit/relatorio.mjs srv1/*.json srv2/*.json`.
 - **Descoberta externa (fora da 1.1):** Certificate Transparency, DNS e varredura de rede ficaram de fora de propósito: são APIs de terceiros ou sondagem ativa. Se entrarem, cada uma vai atrás de uma flag própria e do escopo.
 - **CI:** rode `node kit/inventario.mjs --sem-sistema --codigo . --saida cbom.json` no pipeline e falhe o build se surgir `prioridade: "alta"`.

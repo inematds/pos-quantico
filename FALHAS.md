@@ -2,6 +2,8 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-12-05 | pedido do guia não perguntava pelos sites fora da máquina (site num provedor): ficavam sem medição e sem aviso (revisor 7,5) | pedido pergunta e passa --sites/--ssh; 'já tem o kit' avisa | prompt |
+| 2026-12-05 | PLAYBOOK ficou na 1.1.0 (regra do @), prompts sem os testes, .gitignore sem segredo/escopo (revisor 6,5) | passos 1, 10–14 e seção 5 corrigidos; 1.1.2 | prompt |
 | 2026-12-05 | duas auditorias no mesmo segundo caíam na mesma pasta e a segunda não tinha com quem comparar (teste intermitente) | pasta única por rodada (sufixo -2, -3…) e teste | infra |
 | 2026-12-05 | URL com @ no caminho (npm @escopo) era descartada como se tivesse senha | '@' logo depois de '/' é caminho; teste com cdn.jsdelivr.net | prompt |
 | 2026-12-05 | teste novo falhava às vezes: porta aleatória caía em porta já aberta na máquina | `porta_livre()` no rodar.sh escolhe portas livres abaixo da faixa efêmera | infra |

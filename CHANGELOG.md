@@ -2,6 +2,12 @@
 
 Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `./pqc teste`.
 
+## 1.1.2 (05/12/2026)
+
+- O pedido para copiar agora pergunta pelos sites e servidores que a descoberta não acha (um site num provedor, um servidor na nuvem) e os passa com `--sites` e `--ssh` na auditoria. Antes eles ficavam de fora sem aviso. Quem já media um site com o kit antigo diz o nome e ele volta para a medição.
+- `modelos/escopo.exemplo.txt` vem com os exemplos comentados (`#`), para ninguém medir a máquina ou a rede local por copiar o modelo sem ler.
+- PLAYBOOK: o passo 12 segue a regra da 1.1.1 (`@` logo depois de `/` vale), cada passo pede os seus testes, o `.gitignore` inclui `segredo.txt` e `escopo.txt`, e o passo 14 traz as opções do `pqc auditoria`, a pasta única por rodada e os arquivos de versão, escopo e agendamento.
+
 ## 1.1.1 (05/12/2026)
 
 - A descoberta deixava de listar URL com `@` logo depois de `/` (pacote npm `@escopo`, perfil `/@nome`), como se fosse senha. Agora lista. URL com senha que tenha `@`, `/` ou `#` continua descartada.

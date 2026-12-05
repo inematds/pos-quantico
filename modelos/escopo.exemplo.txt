@@ -21,7 +21,8 @@
 # Medir = abrir a conexão e fazer só o aperto de mão (TLS, STARTTLS ou SSH), sem login.
 # Só ponha 'dentro' o que é seu ou o que você tem autorização para testar.
 
-dentro localhost
-dentro minhaempresa.com.br
-dentro 192.168.1.0/24
-fora   parceiro-que-nao-autorizou.com.br
+# Exemplos (tire o # só das linhas que valem para você):
+# dentro localhost
+# dentro minhaempresa.com.br
+# dentro 192.168.1.0/24
+# fora   parceiro-que-nao-autorizou.com.br
