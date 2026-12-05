@@ -121,7 +121,14 @@ if (ant) {
       (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${m[uso].estado} (${m[uso].algoritmo})${desde}`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
     }
   }
-  for (const [k, a] of antes) if (!agora.has(k)) (a.cobertura === 'medido' ? mud.perda_cobertura : mud.sumiram).push({ endpoint: a.endpoint, protocolo: a.protocolo, antes: a.cobertura, agora: 'não apareceu na descoberta' });
+  for (const [k, a] of antes) if (!agora.has(k)) (a.cobertura === 'medido' || memAnt[k] ? mud.perda_cobertura : mud.sumiram).push({ endpoint: a.endpoint, protocolo: a.protocolo, antes: a.cobertura === 'medido' ? 'medido' : `medido em ${memAnt[k]?.pasta}`, agora: 'não apareceu na descoberta' });
+  // o que já foi medido e sumiu continua cobrado em toda rodada (a memória guarda), até voltar ou virar 'fora'
+  for (const [k, m] of Object.entries(memAnt)) {
+    if (agora.has(k) || antes.has(k)) continue;
+    const i = k.indexOf('|'), protocolo = k.slice(0, i), endpoint = k.slice(i + 1);
+    if (noEscopo(endpoint, regrasEscopo) === 'fora') { delete memoria[k]; continue; }
+    mud.perda_cobertura.push({ endpoint, protocolo, antes: `medido em ${m.pasta}`, agora: 'não apareceu na descoberta', motivo: 'passe de novo com --sites/--ssh, ou ponha uma regra fora para parar de cobrar' });
+  }
 }
 
 const cont = (f) => endpoints.filter(f).length;

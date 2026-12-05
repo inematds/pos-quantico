@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 72 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 73 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -470,7 +470,7 @@
 <section id="novo"><div class="wrap">
   <p class="kicker">New in version 1.1</p>
   <h2>The kit finds what is on your machine and in your code, measures it, and warns you when something gets worse.</h2>
-  <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions. What stays outside of it, like a site at a hosting provider, you only name once.</p>
+  <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions. The kit can't find what lives outside this machine, like a site at a hosting provider. You give it the name, and it has to be included in every run, even the scheduled one.</p>
   <div class="quatro">
     <div class="bloco"><p class="n4">Question 1</p><h3>What do I have?</h3><p class="mut">The list of what the kit found: the servers you connect to, the open ports on this machine (the entry points it leaves open to the network), and the databases and email services your code uses. Each item says where it came from.</p></div>
     <div class="bloco"><p class="n4">Question 2</p><h3>What is vulnerable?</h3><p class="mut">The old key exchange (urgent) is kept apart from the old signature (can wait). A site can have the new exchange and still use an old certificate: both show up.</p></div>
@@ -479,7 +479,7 @@
   </div>
   <div class="cartoes3">
     <div class="bloco"><h3>You decide what it may measure</h3><p class="mut">Finding is not measuring. The kit only tests what is on your list of authorized targets, the scope. Everything else shows up as pending, waiting for your yes. A password found in the code never goes into the report.</p></div>
-    <div class="bloco"><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using up your subscription: it is just a program. Your AI sets it up. Ask: "keep the post-quantum kit audit running every week, using the template in configs/agendamento". The alert goes into a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
+    <div class="bloco"><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using up your subscription: it is just a program. Your AI sets it up. Ask: "keep the post-quantum kit audit running every week, using the template in configs/agendamento, including my sites and servers that live outside this machine". The alert goes into a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
     <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Paste the request from "To start", further down, again. It updates the kit by itself, runs the test, shows what the discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. If you used to measure a site or server with the old kit, say its name when the AI asks: it goes back into the measurement. The old reports (in the saida folder) and the file with the deadlines you gave (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
   </div>
 </div></section>
@@ -770,7 +770,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>75</b><span>tests pass (72 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
+    <div class="numero"><b>76</b><span>tests pass (73 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>
@@ -787,7 +787,7 @@
     <details><summary>Can it break something?</summary><p>The measurement only reads. Swaps are done one at a time, with a backup, and the kit brings a warning for each trap (for example, the configuration line that knocks out the old SSH).</p></details>
     <details><summary>I am an individual. Do I need this?</summary><p>For you, the main thing is to let everything update on its own and to distrust messages about "quantum security". The kit is for people who have a site, server, system or long-lived data.</p></details>
     <details><summary>Can it test a server that isn't mine?</summary><p>Only if you put that server on the list of what may be measured. What it finds that is not on the list stays pending, with no connection at all. A "fora" line on the list blocks it for good.</p></details>
-    <details><summary>Can I leave it running on its own?</summary><p>Yes. The kit includes a template to run once a week, without AI and without using your subscription. If something that was protected gets worse, it writes an alert.</p></details>
+    <details><summary>Can I leave it running on its own?</summary><p>Yes. The kit includes a template to run once a week, without AI and without using your subscription. If something that was protected gets worse, it writes an alert. Sites that live outside the machine go into the template by name. If one of them stops being measured, the report keeps flagging it on every run.</p></details>
     <details><summary>Does swapping RSA for Ed25519 solve it?</summary><p>No. Ed25519 is an elliptic curve, another classic lock that the quantum computer also opens. The kit flags both.</p></details>
   </div>
 </div></div></section>

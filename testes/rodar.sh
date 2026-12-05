@@ -237,6 +237,14 @@ confere "queda no meio não esconde a regressão"   '[ $C3 = 3 ] && grep -q "127
 confere "Telegram só com as variáveis definidas"  'grep -q "REGRESSÃO" "$T/telegram.txt" && grep -q "/bottok/sendMessage" "$T/telegram.txt" && ! grep -q Telegram "$T/a/r1.log"'
 mkdir -p "$T/g/saida"; for _ in 1 2; do PQC_SAIDA="$T/g/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" > /dev/null 2>&1; done
 confere "duas rodadas no mesmo segundo não se misturam" '[ "$(ls -d "$T"/g/saida/2* | wc -l)" = 2 ] && grep -q "comparada com" "$(ls -d "$T"/g/saida/2* | tail -1)/auditoria.md"'
+# site informado só com --sites numa rodada: nas duas seguintes, sem --sites, continua cobrado como perda de cobertura
+node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" > "$T/st5.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st5.log" 2>/dev/null && break; sleep 0.1; done
+mkdir -p "$T/h/saida"; PQC_SAIDA="$T/h/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --sites 127.0.0.1:$((Q+6)) > /dev/null 2>&1
+kill $ST 2>/dev/null; wait $ST 2>/dev/null
+for _ in 1 2; do PQC_SAIDA="$T/h/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" > /dev/null 2>&1; done
+H1=$(ls -d "$T"/h/saida/2* | head -1); H3=$(ls -d "$T"/h/saida/2* | tail -1)
+confere "site medido some da lista e segue cobrado nas rodadas seguintes" 'grep -q "pq-hibrido" "$H1/auditoria.md" && node -e "const j=require(\"$H3/auditoria.json\");process.exit(j.mudancas.perda_cobertura.some(x=>x.endpoint===\"127.0.0.1:$((Q+6))\")?0:1)"'
 confere "./pqc versao lê o VERSION"               '[ "$("$RAIZ/pqc" versao)" = "$(cat "$RAIZ/VERSION")" ]'
 
 if [ "${1:-}" = "--rede" ]; then

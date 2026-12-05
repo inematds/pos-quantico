@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. Sin saber programar: pegas un pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Solo mira, no cambia nada. Necesitas Claude Code o Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 05/12/2026: 72 pruebas pasan sin internet, y 3 más con internet, y el kit mide sitios y servidores de verdad.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido el 05/12/2026: 73 pruebas pasan sin internet, y 3 más con internet, y el kit mide sitios y servidores de verdad.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Candado viejo y llave junto a un módulo de seguridad nuevo en un maletín" width="1100" height="734"></figure>
@@ -470,7 +470,7 @@
 <section id="novo"><div class="wrap">
   <p class="kicker">Nuevo en la versión 1.1</p>
   <h2>El kit encuentra lo que hay en tu máquina y en tu código, lo mide y te avisa cuando algo empeora.</h2>
-  <p class="sub">Antes, tú decías qué sitios y servidores mirar. Ahora el kit busca por sí solo en la máquina y en tu código, y cada ronda responde cuatro preguntas. Lo que queda fuera de ella, como un sitio en un proveedor, solo lo nombras una vez.</p>
+  <p class="sub">Antes, tú decías qué sitios y servidores mirar. Ahora el kit busca por sí solo en la máquina y en tu código, y cada ronda responde cuatro preguntas. El kit no encuentra lo que queda fuera de ella, como un sitio en un proveedor. Tú le dices el nombre, y tiene que entrar en cada ronda, también en la programada.</p>
   <div class="quatro">
     <div class="bloco"><p class="n4">Pregunta 1</p><h3>¿Qué tengo?</h3><p class="mut">La lista de lo que el kit encontró: los servidores a los que accedes, los puertos abiertos de esta máquina (las entradas que deja abiertas hacia la red), las bases de datos y los correos que usa tu código. Cada ítem dice de dónde salió.</p></div>
     <div class="bloco"><p class="n4">Pregunta 2</p><h3>¿Qué es vulnerable?</h3><p class="mut">El intercambio de claves antiguo (urgente) queda separado de la firma antigua (puede esperar). Un sitio puede tener el intercambio nuevo y aún usar un certificado antiguo: aparecen los dos.</p></div>
@@ -479,7 +479,7 @@
   </div>
   <div class="cartoes3">
     <div class="bloco"><h3>Tú decides qué puede medir</h3><p class="mut">Encontrar no es medir. El kit solo prueba lo que está en tu lista de autorizados, el alcance. Lo demás aparece como pendiente, esperando tu sí. Una contraseña que esté en el código nunca va al informe.</p></div>
-    <div class="bloco"><h3>Puede correr solo, sin IA</h3><p class="mut">Una vez por semana, por ejemplo, sin gastar tu suscripción: es solo un programa. Quien lo configura es tu IA. Pídele: "deja la auditoría del kit poscuántico corriendo todas las semanas, con el modelo de configs/agendamento". El aviso queda en un archivo en tu máquina. El aviso por Telegram es opcional y viene desactivado.</p></div>
+    <div class="bloco"><h3>Puede correr solo, sin IA</h3><p class="mut">Una vez por semana, por ejemplo, sin gastar tu suscripción: es solo un programa. Quien lo configura es tu IA. Pídele: "deja la auditoría del kit poscuántico corriendo todas las semanas, con el modelo de configs/agendamento, incluyendo mis sitios y servidores que están fuera de esta máquina". El aviso queda en un archivo en tu máquina. El aviso por Telegram es opcional y viene desactivado.</p></div>
     <div class="bloco"><h3>¿Ya tienes el kit?</h3><p class="mut">Pega de nuevo el pedido de "Para empezar", más abajo. Él mismo actualiza el kit, corre la prueba, muestra lo que encontró el descubrimiento y arma contigo la lista de lo que se puede medir. Sin esa lista, la auditoría nueva solo muestra lo que encontró y no mide nada por sí sola. Si medías un sitio o servidor con el kit antiguo, di el nombre cuando la IA pregunte: vuelve a la medición. Los informes antiguos (en la carpeta saida) y el archivo con los plazos que informaste (segredo.txt) siguen como están. La primera ronda después de la actualización pasa a ser la base, y la comparación empieza en la segunda. La lista de todo lo que cambió está en el <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (en portugués).</p></div>
   </div>
 </div></section>
@@ -770,7 +770,7 @@
   <p class="kicker">Medido</p>
   <h2>Medido en sitios y servidores de verdad</h2>
   <div class="numeros">
-    <div class="numero"><b>75</b><span>pruebas pasan (72 sin internet y 3 con internet): claves, certificados, código, la regla de Mosca, el descubrimiento, el alcance, la regresión, sitios, correos y bases simulados, 1 sitio real (cloudflare.com), 1 servidor SSH real (github.com) y 1 servidor de correo real (Gmail).</span></div>
+    <div class="numero"><b>76</b><span>pruebas pasan (73 sin internet y 3 con internet): claves, certificados, código, la regla de Mosca, el descubrimiento, el alcance, la regresión, sitios, correos y bases simulados, 1 sitio real (cloudflare.com), 1 servidor SSH real (github.com) y 1 servidor de correo real (Gmail).</span></div>
     <div class="numero"><b>4 de 4</b><span>sitios medidos ya usan el modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>más rápido generar la llave poscuántica (0,02 ms) que una RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>mayor el paquete: 1.088 bytes contra 384 del RSA. El costo del cambio está en el tamaño, no en el procesador.</span></div>
@@ -787,7 +787,7 @@
     <details><summary>¿Puede romper algo?</summary><p>La medición solo lee. Los cambios se hacen uno por vez, con copia de seguridad, y el kit trae el aviso de cada trampa (por ejemplo, la línea de configuración que deja sin acceso al SSH antiguo).</p></details>
     <details><summary>Soy persona física. ¿Necesito esto?</summary><p>Para ti, lo principal es dejar que todo se actualice solo y desconfiar de mensajes sobre "seguridad cuántica". El kit es para quien tiene sitio, servidor, sistema o datos de vida larga.</p></details>
     <details><summary>¿Puede probar un servidor que no es mío?</summary><p>Solo si pones ese servidor en la lista de lo que se puede medir. Lo que encuentra y no está en la lista queda como pendiente, sin ninguna conexión. Una línea "fora" en la lista lo bloquea para siempre.</p></details>
-    <details><summary>¿Se puede dejar corriendo solo?</summary><p>Sí. El kit trae el modelo para correr una vez por semana, sin IA y sin gastar tu suscripción. Si algo que estaba protegido empeora, guarda una alerta.</p></details>
+    <details><summary>¿Se puede dejar corriendo solo?</summary><p>Sí. El kit trae el modelo para correr una vez por semana, sin IA y sin gastar tu suscripción. Si algo que estaba protegido empeora, guarda una alerta. Los sitios que están fuera de la máquina entran en el modelo por su nombre. Si uno de ellos deja de medirse, el informe lo sigue señalando en cada ronda.</p></details>
     <details><summary>¿Cambiar RSA por Ed25519 resuelve?</summary><p>No. Ed25519 es una curva elíptica, otro candado clásico que el computador cuántico también abre. El kit marca los dos.</p></details>
   </div>
 </div></div></section>

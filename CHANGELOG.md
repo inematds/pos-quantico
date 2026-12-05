@@ -5,8 +5,12 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 ## 1.1.2 (05/12/2026)
 
 - O pedido para copiar agora pergunta pelos sites e servidores que a descoberta não acha (um site num provedor, um servidor na nuvem) e os passa com `--sites` e `--ssh` na auditoria. Antes eles ficavam de fora sem aviso. Quem já media um site com o kit antigo diz o nome e ele volta para a medição.
+- Um site ou servidor que já foi medido e sumiu da rodada (por exemplo, passado com `--sites` uma vez e esquecido depois) continua como **perda de cobertura** em toda rodada, até voltar ou ganhar uma regra `fora`. Antes ele aparecia uma vez e sumia sem aviso.
+- Os modelos de agendamento (`configs/agendamento/`) trazem `--sites` e `--ssh`: o que fica fora da máquina e do código precisa ir em toda rodada, inclusive na agendada.
 - `modelos/escopo.exemplo.txt` vem com os exemplos comentados (`#`), para ninguém medir a máquina ou a rede local por copiar o modelo sem ler.
 - PLAYBOOK: o passo 12 segue a regra da 1.1.1 (`@` logo depois de `/` vale), cada passo pede os seus testes, o `.gitignore` inclui `segredo.txt` e `escopo.txt`, e o passo 14 traz as opções do `pqc auditoria`, a pasta única por rodada e os arquivos de versão, escopo e agendamento.
+
+**Testes:** 76 no total, 73 sem internet e 3 com `--rede`.
 
 ## 1.1.1 (05/12/2026)
 
