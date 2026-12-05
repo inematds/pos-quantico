@@ -6,9 +6,18 @@
 # --sites e --ssh conta como autorizado, porque foi você quem pediu.
 #
 # Uma regra por linha:
-#   dentro <alvo>   pode medir
-#   fora   <alvo>   nunca medir ('fora' vence 'dentro')
+#   dentro <alvo>   pode medir o que a descoberta achar
+#   fora   <alvo>   nunca medir ('fora' vence tudo, inclusive site, ssh e --sites)
 # O que não casa com nenhuma regra fica "pendente": aparece no relatório pedindo autorização.
+#
+# O que a descoberta não acha sozinha (fica fora desta máquina e do código) também mora aqui,
+# e entra em toda rodada, inclusive na agendada, sem repetir no comando:
+#   site   <domínio>            site (https, porta 443); outra porta: site loja.com.br:8443
+#   site   smtp://<domínio>     e-mail e banco: smtp://, imap://, pop3://, postgres://
+#   ssh    <servidor[:porta]>   servidor de acesso remoto
+#   codigo <pasta>              pasta de código para procurar endereços e uso de RSA
+#                               (caminho relativo = relativo a este arquivo)
+# Uma linha site ou ssh já autoriza medir aquele endereço, como o --sites e o --ssh.
 #
 # Alvo:
 #   empresa.com.br        o domínio e todos os subdomínios
@@ -26,3 +35,7 @@
 # dentro minhaempresa.com.br
 # dentro 192.168.1.0/24
 # fora   parceiro-que-nao-autorizou.com.br
+# site   minhaempresa.com.br
+# site   smtp://mail.minhaempresa.com.br
+# ssh    servidor.minhaempresa.com.br
+# codigo /srv/meu-app

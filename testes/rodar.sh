@@ -245,6 +245,23 @@ kill $ST 2>/dev/null; wait $ST 2>/dev/null
 for _ in 1 2; do PQC_SAIDA="$T/h/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" > /dev/null 2>&1; done
 H1=$(ls -d "$T"/h/saida/2* | head -1); H3=$(ls -d "$T"/h/saida/2* | tail -1)
 confere "site medido some da lista e segue cobrado nas rodadas seguintes" 'grep -q "pq-hibrido" "$H1/auditoria.md" && node -e "const j=require(\"$H3/auditoria.json\");process.exit(j.mudancas.perda_cobertura.some(x=>x.endpoint===\"127.0.0.1:$((Q+6))\")?0:1)"'
+# 1.2.2: o escopo.txt guarda site, ssh e codigo; a rodada (de outra pasta, como no timer) não precisa repetir nada
+mkdir -p "$T/i/saida" "$T/i/app"; : > "$T/conexoes.log"
+echo "const x = crypto.publicEncrypt(a, b) // https://api.app-do-escopo.com.br" > "$T/i/app/cofre.js"
+printf 'site 127.0.0.1:%s\nsite 127.0.0.2:%s\nfora 127.0.0.2\nssh 127.0.0.2:%s\ncodigo app\n' $((Q+6)) $((Q+7)) $((Q+7)) > "$T/i/escopo.txt"
+node "$RAIZ/testes/servidor-starttls.mjs" "$T/srv.crt" "$T/srv.key" $Q "$T/conexoes.log" > "$T/st6.log" 2>&1 & ST=$!
+for _ in $(seq 50); do grep -q pronto "$T/st6.log" 2>/dev/null && break; sleep 0.1; done
+for _ in 1 2; do (cd / && PQC_SAIDA="$T/i/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/i/escopo.txt" > /dev/null 2>&1); done
+kill $ST 2>/dev/null; wait $ST 2>/dev/null
+I1=$(ls -d "$T"/i/saida/2* | head -1); I2=$(ls -d "$T"/i/saida/2* | tail -1)
+confere "site do escopo.txt medido sem --sites"   '[ "$(aud $I1 127.0.0.1:$((Q+6)) troca_de_chave.estado)" = pq-hibrido ] && grep -q "\"fonte\": \"escopo\"" "$I1/auditoria.json"'
+confere "site do escopo.txt não vira perda na 2ª rodada" 'node -e "const j=require(\"$I2/auditoria.json\");process.exit(j.mudancas.perda_cobertura.length===0&&j.endpoints.find(e=>e.endpoint===\"127.0.0.1:$((Q+6))\").cobertura===\"medido\"?0:1)"'
+confere "pasta codigo do escopo.txt: descoberta e inventário" '[ "$(aud $I1 api.app-do-escopo.com.br:443 escopo)" = pendente ] && grep -q "cofre.js" "$I1/inventario.json"'
+confere "site e ssh do escopo.txt com 'fora' não recebem conexão" '[ "$(aud $I1 127.0.0.2:$((Q+7)) escopo)" = fora ] && [ ! -s "$T/conexoes.log" ]'
+printf 'site ftp://arquivos.com.br\n' > "$T/i/ruim.txt"
+PQC_SAIDA="$T/i/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/i/ruim.txt" > /dev/null 2>&1; CI=$?
+confere "linha site com esquema que o kit não mede sai com 2" '[ $CI = 2 ]'
+confere "./pqc descobre lista o site do escopo.txt" '"$RAIZ/pqc" descobre --sem-sistema --ssh-dir "$T/a/vazio" --escopo "$T/i/escopo.txt" 2>&1 | grep -q "dentro .*127.0.0.1:$((Q+6)) .*escopo"'
 confere "./pqc versao lê o VERSION"               '[ "$("$RAIZ/pqc" versao)" = "$(cat "$RAIZ/VERSION")" ]'
 
 if [ "${1:-}" = "--rede" ]; then

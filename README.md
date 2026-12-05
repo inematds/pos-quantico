@@ -17,14 +17,14 @@ Guia completo (o que é, para quem, como começar): **https://inematds.github.io
 Abra o Claude Code ou o Codex numa pasta qualquer e cole:
 
 ```text
-Clone o repositório https://github.com/inematds/pos-quantico (se a pasta já existir, atualize com git pull) e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte onde fica o meu código e rode a descoberta com essas pastas (./pqc descobre --codigo <pasta>: ela só lista, não mede nada). Me mostre o que ela achou, me pergunte se tenho sites ou servidores que ela não achou (um site num provedor, um servidor na nuvem) e quais desses endereços são meus e podem ser medidos (grave isso em escopo.txt, a partir de modelos/escopo.exemplo.txt), por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, com linhas "assinatura" separadas para as chaves, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode a auditoria com as mesmas pastas (./pqc auditoria --codigo <pasta>, com --sites e --ssh para os sites e servidores que eu acrescentei; ela só lê) e me explique em linguagem simples as quatro respostas: o que eu tenho, o que está vulnerável (o urgente, troca de chave e cifra, e o que pode esperar, assinaturas, menos as chaves de vida longa), o que não deu para verificar e o que mudou desde a última auditoria. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode a auditoria de novo no fim para provar que cada item virou pós-quântico.
+Clone o repositório https://github.com/inematds/pos-quantico (se a pasta já existir, atualize com git pull) e leia o README e o ROADMAP. Rode o teste do kit (./pqc teste) e me diga se a medição funciona nesta máquina. Depois me pergunte onde fica o meu código e rode a descoberta com essas pastas (./pqc descobre --codigo <pasta>: ela só lista, não mede nada). Me mostre o que ela achou, me pergunte se tenho sites ou servidores que ela não achou (um site num provedor, um servidor na nuvem) e quais desses endereços são meus e podem ser medidos (grave isso em escopo.txt, a partir de modelos/escopo.exemplo.txt, com as pastas do meu código em linhas codigo e os sites e servidores de fora em linhas site e ssh, para toda rodada medir sem eu repetir), por quantos anos o dado que passa por cada um precisa ficar secreto e por quantos anos cada chave de assinatura precisa continuar valendo (grave isso em segredo.txt, com linhas "assinatura" separadas para as chaves, a partir de modelos/segredo.exemplo.txt, para o relatório aplicar a regra de Mosca). Rode a auditoria (./pqc auditoria: ela usa o escopo.txt sozinha e só lê) e me explique em linguagem simples as quatro respostas: o que eu tenho, o que está vulnerável (o urgente, troca de chave e cifra, e o que pode esperar, assinaturas, menos as chaves de vida longa), o que não deu para verificar e o que mudou desde a última auditoria. Não mude nenhuma configuração nem código antes do meu sim. Com o meu sim: monte o meu plano a partir de modelos/plano-migracao.md, prepare uma troca por vez com cópia de segurança e teste antes de aplicar, e rode a auditoria de novo no fim para provar que cada item virou pós-quântico.
 ```
 
 Construir do zero: [PLAYBOOK.md](PLAYBOOK.md) · Entender o assunto: [ROADMAP.md](ROADMAP.md) · Mudanças: [CHANGELOG.md](CHANGELOG.md)
 
 ## Novidades da 1.1.0: o que atualizamos
 
-Antes você dizia quais sites e servidores olhar. Agora o kit acha sozinho o que está na máquina e no código e responde quatro perguntas a cada rodada. O que fica fora dela (um site num provedor, um servidor na nuvem) entra com `--sites` e `--ssh`, como antes:
+Antes você dizia quais sites e servidores olhar. Agora o kit acha sozinho o que está na máquina e no código e responde quatro perguntas a cada rodada. O que fica fora dela (um site num provedor, um servidor na nuvem) você escreve uma vez no `escopo.txt`, em linhas `site` e `ssh`, e toda rodada mede, inclusive a agendada:
 
 1. **O que tenho?** Endpoints achados no `~/.ssh/config`, no `known_hosts`, nas portas abertas, no Docker, no nginx, no Apache e no Caddy, e nas URLs do código e do `.env`. Cada um diz de onde veio.
 2. **O que está vulnerável?** A troca de chave e a autenticação aparecem separadas. Um site pode ter troca híbrida e certificado RSA.
@@ -37,12 +37,12 @@ O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.tx
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.2
-./pqc teste          # → 73/73 ok
+./pqc versao         # → 1.2.2
+./pqc teste          # → 79/79 ok
 ./pqc descobre       # o que ele acha, sem medir nada
 ```
 
-Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A primeira auditoria depois da atualização vira a base, e a comparação começa na segunda. Sem `escopo.txt`, a auditoria só lista o que achou e não mede nada sozinha: crie o seu a partir de `modelos/escopo.exemplo.txt`, e passe com `--sites` e `--ssh` os sites e servidores que você já media e que não ficam nesta máquina nem no código: a descoberta não os acha sozinha.
+Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A primeira auditoria depois da atualização vira a base, e a comparação começa na segunda. Sem `escopo.txt`, a auditoria só lista o que achou e não mede nada sozinha: crie o seu a partir de `modelos/escopo.exemplo.txt`, e ponha nele, em linhas `site` e `ssh`, os sites e servidores que você já media e que não ficam nesta máquina nem no código: a descoberta não os acha sozinha. Se você agendou a auditoria com `--sites` e `--ssh`, pode passar esses nomes para o `escopo.txt` e deixar o comando só com `./pqc auditoria` (os dois jeitos funcionam).
 
 > **Por que agora?** Em 02/12/2026 o governo dos EUA e oito grandes empresas de tecnologia pediram para acelerar a migração. O motivo principal é o risco "colher agora, decifrar depois": o tráfego gravado hoje pode ser aberto quando houver máquina para isso. Não está confirmado que alguma IA já tenha quebrado RSA. Contexto completo e fontes em [ROADMAP.md](ROADMAP.md).
 
@@ -87,7 +87,7 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 73/73 ok (com --rede: 76/76)
+./pqc teste          # → 79/79 ok (com --rede: 82/82)
 ./pqc descobre --codigo ~/seu-app                 # lista o que achou, sem medir
 cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -103,7 +103,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `./pqc diagnostico` | inventário da máquina + sites + servidores SSH + código → `saida/<data>/relatorio.md` (só o que você aponta) |
 | `kit/descobre.mjs` | fontes: `~/.ssh/config`, `known_hosts`, portas abertas (`ss`), Docker, nginx/Apache/Caddy, URLs do código e do `.env` (só protocolo, host e porta) |
 | `kit/auditoria.mjs` | três eixos por endpoint (escopo, cobertura, resultado por uso), histórico em `saida/historico.jsonl`, regressão × perda de cobertura, aviso local e Telegram opcional |
-| `kit/lib/escopo.mjs` | regras `dentro`/`fora` do `escopo.txt`: domínio, `*.domínio`, IP, faixa `/NN`, `host:porta` |
+| `kit/lib/escopo.mjs` | regras `dentro`/`fora` do `escopo.txt`: domínio, `*.domínio`, IP, faixa `/NN`, `host:porta`; e as linhas `site`, `ssh` e `codigo`, medidas e procuradas em toda rodada |
 | `kit/inventario.mjs` | versões (OpenSSL, OpenSSH, Node), chaves de host e de usuário SSH, `authorized_keys`, `sshd_config`, certificados, chaves GPG e uso de RSA/ECDH/ECDSA no código |
 | `kit/checa-tls.mjs` | o site aceita `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` ou `nao-testado`. Também STARTTLS: `smtp://`, `imap://`, `pop3://`, `postgres://` (ou as portas 25/587, 143, 110 e 5432) |
 | `kit/checa-ssh.sh` | qual troca de chave o servidor SSH negocia (para antes do login) |
@@ -111,11 +111,11 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `kit/demo-pqc.mjs` | como trocar RSA no **seu código**: cifra híbrida X25519 + ML-KEM-768 → AES-256-GCM, assinatura ML-DSA-65 e comparação com RSA |
 | `configs/` | SSH (servidor e cliente) e TLS (nginx, Apache, HAProxy, Caddy, Node) prontos para copiar |
 | `modelos/plano-migracao.md` | plano em 5 fases (0 a 4) com a regra de Mosca e os prazos do NIST |
-| `modelos/escopo.exemplo.txt` | modelo do `escopo.txt`: o que o kit pode medir sozinho (`dentro`), o que nunca mede (`fora`) |
+| `modelos/escopo.exemplo.txt` | modelo do `escopo.txt`: o que o kit pode medir sozinho (`dentro`), o que nunca mede (`fora`) e os sites, servidores e pastas de toda rodada (`site`, `ssh`, `codigo`) |
 | `configs/agendamento/` | timer do systemd e linha do cron para rodar a auditoria toda semana, sem IA |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 76 testes: 73 sem internet (5 servidores TLS locais, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 21 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 3 com `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 82 testes: 79 sem internet (5 servidores TLS locais, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 3 com `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## Como ler o resultado
 
@@ -149,12 +149,12 @@ Estados de cada item:
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `73/73 ok` (com `--rede`: `76/76`) | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `79/79 ok` (com `--rede`: `82/82`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` e copiar `modelos/segredo.exemplo.txt` para `segredo.txt`, com o X de cada alvo | 🧠 |
 | 5 | Ver o que o kit acha sozinho na máquina e no código (não mede nada) | `./pqc descobre --codigo ~/app` | ⚙️ |
-| 6 | Dizer o que pode ser medido: o que é seu fica `dentro`, o que não pode ser tocado fica `fora` | copiar `modelos/escopo.exemplo.txt` para `escopo.txt` e ajustar | 🧠 |
-| 7 | Auditoria de cada máquina: descobre, mede o que o escopo autoriza, faz o inventário e compara | `./pqc auditoria --codigo ~/app [--sites a.com] [--ssh host]` (usa o `escopo.txt` e o `segredo.txt` sozinhos; `--migracao` e `--quebra` mudam o Y e o ano da quebra) → `auditoria.md` + `relatorio.md` | ⚙️ |
+| 6 | Dizer o que pode ser medido: o que é seu fica `dentro`, o que não pode ser tocado fica `fora`, e os sites, servidores e pastas de código que a descoberta não acha entram como `site`, `ssh` e `codigo` | copiar `modelos/escopo.exemplo.txt` para `escopo.txt` e ajustar | 🧠 |
+| 7 | Auditoria de cada máquina: descobre, mede o que o escopo autoriza, faz o inventário e compara | `./pqc auditoria` (usa o `escopo.txt`, com as linhas `site`, `ssh` e `codigo`, e o `segredo.txt` sozinhos; `--migracao` e `--quebra` mudam o Y e o ano da quebra) → `auditoria.md` + `relatorio.md` | ⚙️ |
 | 8 | Mandar o questionário para os fornecedores, inclusive os dos endpoints "não mensuráveis" | `modelos/perguntas-fornecedor.md` | 🧠 |
 | 9 | Priorizar: o relatório já vem ordenado pela regra de Mosca; copiar os itens 🔴 (os atrasados primeiro) para a fase 2 do plano | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
 | 10 | Atualizar OpenSSL (≥ 3.5) e OpenSSH (≥ 9.9) nos servidores. No Ubuntu 24.04 o `apt` não chega lá (fica em 3.0 e 9.6); as rotas estão em "Como atualizar" abaixo | `do-release-upgrade` (→ 26.04) ou proxy na frente | 🧠 |

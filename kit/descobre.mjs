@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { leEscopo, noEscopo } from './lib/escopo.mjs';
+import { leEscopo, leAlvos, endpointInformado, noEscopo } from './lib/escopo.mjs';
 
 // porta → protocolo que o kit sabe medir (ou o nome do que ele não mede)
 export const PORTA = {
@@ -54,6 +54,11 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
     mapa.set(ep, e);
   };
   const le = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
+  // escopo.txt: regras dentro/fora e, desde a 1.2.2, os sites, servidores SSH e pastas de código de toda rodada
+  const textoEscopo = escopo ? fs.readFileSync(escopo, 'utf8') : null;
+  const regras = textoEscopo !== null ? leEscopo(textoEscopo) : null;
+  const alvos = textoEscopo !== null ? leAlvos(textoEscopo, path.dirname(path.resolve(escopo))) : { sites: [], ssh: [], codigo: [] };
+  for (const c of alvos.codigo) { if (fs.existsSync(c.alvo)) codigo = [...codigo, c.alvo]; else avisos.push(`pasta de código do escopo não existe: ${c.alvo} (${c.onde})`); }
 
   // 1. ~/.ssh/config: Host / HostName / Port
   const cfg = le(path.join(sshDir, 'config'));
@@ -178,8 +183,17 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
   if (ambiguas) avisos.push(`${ambiguas} endereço(s) no código descartados: a URL tem @ fora do lugar (senha com @, / ou #) e o host ficaria incerto (nada dela foi gravado)`);
 
   for (const [ep, origens] of portasSemProtocolo) if (mapa.has(ep)) mapa.get(ep).origens.unshift(...origens);
-  const regras = escopo ? leEscopo(fs.readFileSync(escopo, 'utf8')) : null;
-  const endpoints = [...mapa.values()].map(e => ({ ...e, escopo: noEscopo(e.endpoint, regras) }))
+  // o que está escrito no escopo.txt como site/ssh entra sempre, mesmo sem aparecer na máquina ou no código
+  const informados = new Set();
+  for (const [lista, ssh] of [[alvos.sites, false], [alvos.ssh, true]]) for (const { alvo, onde } of lista) {
+    const { endpoint, protocolo } = endpointInformado(alvo, ssh);
+    const e = mapa.get(endpoint) || { endpoint, protocolo, origens: [] };
+    e.protocolo = protocolo; e.origens.push({ fonte: 'escopo', onde }); mapa.set(endpoint, e); informados.add(endpoint);
+  }
+  const endpoints = [...mapa.values()].map(e => {
+    const n = noEscopo(e.endpoint, regras);
+    return { ...e, escopo: informados.has(e.endpoint) && n !== 'fora' ? 'dentro' : n };
+  })
     .sort((a, b) => a.endpoint.localeCompare(b.endpoint));
   const semProtocolo = [...portasSemProtocolo.entries()].filter(([ep]) => !mapa.has(ep)).map(([endpoint, origens]) => ({ endpoint, origens }));
   return { kit: 'pos-quantico', tipo: 'descoberta', gerado_em: new Date().toISOString(), maquina: os.hostname(), escopo: escopo || null, endpoints, sem_protocolo: semProtocolo, avisos };

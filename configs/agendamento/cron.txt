@@ -1,5 +1,5 @@
-# Alternativa ao systemd: crontab -e e cole (troque os caminhos, o site e o servidor).
-# --sites e --ssh: o que fica fora desta máquina e do código, que a descoberta não acha. Apague se não tiver.
+# Alternativa ao systemd: crontab -e e cole (troque /CAMINHO/DO/KIT).
+# Sites, servidores SSH e pastas de código ficam no escopo.txt da pasta do kit (linhas site, ssh e codigo).
 # O cron tem PATH mínimo: com Node do nvm, ponha antes da linha PATH=<pasta do node 24>:/usr/bin:/bin
 # Toda segunda às 06:00. Código 3 = regressão; o cron manda a saída por e-mail se MAILTO estiver definido.
-0 6 * * 1  cd /CAMINHO/DO/KIT && ./pqc auditoria --codigo /CAMINHO/DO/SEU/APP --sites SEU-SITE.com.br --ssh SEU-SERVIDOR >> saida/cron.log 2>&1 || echo "pqc: regressão ou falha, veja saida/" >> saida/cron.log
+0 6 * * 1  cd /CAMINHO/DO/KIT && ./pqc auditoria >> saida/cron.log 2>&1 || echo "pqc: regressão ou falha, veja saida/" >> saida/cron.log

@@ -7,7 +7,7 @@
 //        [--web DIR]... [--sem-sistema] [--sites a.com,b.com] [--ssh h1,h2]
 //
 // Escopo, em três situações:
-//   dentro    (escopo.txt, ou informado em --sites/--ssh) → medido
+//   dentro    (regra dentro, linha site/ssh do escopo.txt, ou --sites/--ssh) → medido
 //   pendente  (nenhuma regra casa)                        → listado, NÃO medido, pede autorização
 //   fora      (regra 'fora')                              → listado, nunca medido
 // Saída: descoberta.json, tls.json, ssh.json, auditoria.json, auditoria.md e, se algo piorou, ALERTA.md.
@@ -21,7 +21,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { descobre } from './descobre.mjs';
 import { classifica } from './lib/classifica.mjs';
-import { leEscopo, noEscopo } from './lib/escopo.mjs';
+import { leEscopo, noEscopo, endpointInformado } from './lib/escopo.mjs';
 
 const K = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -48,15 +48,13 @@ try { desc = descobre(opt); regrasEscopo = opt.escopo ? leEscopo(fs.readFileSync
 catch (e) { console.error(`auditoria: ${e.message}`); process.exit(2); } // escopo.txt com linha inválida = erro de uso
 const porEp = new Map(desc.endpoints.map(e => [`${e.protocolo}|${e.endpoint}`, e]));
 // --sites/--ssh valem como autorização, mas uma regra 'fora' do escopo.txt continua vencendo
-const informa = (alvo, protocolo, padrao) => {
-  const limpo = alvo.replace(/^[a-z0-9]+:\/\//i, '').replace(/\/.*$/, '');
-  const ep = /:\d+$/.test(limpo) ? limpo : `${limpo}:${padrao}`;
+const informa = (alvo, ssh) => {
+  const { endpoint: ep, protocolo } = endpointInformado(alvo, ssh);
   const k = `${protocolo}|${ep}`; const e = porEp.get(k) || { endpoint: ep, protocolo, origens: [] };
   e.origens.push({ fonte: 'informado', onde: 'linha de comando' }); e.escopo = noEscopo(ep, regrasEscopo) === 'fora' ? 'fora' : 'dentro'; porEp.set(k, e);
 };
-const ESQ = { smtp: 587, imap: 143, pop3: 110, postgres: 5432 };
-for (const s of sites) { const esq = (s.match(/^([a-z0-9]+):\/\//i) || [])[1]?.toLowerCase(); informa(s, ESQ[esq] ? esq : 'tls', ESQ[esq] || 443); }
-for (const h of hosts) informa(h, 'ssh', 22);
+for (const s of sites) informa(s, false);
+for (const h of hosts) informa(h, true);
 desc.endpoints = [...porEp.values()].sort((a, b) => a.endpoint.localeCompare(b.endpoint));
 fs.writeFileSync(path.join(pasta, 'descoberta.json'), JSON.stringify(desc, null, 2));
 
@@ -128,7 +126,7 @@ if (ant) {
     if (agora.has(k) || antes.has(k)) continue;
     const i = k.indexOf('|'), protocolo = k.slice(0, i), endpoint = k.slice(i + 1);
     if (noEscopo(endpoint, regrasEscopo) === 'fora') { delete memoria[k]; continue; }
-    mud.perda_cobertura.push({ endpoint, protocolo, antes: `medido em ${m.pasta}`, agora: 'não apareceu na descoberta', motivo: 'passe de novo com --sites/--ssh, ou ponha uma regra fora para parar de cobrar' });
+    mud.perda_cobertura.push({ endpoint, protocolo, antes: `medido em ${m.pasta}`, agora: 'não apareceu na descoberta', motivo: 'ponha uma linha site ou ssh no escopo.txt (ou passe com --sites/--ssh), ou uma regra fora para parar de cobrar' });
   }
 }
 

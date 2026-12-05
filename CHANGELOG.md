@@ -2,6 +2,23 @@
 
 Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `./pqc teste`.
 
+## 1.2.2 (05/12/2026): o escopo.txt guarda o que procurar
+
+**Novo**
+- O `escopo.txt` aceita três linhas novas, e toda rodada usa sozinha, inclusive a agendada:
+  - `site inema.club`: um site que a descoberta não acha (num provedor, por exemplo). Também `site loja.com.br:8443` e, para e-mail e banco, `site smtp://…`, `imap://…`, `pop3://…` e `postgres://…`.
+  - `ssh servidor.com.br`: um servidor de acesso remoto (outra porta: `ssh servidor.com.br:2222`).
+  - `codigo /srv/app`: uma pasta de código para procurar endereços e uso de RSA. Caminho relativo vale a partir da pasta do `escopo.txt`.
+- Uma linha `site` ou `ssh` já autoriza medir aquele endereço, como o `--sites` e o `--ssh`. Uma regra `fora` continua vencendo.
+- O `./pqc descobre` lista esses alvos com a origem `escopo`, e o inventário procura também nas pastas `codigo`.
+- Os modelos de agendamento ficam só com `./pqc auditoria`: os nomes moram no `escopo.txt`.
+
+**Igual a antes**
+- `--sites`, `--ssh` e `--codigo` continuam funcionando. Quem agendou com eles pode passar os nomes para o `escopo.txt` ou deixar como está.
+- Linha `site` com esquema que o kit não mede (`ftp://`, por exemplo) é linha inválida: a auditoria sai com código 2.
+
+**Testes:** 82 no total, 79 sem internet e 3 com `--rede`.
+
 ## 1.1.2 (05/12/2026)
 
 - O pedido para copiar agora pergunta pelos sites e servidores que a descoberta não acha (um site num provedor, um servidor na nuvem) e os passa com `--sites` e `--ssh` na auditoria. Antes eles ficavam de fora sem aviso. Quem já media um site com o kit antigo diz o nome e ele volta para a medição.

@@ -9,7 +9,8 @@
 #   ./pqc auditoria [--escopo escopo.txt] [--codigo DIR] [--sites ..] [--ssh ..] [--segredo ..]
 #        descobre + mede só o que o escopo autoriza + inventário + compara com a rodada anterior
 #        → saida/<data-hora>/{auditoria.md,relatorio.md,...}; código 3 = regressão (ALERTA.md)
-#        Com escopo.txt na raiz ele é usado sozinho. Feito para rodar num timer (configs/agendamento/).
+#        Com escopo.txt na raiz ele é usado sozinho, com os seus sites (site), servidores (ssh) e pastas de
+#        código (codigo): o comando agendado não precisa repetir nada. Feito para rodar num timer (configs/agendamento/).
 #   ./pqc site   a.com [b.com ...]       só TLS (smtp://, imap://, pop3://, postgres:// = STARTTLS)
 #   ./pqc ssh    host  [host2 ...]       só SSH
 #   ./pqc demo                           cifra híbrida + assinatura ML-DSA + comparação com RSA
@@ -51,11 +52,12 @@ case "$cmd" in
     ;;
   auditoria)
     aud=(); inv=(); rel=(); sites=""; hosts=""
-    [ -f "$RAIZ/escopo.txt" ] && aud+=(--escopo "$RAIZ/escopo.txt")
+    esc="$RAIZ/escopo.txt"; [ -f "$esc" ] || esc=""
     [ -f "$RAIZ/segredo.txt" ] && rel+=(--segredo "$RAIZ/segredo.txt")
     while [ $# -gt 0 ]; do
       case "$1" in
-        --escopo|--web) aud+=("$1" "$2"); shift 2;;
+        --escopo) esc="$2"; shift 2;;
+        --web) aud+=("$1" "$2"); shift 2;;
         --sites|--ssh) aud+=("$1" "$2"); shift 2;;
         --codigo) aud+=("$1" "$2"); inv+=("$1" "$2"); shift 2;;
         --ssh-dir) aud+=("$1" "$2"); inv+=("$1" "$2"); shift 2;;
@@ -65,6 +67,8 @@ case "$cmd" in
         *) echo "opção desconhecida: $1" >&2; exit 2;;
       esac
     done
+    # o escopo vale para a auditoria e para o inventário (que lê dele as pastas 'codigo')
+    [ -n "$esc" ] && { aud+=(--escopo "$esc"); inv+=(--escopo "$esc"); }
     # pasta nova a cada rodada: duas no mesmo segundo não podem se misturar (a segunda não teria com quem comparar)
     R="${PQC_SAIDA:-$RAIZ/saida}"; mkdir -p "$R" || exit 2
     B="$R/$(date +%Y%m%d-%H%M%S)"; D="$B"; n=1

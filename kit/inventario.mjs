@@ -3,7 +3,8 @@
 // RSA e de outras chaves clássicas, e o que já está pronto para pós-quântico.
 //
 // Uso:
-//   node kit/inventario.mjs [--ssh-dir DIR] [--certs DIR]... [--codigo DIR]... [--sem-sistema] [--saida arq.json]
+//   node kit/inventario.mjs [--ssh-dir DIR] [--certs DIR]... [--codigo DIR]... [--escopo escopo.txt] [--sem-sistema] [--saida arq.json]
+//   --escopo: as linhas "codigo <pasta>" do escopo.txt entram como --codigo
 //
 // --sem-sistema  pula versões, sshd, host keys e GPG (útil em teste e em CI)
 // Nada é alterado: o script só lê arquivos e roda comandos de consulta.
@@ -14,6 +15,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { classifica, ORDEM_PRIORIDADE } from './lib/classifica.mjs';
+import { leEscopo, leAlvos } from './lib/escopo.mjs';
 
 const args = process.argv.slice(2);
 const opt = { certs: [], codigo: [], sshDir: path.join(os.homedir(), '.ssh'), sistema: true, saida: null };
@@ -22,6 +24,11 @@ for (let i = 0; i < args.length; i++) {
   if (a === '--ssh-dir') opt.sshDir = args[++i];
   else if (a === '--certs') opt.certs.push(args[++i]);
   else if (a === '--codigo') opt.codigo.push(args[++i]);
+  else if (a === '--escopo') { // as linhas 'codigo <pasta>' do escopo.txt entram como --codigo
+    const f = args[++i];
+    try { const t = fs.readFileSync(f, 'utf8'); leEscopo(t); opt.codigo.push(...leAlvos(t, path.dirname(path.resolve(f))).codigo.map(c => c.alvo).filter(p => fs.existsSync(p))); }
+    catch (e) { console.error(`inventario: ${e.message}`); process.exit(2); }
+  }
   else if (a === '--sem-sistema') opt.sistema = false;
   else if (a === '--saida') opt.saida = args[++i];
   else if (a === '-h' || a === '--help') { console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 10).join('\n')); process.exit(0); }

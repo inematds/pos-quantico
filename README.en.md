@@ -17,14 +17,14 @@ Full guide (what it is, who it's for, how to get started): **https://inematds.gi
 Open Claude Code or Codex in any folder and paste:
 
 ```text
-Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo <pasta>: it only lists, it measures nothing). Show me what it found, ask me if I have sites or servers it didn't find (a site at a hosting provider, a server in the cloud) and which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit with the same folders (./pqc auditoria --codigo <pasta>, with --sites and --ssh for the sites and servers I added; it only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.
+Clone the repository https://github.com/inematds/pos-quantico (if the folder already exists, update it with git pull) and read the README and the ROADMAP. Run the kit's test (./pqc teste) and tell me whether the measurement works on this machine. Then ask me where my code is and run the discovery with those folders (./pqc descobre --codigo <pasta>: it only lists, it measures nothing). Show me what it found, ask me if I have sites or servers it didn't find (a site at a hosting provider, a server in the cloud) and which of those addresses are mine and can be measured (save this in escopo.txt, from modelos/escopo.exemplo.txt, with the folders of my code in codigo lines and the outside sites and servers in site and ssh lines, so every round measures them without me repeating them), for how many years the data that goes through each one needs to stay secret and for how many years each signing key needs to stay valid (save this in segredo.txt, with separate "assinatura" lines for the keys, from modelos/segredo.exemplo.txt, so the report can apply Mosca's rule). Run the audit (./pqc auditoria: it uses escopo.txt on its own and only reads) and explain to me in simple language the four answers: what I have, what is vulnerable (the urgent part, key exchange and ciphers, and what can wait, signatures, except the long-lived keys), what could not be verified, and what changed since the last audit. Do not change any configuration or code before my yes. With my yes: build my plan from modelos/plano-migracao.md, prepare one swap at a time with a backup copy and test before applying, and run the audit again at the end to prove that each item became post-quantum.
 ```
 
 Build from scratch: [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese) · Understand the subject: [ROADMAP.md](ROADMAP.md) (in Portuguese) · Changes: [CHANGELOG.md](CHANGELOG.md) (in Portuguese)
 
 ## What's new in 1.1.0: what we updated
 
-Before, you told the kit which sites and servers to look at. Now the kit finds on its own what is on the machine and in the code, and answers four questions every round. What stays outside of it (a site at a hosting provider, a server in the cloud) comes in with `--sites` and `--ssh`, as before:
+Before, you told the kit which sites and servers to look at. Now the kit finds on its own what is on the machine and in the code, and answers four questions every round. What stays outside of it (a site at a hosting provider, a server in the cloud) you write once in `escopo.txt`, in `site` and `ssh` lines, and every round measures it, including the scheduled one:
 
 1. **What do I have?** Endpoints found in `~/.ssh/config`, in `known_hosts`, in open ports, in Docker, nginx, Apache, and Caddy, and in the URLs in your code and `.env`. Each one says where it came from.
 2. **What is vulnerable?** Key exchange and authentication appear separately. A site can have a hybrid exchange and an RSA certificate.
@@ -37,12 +37,12 @@ The kit only measures what is in `escopo.txt` (template in `modelos/escopo.exemp
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.2
-./pqc teste          # → 73/73 ok
+./pqc versao         # → 1.2.2
+./pqc teste          # → 79/79 ok
 ./pqc descobre       # what it finds, measuring nothing
 ```
 
-Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second. Without `escopo.txt`, the audit only lists what it found and does not measure anything on its own: create yours from `modelos/escopo.exemplo.txt`, and pass with `--sites` and `--ssh` the sites and servers you already measured that are not on this machine or in the code: the discovery doesn't find them on its own.
+Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second. Without `escopo.txt`, the audit only lists what it found and does not measure anything on its own: create yours from `modelos/escopo.exemplo.txt`, and put in it, in `site` and `ssh` lines, the sites and servers you already measured that are not on this machine or in the code: the discovery doesn't find them on its own. If you scheduled the audit with `--sites` and `--ssh`, you can move those names to `escopo.txt` and leave the command as just `./pqc auditoria` (both ways work).
 
 > **Why now?** On 12/02/2026 the US government and eight large technology companies called for accelerating the migration. The main reason is the "harvest now, decrypt later" risk: traffic recorded today can be opened once there is a machine able to do it. It is not confirmed that any AI has already broken RSA. Full context and sources in [ROADMAP.md](ROADMAP.md) (in Portuguese).
 
@@ -87,7 +87,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 73/73 ok (with --rede: 76/76)
+./pqc teste          # → 79/79 ok (with --rede: 82/82)
 ./pqc descobre --codigo ~/seu-app                 # lists what it found, measuring nothing
 cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -103,7 +103,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 | `./pqc diagnostico` | machine inventory + sites + SSH servers + code → `saida/<data>/relatorio.md` (only what you point to) |
 | `kit/descobre.mjs` | sources: `~/.ssh/config`, `known_hosts`, open ports (`ss`), Docker, nginx/Apache/Caddy, URLs in the code and `.env` (protocol, host, and port only) |
 | `kit/auditoria.mjs` | three axes per endpoint (scope, coverage, result by use), history in `saida/historico.jsonl`, regression × loss of coverage, local alert and optional Telegram |
-| `kit/lib/escopo.mjs` | `dentro`/`fora` rules from `escopo.txt`: domain, `*.domain`, IP, `/NN` range, `host:port` |
+| `kit/lib/escopo.mjs` | `dentro`/`fora` rules from `escopo.txt`: domain, `*.domain`, IP, `/NN` range, `host:port`; and the `site`, `ssh` and `codigo` lines, measured and searched every round |
 | `kit/inventario.mjs` | versions (OpenSSL, OpenSSH, Node), SSH host and user keys, `authorized_keys`, `sshd_config`, certificates, GPG keys and use of RSA/ECDH/ECDSA in the code |
 | `kit/checa-tls.mjs` | does the site accept `X25519MLKEM768`? Answers `pq-hibrido`, `vulneravel`, or `nao-testado`. Also STARTTLS: `smtp://`, `imap://`, `pop3://`, `postgres://` (or ports 25/587, 143, 110, and 5432) |
 | `kit/checa-ssh.sh` | which key exchange the SSH server negotiates (stops before login) |
@@ -111,11 +111,11 @@ cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 | `kit/demo-pqc.mjs` | how to replace RSA in **your code**: hybrid X25519 + ML-KEM-768 cipher → AES-256-GCM, ML-DSA-65 signature and comparison with RSA |
 | `configs/` | SSH (server and client) and TLS (nginx, Apache, HAProxy, Caddy, Node) ready to copy |
 | `modelos/plano-migracao.md` | 5-phase plan (0 to 4) with Mosca's rule and the NIST deadlines |
-| `modelos/escopo.exemplo.txt` | template for `escopo.txt`: what the kit may measure on its own (`dentro`), what it never measures (`fora`) |
+| `modelos/escopo.exemplo.txt` | template for `escopo.txt`: what the kit may measure on its own (`dentro`), what it never measures (`fora`) and the sites, servers and folders of every round (`site`, `ssh`, `codigo`) |
 | `configs/agendamento/` | systemd timer and cron line to run the audit every week, without AI |
 | `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 76 tests: 73 offline (5 local TLS servers, 13 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 21 for audit with local STARTTLS servers, regression, and a fake Telegram) + 3 with `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 82 tests: 79 offline (5 local TLS servers, 13 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 27 for audit with local STARTTLS servers, regression, and a fake Telegram) + 3 with `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## How to read the result
 
@@ -149,12 +149,12 @@ States of each item:
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `73/73 ok` (with `--rede`: `76/76`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `79/79 ok` (with `--rede`: `82/82`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
 | 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
 | 5 | See what the kit finds on its own in the machine and in the code (measures nothing) | `./pqc descobre --codigo ~/app` | ⚙️ |
-| 6 | Say what may be measured: what is yours stays `dentro`, what must not be touched stays `fora` | copy `modelos/escopo.exemplo.txt` to `escopo.txt` and adjust | 🧠 |
-| 7 | Audit each machine: discover, measure what the scope authorizes, take inventory, and compare | `./pqc auditoria --codigo ~/app [--sites a.com] [--ssh host]` (uses `escopo.txt` and `segredo.txt` on its own; `--migracao` and `--quebra` change Y and the break year) → `auditoria.md` + `relatorio.md` | ⚙️ |
+| 6 | Say what may be measured: what is yours stays `dentro`, what must not be touched stays `fora`, and the sites, servers and code folders the discovery doesn't find go in as `site`, `ssh` and `codigo` | copy `modelos/escopo.exemplo.txt` to `escopo.txt` and adjust | 🧠 |
+| 7 | Audit each machine: discover, measure what the scope authorizes, take inventory, and compare | `./pqc auditoria` (uses `escopo.txt`, with its `site`, `ssh` and `codigo` lines, and `segredo.txt` on its own; `--migracao` and `--quebra` change Y and the break year) → `auditoria.md` + `relatorio.md` | ⚙️ |
 | 8 | Send the questionnaire to the vendors, including those of the "not measurable" endpoints | `modelos/perguntas-fornecedor.md` | 🧠 |
 | 9 | Prioritize: the report already comes sorted by Mosca's rule; copy the 🔴 items (the overdue ones first) to phase 2 of the plan | `saida/<data>/relatorio.md` → `modelos/plano-migracao.md` | 🧠 |
 | 10 | Update OpenSSL (≥ 3.5) and OpenSSH (≥ 9.9) on the servers. On Ubuntu 24.04 `apt` does not get there (it stays at 3.0 and 9.6); the routes are in "How to update" below | `do-release-upgrade` (→ 26.04) or a proxy in front | 🧠 |

@@ -1,9 +1,9 @@
 # Auditoria pós-quântica periódica (modelo; o kit não instala nada sozinho).
 # Instalar como usuário:
 #   cp configs/agendamento/pqc-auditoria.* ~/.config/systemd/user/
-#   troque /CAMINHO/DO/KIT, as pastas de código e os sites/servidores abaixo
-#   (--sites e --ssh: o que fica fora desta máquina e do código, que a descoberta não acha;
-#    apague os dois se não tiver nenhum)
+#   troque /CAMINHO/DO/KIT abaixo
+#   os sites, servidores SSH e pastas de código ficam no escopo.txt da pasta do kit
+#   (linhas site, ssh e codigo; veja modelos/escopo.exemplo.txt): a rodada agendada usa sozinha
 #   systemctl --user daemon-reload && systemctl --user enable --now pqc-auditoria.timer
 # Sem IA: é só código, sempre o mesmo resultado para o mesmo ambiente.
 # Código de saída 3 = regressão: o systemd marca a unidade como falha (veja OnFailure).
@@ -15,7 +15,7 @@ Description=Kit pós-quântico: auditoria periódica
 [Service]
 Type=oneshot
 WorkingDirectory=/CAMINHO/DO/KIT
-ExecStart=/CAMINHO/DO/KIT/pqc auditoria --codigo /CAMINHO/DO/SEU/APP --sites SEU-SITE.com.br --ssh SEU-SERVIDOR
+ExecStart=/CAMINHO/DO/KIT/pqc auditoria
 TimeoutStartSec=30min
 # Telegram é opcional e fica desligado. Para ligar, com o SEU bot:
 # Environment=PQC_TELEGRAM_TOKEN=123:abc
