@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 68 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 72 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -472,15 +472,15 @@
   <h2>You no longer need to know the list. The kit finds, measures, and warns you when something gets worse.</h2>
   <p class="sub">Before, you told the kit which sites and servers to look at. Now it searches on its own in the machine and in your code, and each run answers four questions.</p>
   <div class="quatro">
-    <div class="bloco"><p class="n4">Question 1</p><h3>What do I have?</h3><p class="mut">The list of what the kit found: the servers you connect to, the open ports on this machine, and the databases and email services your code uses. Each item says where it came from.</p></div>
+    <div class="bloco"><p class="n4">Question 1</p><h3>What do I have?</h3><p class="mut">The list of what the kit found: the servers you connect to, the open ports on this machine (the entry points it leaves open to the network), and the databases and email services your code uses. Each item says where it came from.</p></div>
     <div class="bloco"><p class="n4">Question 2</p><h3>What is vulnerable?</h3><p class="mut">The old key exchange (urgent) is kept apart from the old signature (can wait). A site can have the new exchange and still use an old certificate: both show up.</p></div>
     <div class="bloco"><p class="n4">Question 3</p><h3>What could I not verify yet?</h3><p class="mut">What nobody authorized it to measure, what the kit does not know how to measure, and what did not respond. No problem found does not mean everything is protected, and the report says how much was left out.</p></div>
     <div class="bloco"><p class="n4">Question 4</p><h3>What changed since the last time?</h3><p class="mut">Each run is saved and compared with the previous one. If something that was protected went back to the old lock, an alert is raised. A server that is down shows up as "no measurement", never as safe.</p></div>
   </div>
   <div class="cartoes3">
     <div class="bloco"><h3>You decide what it may measure</h3><p class="mut">Finding is not measuring. The kit only tests what is on your list of authorized targets, the scope. Everything else shows up as pending, waiting for your yes. A password found in the code never goes into the report.</p></div>
-    <div class="bloco"><p class="n4"></p><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using your subscription: it is just a program. The alert is saved in a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
-    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Ask your AI: "update the post-quantum kit with git pull and run the test". Your reports and your segredo.txt stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. Everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
+    <div class="bloco"><h3>It can run on its own, without AI</h3><p class="mut">Once a week, for example, without using up your subscription: it is just a program. Your AI sets it up. Ask: "keep the post-quantum kit audit running every week, using the template in configs/agendamento". The alert goes into a file on your machine. The Telegram alert is optional and comes turned off.</p></div>
+    <div class="bloco"><h3>Already have the kit?</h3><p class="mut">Paste the request under "To start" again, further down. It updates the kit (git pull), runs the test, shows what discovery found, and builds with you the list of what can be measured. Without that list, the new audit only shows what it found and does not measure anything on its own. Your old reports (in the saida folder) and the file with the deadlines you provided (segredo.txt) stay as they are. The first run after the update becomes the baseline, and the comparison starts on the second. The list of everything that changed is in the <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> (in Portuguese).</p></div>
   </div>
 </div></section>
 
@@ -770,7 +770,7 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>71</b><span>tests pass (68 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
+    <div class="numero"><b>75</b><span>tests pass (72 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>

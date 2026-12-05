@@ -38,11 +38,11 @@ El kit solo mide lo que está en `escopo.txt` (modelo en `modelos/escopo.exemplo
 ```bash
 cd pos-quantico && git pull
 ./pqc versao         # → 1.1.0
-./pqc teste          # → 68/68 ok
+./pqc teste          # → 72/72 ok
 ./pqc descobre       # lo que encuentra, sin medir nada
 ```
 
-Tus informes en `saida/` y tu `segredo.txt` quedan como están. La primera auditoría después de la actualización pasa a ser la base, y la comparación empieza en la segunda.
+Tus informes en `saida/` y tu `segredo.txt` quedan como están. La primera auditoría después de la actualización pasa a ser la base, y la comparación empieza en la segunda. Sin `escopo.txt`, la auditoría solo lista lo que encontró y no mide nada por sí sola: crea el tuyo a partir de `modelos/escopo.exemplo.txt`, o pasa `--sites` y `--ssh` como antes.
 
 > **¿Por qué ahora?** El 02/12/2026 el gobierno de EE. UU. y ocho grandes empresas de tecnología pidieron acelerar la migración. El motivo principal es el riesgo "cosechar ahora, descifrar después": el tráfico grabado hoy podrá abrirse cuando exista una máquina para ello. No está confirmado que alguna IA ya haya roto RSA. Contexto completo y fuentes en [ROADMAP.md](ROADMAP.md) (en portugués).
 
@@ -87,7 +87,7 @@ Sin bibliotecas que instalar: usa Node 24.7+ (que trae OpenSSL 3.5, con ML-KEM y
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 68/68 ok (con --rede: 71/71)
+./pqc teste          # → 72/72 ok (con --rede: 75/75)
 ./pqc descobre --codigo ~/seu-app                 # lista lo que encontró, sin medir
 cp modelos/escopo.exemplo.txt escopo.txt          # y di qué se puede medir
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -115,7 +115,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # y di qué se puede medir
 | `configs/agendamento/` | timer de systemd y línea de cron para correr la auditoría cada semana, sin IA |
 | `modelos/segredo.exemplo.txt` | modelo de `segredo.txt`: por cuántos años el dato de cada sitio, servidor o carpeta necesita permanecer secreto (la X de la regla de Mosca; comentarios en portugués) |
 | `modelos/perguntas-fornecedor.md` | correo listo para banco, nube, VPN y ERP, con tabla para evaluar la respuesta (en portugués) |
-| `testes/rodar.sh` | 71 pruebas: 68 sin internet (5 servidores TLS locales, 12 de la regla de Mosca, 5 de alcance, 10 de descubrimiento y fuga de secretos, 14 de auditoría con servidores STARTTLS locales, regresión y Telegram falso) + 3 con `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 75 pruebas: 72 sin internet (5 servidores TLS locales, 13 de la regla de Mosca, 5 de alcance, 10 de descubrimiento y fuga de secretos, 20 de auditoría con servidores STARTTLS locales, regresión y Telegram falso) + 3 con `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## Cómo leer el resultado
 
@@ -149,7 +149,7 @@ Estados de cada ítem:
 | # | Paso | Comando | Quién |
 |---|---|---|---|
 | 1 | Entender el problema y el orden de la migración | leer [ROADMAP.md](ROADMAP.md) (en portugués) | 🧠 |
-| 2 | Verificar que el ambiente mide PQ (Node 24.7+) y que el kit funciona | `./pqc teste` → `68/68 ok` (con `--rede`: `71/71`) | ⚙️ |
+| 2 | Verificar que el ambiente mide PQ (Node 24.7+) y que el kit funciona | `./pqc teste` → `72/72 ok` (con `--rede`: `75/75`) | ⚙️ |
 | 3 | Ver en la práctica qué cambia en el código y en el tamaño de las claves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir qué dato necesita permanecer secreto, y por cuánto tiempo | completar la fase 0 de `modelos/plano-migracao.md` y copiar `modelos/segredo.exemplo.txt` a `segredo.txt`, con la X de cada objetivo | 🧠 |
 | 5 | Ver lo que el kit encuentra solo en la máquina y en el código (no mide nada) | `./pqc descobre --codigo ~/app` | ⚙️ |

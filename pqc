@@ -65,7 +65,10 @@ case "$cmd" in
         *) echo "opção desconhecida: $1" >&2; exit 2;;
       esac
     done
-    D="${PQC_SAIDA:-$RAIZ/saida}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$D"
+    # pasta nova a cada rodada: duas no mesmo segundo não podem se misturar (a segunda não teria com quem comparar)
+    R="${PQC_SAIDA:-$RAIZ/saida}"; mkdir -p "$R" || exit 2
+    B="$R/$(date +%Y%m%d-%H%M%S)"; D="$B"; n=1
+    while ! mkdir "$D" 2>/dev/null; do n=$((n+1)); D="$B-$n"; [ $n -gt 99 ] && { echo "não consegui criar a pasta em $R" >&2; exit 2; }; done
     node "$K/inventario.mjs" "${inv[@]}" --saida "$D/inventario.json"
     set +e; node "$K/auditoria.mjs" --pasta "$D" "${aud[@]}"; cod=$?; set -e
     [ $cod -ne 0 ] && [ $cod -ne 3 ] && exit $cod

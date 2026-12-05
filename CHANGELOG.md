@@ -24,7 +24,7 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 - `./pqc diagnostico`, `site`, `ssh`, `demo` e `teste` aceitam as mesmas opções. A pasta `saida/`, o `segredo.txt` e o `escopo.txt` ficam fora do git, e o `git pull` não mexe neles.
 - A primeira auditoria depois da atualização vira a base. A comparação começa na segunda.
 
-**Testes:** 71 no total, 68 sem internet e 3 com `--rede`. Na 1.0.0 eram 39 (37 e 2).
+**Testes:** 75 no total, 72 sem internet e 3 com `--rede`. Na 1.0.0 eram 39 (37 e 2).
 
 ## 1.0.0 (04/12/2026)
 

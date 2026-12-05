@@ -38,11 +38,11 @@ The kit only measures what is in `escopo.txt` (template in `modelos/escopo.exemp
 ```bash
 cd pos-quantico && git pull
 ./pqc versao         # → 1.1.0
-./pqc teste          # → 68/68 ok
+./pqc teste          # → 72/72 ok
 ./pqc descobre       # what it finds, measuring nothing
 ```
 
-Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second.
+Your reports in `saida/` and your `segredo.txt` stay as they are. The first audit after the update becomes the baseline, and the comparison starts on the second. Without `escopo.txt`, the audit only lists what it found and does not measure anything on its own: create yours from `modelos/escopo.exemplo.txt`, or pass `--sites` and `--ssh` as before.
 
 > **Why now?** On 12/02/2026 the US government and eight large technology companies called for accelerating the migration. The main reason is the "harvest now, decrypt later" risk: traffic recorded today can be opened once there is a machine able to do it. It is not confirmed that any AI has already broken RSA. Full context and sources in [ROADMAP.md](ROADMAP.md) (in Portuguese).
 
@@ -87,7 +87,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 68/68 ok (with --rede: 71/71)
+./pqc teste          # → 72/72 ok (with --rede: 75/75)
 ./pqc descobre --codigo ~/seu-app                 # lists what it found, measuring nothing
 cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -115,7 +115,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 | `configs/agendamento/` | systemd timer and cron line to run the audit every week, without AI |
 | `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 71 tests: 68 offline (5 local TLS servers, 12 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 14 for audit with local STARTTLS servers, regression, and a fake Telegram) + 3 with `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 75 tests: 72 offline (5 local TLS servers, 13 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 20 for audit with local STARTTLS servers, regression, and a fake Telegram) + 3 with `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## How to read the result
 
@@ -149,7 +149,7 @@ States of each item:
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `68/68 ok` (with `--rede`: `71/71`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `72/72 ok` (with `--rede`: `75/75`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
 | 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
 | 5 | See what the kit finds on its own in the machine and in the code (measures nothing) | `./pqc descobre --codigo ~/app` | ⚙️ |

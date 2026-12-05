@@ -80,7 +80,7 @@ pos-quantico/
 ├── configs/tls/nginx-pqc.conf  nginx (+ Apache, HAProxy, Caddy, Node no rodapé)
 ├── configs/agendamento/        pqc-auditoria.service, .timer, cron.txt
 ├── modelos/                    plano-migracao.md, perguntas-fornecedor.md, segredo.exemplo.txt, escopo.exemplo.txt
-├── testes/rodar.sh             71 testes (3 deles com --rede)
+├── testes/rodar.sh             75 testes (3 deles com --rede)
 ├── testes/servidor-tls.mjs     5 servidores TLS locais para testar sem internet
 ├── testes/servidor-starttls.mjs SMTP, IMAP, POP3, Postgres falsos + contadores de conexão
 ├── saida/                      rodadas e historico.jsonl (fora do git)
@@ -262,7 +262,7 @@ node kit/checa-tls.mjs 127.0.0.1:28440 127.0.0.1:28442 127.0.0.1:28443 >/dev/nul
 ```
 → `pq-hibrido … X25519MLKEM768`, `vulneravel … X25519`, `vulneravel … rsa (transporte de chave)`
 
-Conferência sem internet: `./pqc teste` → `37/37 ok` neste ponto. Com internet: `./pqc teste --rede` → `39/39 ok`. Os passos 11 a 14 acrescentam testes; no fim, `68/68` e `71/71`.
+Conferência sem internet: `./pqc teste` → `37/37 ok` neste ponto. Com internet: `./pqc teste --rede` → `39/39 ok`. Os passos 11 a 14 acrescentam testes; no fim, `72/72` e `75/75`.
 
 ### Passo 11: o escopo
 🤖 Claude Code · arquivo `kit/lib/escopo.mjs` (60 linhas, no repo)
@@ -306,7 +306,7 @@ Prompt:
 Antes, crie `testes/servidor-starttls.mjs` (30 linhas, no repo). Prompt:
 > Crie servidores falsos em 127.0.0.1: SMTP (a resposta do EHLO em dois pedaços), IMAP, POP3, Postgres com `S`, Postgres com `N`, SMTP sem STARTTLS e TLS direto, todos com `X25519MLKEM768` ou, com o argumento `classico`, só `X25519`. Em 127.0.0.2 e 127.0.0.3, um servidor que só anota cada conexão num arquivo: é a prova de que o que está fora do escopo não recebe conexão.
 
-Conferência: `./pqc teste` → `68/68 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `71/71 ok`.
+Conferência: `./pqc teste` → `72/72 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `75/75 ok`.
 
 ## 5. Agendamento e monitoramento
 

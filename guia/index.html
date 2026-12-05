@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit grátis e aberto. Sem saber programar: você cola um pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Só olha, não muda nada. Precisa do Claude Code ou do Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 05/12/2026: 68 testes passam sem internet, e mais 3 com internet, e o kit mede sites e servidores de verdade.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 05/12/2026: 72 testes passam sem internet, e mais 3 com internet, e o kit mede sites e servidores de verdade.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="assets/hero.jpg" alt="Cadeado antigo e chave ao lado de um módulo de segurança novo numa maleta" width="1100" height="734"></figure>
@@ -472,15 +472,15 @@
   <h2>Você não precisa mais saber a lista. O kit acha, mede e avisa quando algo piora.</h2>
   <p class="sub">Antes, você dizia quais sites e servidores olhar. Agora o kit procura sozinho na máquina e no seu código, e cada rodada responde quatro perguntas.</p>
   <div class="quatro">
-    <div class="bloco"><p class="n4">Pergunta 1</p><h3>O que eu tenho?</h3><p class="mut">A lista do que o kit achou: os servidores que você acessa, as portas abertas desta máquina, os bancos e os e-mails que o seu código usa. Cada item diz de onde veio.</p></div>
+    <div class="bloco"><p class="n4">Pergunta 1</p><h3>O que eu tenho?</h3><p class="mut">A lista do que o kit achou: os servidores que você acessa, as portas abertas desta máquina (as entradas que ela deixa abertas para a rede), os bancos e os e-mails que o seu código usa. Cada item diz de onde veio.</p></div>
     <div class="bloco"><p class="n4">Pergunta 2</p><h3>O que está vulnerável?</h3><p class="mut">A troca de chave antiga (urgente) fica separada da assinatura antiga (pode esperar). Um site pode ter a troca nova e ainda usar certificado antigo: os dois aparecem.</p></div>
     <div class="bloco"><p class="n4">Pergunta 3</p><h3>O que ainda não consegui verificar?</h3><p class="mut">O que ninguém autorizou medir, o que o kit não sabe medir e o que não respondeu. Nenhum problema encontrado não quer dizer tudo protegido, e o relatório diz quanto ficou de fora.</p></div>
     <div class="bloco"><p class="n4">Pergunta 4</p><h3>O que mudou desde a última vez?</h3><p class="mut">Cada rodada fica guardada e é comparada com a anterior. Se algo que estava protegido voltou ao cadeado antigo, sai um alerta. Servidor fora do ar aparece como "sem medida", nunca como seguro.</p></div>
   </div>
   <div class="cartoes3">
     <div class="bloco"><h3>Você decide o que ele pode medir</h3><p class="mut">Achar não é medir. O kit só testa o que está na sua lista de autorizados, o escopo. O resto aparece como pendente, esperando o seu sim. Senha que estiver no código nunca vai para o relatório.</p></div>
-    <div class="bloco"><h3>Pode rodar sozinho, sem IA</h3><p class="mut">Uma vez por semana, por exemplo, sem gastar a sua assinatura: é só programa. O aviso fica num arquivo na sua máquina. O aviso pelo Telegram é opcional e vem desligado.</p></div>
-    <div class="bloco"><h3>Já tem o kit?</h3><p class="mut">Peça à sua IA: "atualize o kit pós-quântico com git pull e rode o teste". Os seus relatórios e o seu segredo.txt continuam como estão. A primeira rodada depois da atualização vira a base, e a comparação começa na segunda. Tudo o que mudou está no <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p></div>
+    <div class="bloco"><h3>Pode rodar sozinho, sem IA</h3><p class="mut">Uma vez por semana, por exemplo, sem gastar a sua assinatura: é só programa. Quem configura é a sua IA. Peça: "deixe a auditoria do kit pós-quântico rodando toda semana, com o modelo de configs/agendamento". O aviso fica num arquivo na sua máquina. O aviso pelo Telegram é opcional e vem desligado.</p></div>
+    <div class="bloco"><h3>Já tem o kit?</h3><p class="mut">Cole de novo o pedido de "Para começar", lá embaixo. Ele atualiza o kit (git pull), roda o teste, mostra o que a descoberta achou e monta com você a lista do que pode ser medido. Sem essa lista, a auditoria nova só mostra o que achou e não mede nada sozinha. Os relatórios antigos (na pasta saida) e o arquivo com os prazos que você informou (segredo.txt) continuam como estão. A primeira rodada depois da atualização vira a base, e a comparação começa na segunda. A lista de tudo o que mudou está no <a href="https://github.com/inematds/pos-quantico/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p></div>
   </div>
 </div></section>
 
@@ -770,7 +770,7 @@
   <p class="kicker">Medido</p>
   <h2>Medido em sites e servidores de verdade</h2>
   <div class="numeros">
-    <div class="numero"><b>71</b><span>testes passam (68 sem internet e 3 com internet): chaves, certificados, código, a regra de Mosca, a descoberta, o escopo, a regressão, sites, e-mails e bancos simulados, 1 site real (cloudflare.com), 1 servidor SSH real (github.com) e 1 servidor de e-mail real (Gmail).</span></div>
+    <div class="numero"><b>75</b><span>testes passam (72 sem internet e 3 com internet): chaves, certificados, código, a regra de Mosca, a descoberta, o escopo, a regressão, sites, e-mails e bancos simulados, 1 site real (cloudflare.com), 1 servidor SSH real (github.com) e 1 servidor de e-mail real (Gmail).</span></div>
     <div class="numero"><b>4 de 4</b><span>sites medidos já usam o modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>mais rápido gerar a chave pós-quântica (0,02 ms) do que uma RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>maior o pacote: 1.088 bytes contra 384 do RSA. O custo da troca está no tamanho, não no processador.</span></div>
