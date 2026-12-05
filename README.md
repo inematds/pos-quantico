@@ -37,7 +37,7 @@ O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.tx
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.0
+./pqc versao         # → 1.1.1
 ./pqc teste          # → 72/72 ok
 ./pqc descobre       # o que ele acha, sem medir nada
 ```
@@ -196,6 +196,7 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - Porta aberta sem protocolo conhecido (ex.: 3000, 8080) é listada e não é medida.
 - STARTTLS foi conferido em servidores reais de SMTP (smtp.gmail.com:587), IMAP e POP3 (GMX e Office 365). No Postgres, o caso "sem TLS" foi conferido em bancos reais; o caso com TLS, só no servidor de teste do kit.
 - URL com senha que tenha `@`, `/` ou `#` é descartada (o host ficaria incerto) e vira aviso.
+- Não lê os arquivos `Include` do `~/.ssh/config`, e o escopo só entende faixas IPv4. Endereço IPv6 literal (`[::1]:443`) ainda não é medido direito: fica como indisponível.
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
 - O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.

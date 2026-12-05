@@ -2,6 +2,8 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-12-05 | duas auditorias no mesmo segundo caíam na mesma pasta e a segunda não tinha com quem comparar (teste intermitente) | pasta única por rodada (sufixo -2, -3…) e teste | infra |
+| 2026-12-05 | URL com @ no caminho (npm @escopo) era descartada como se tivesse senha | '@' logo depois de '/' é caminho; teste com cdn.jsdelivr.net | prompt |
 | 2026-12-05 | teste novo falhava às vezes: porta aleatória caía em porta já aberta na máquina | `porta_livre()` no rodar.sh escolhe portas livres abaixo da faixa efêmera | infra |
 | 2026-12-05 | revisão pegou 4 furos antes de publicar: queda no meio escondia regressão; senha com @ / # na URL vazava como host; EHLO em dois pacotes dava falso "sem TLS"; --sites passava por cima de 'fora' | memória do último estado medido; descartar URL ambígua; só limpar o buffer na resposta inteira; 'fora' vence; 1 teste para cada | prompt |
 | 2026-12-04 | regra de Mosca: mesmo X para dado e chave (certificado de 90 dias subiu como vida longa); tradução deixou "assinatura"/"asignatura" na tabela EN/ES | linha `assinatura` separada no segredo.txt; no pedido de tradução, nunca mandar manter palavra em PT entre aspas | prompt |

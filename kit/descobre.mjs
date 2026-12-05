@@ -153,7 +153,8 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
   const autoridade = (resto) => {
     const corte = resto.search(/[/?#]/); const aut = corte < 0 ? resto : resto.slice(0, corte);
     // senha com @, / ou # deixa a URL ambígua: o host pode ser pedaço da senha. Descarta.
-    if ((aut.match(/@/g) || []).length > 1 || (corte >= 0 && resto.slice(corte).includes('@') && !aut.includes('@'))) return null;
+    // '@' logo depois de '/' é caminho (pacote npm @escopo, perfil /@nome), não senha
+    if ((aut.match(/@/g) || []).length > 1 || (corte >= 0 && /[^/]@/.test(resto.slice(corte)) && !aut.includes('@'))) return null;
     const hp = aut.slice(aut.lastIndexOf('@') + 1);
     const m = hp.match(/^(\[[0-9a-f:]+\]|[a-z0-9_.-]+)(?::(\d{1,5}))?$/i);
     return m ? { host: m[1].replace(/^\[|\]$/g, ''), porta: m[2] } : null;
@@ -174,7 +175,7 @@ export function descobre({ escopo = null, codigo = [], sshDir = path.join(os.hom
     });
   };
   for (const d of codigo) veCodigo(d);
-  if (ambiguas) avisos.push(`${ambiguas} endereço(s) no código descartados: a URL tem usuário/senha com @, / ou # e o host ficaria incerto (nada dela foi gravado)`);
+  if (ambiguas) avisos.push(`${ambiguas} endereço(s) no código descartados: a URL tem @ fora do lugar (senha com @, / ou #) e o host ficaria incerto (nada dela foi gravado)`);
 
   for (const [ep, origens] of portasSemProtocolo) if (mapa.has(ep)) mapa.get(ep).origens.unshift(...origens);
   const regras = escopo ? leEscopo(fs.readFileSync(escopo, 'utf8')) : null;

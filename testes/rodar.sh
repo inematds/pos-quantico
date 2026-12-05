@@ -154,6 +154,7 @@ EOE
 cat > "$T/d/app/cliente.js" <<'EOJ'
 const r = await fetch('https://api.parceiro.com.br/v1/pagar?token=TokenSecreto789');
 const doc = 'https://example.com/docs';
+const lib = 'https://cdn.jsdelivr.net/npm/@escopo/pacote';
 const banco = 'mysql://root:RaizSecreta@legado.interno/erp';
 EOJ
 echo "x = 'https://nao-ler.interno'" > "$T/d/app/node_modules/lib.js"
@@ -164,7 +165,7 @@ confere "known_hosts em texto e com [host]:porta" '[ "$(dep git.interno.com.br:2
 confere "known_hosts com hash vira aviso"         'grep -q "1 entrada(s) com hash" "$T/d/desc.err"'
 confere "nginx: server_name com TLS"              '[ "$(dep loja.interno:443 protocolo)" = tls ] && [ "$(dep www.loja.interno:443 protocolo)" = tls ]'
 confere ".env: postgres e smtp com a origem"      '[ "$(dep db.interno:5432 protocolo x)" = "postgres|env" ] && [ "$(dep mail.interno:587 protocolo)" = smtp ]'
-confere "código: https e mysql (não mensurável)"  '[ "$(dep api.parceiro.com.br:443 protocolo x)" = "tls|codigo" ] && [ "$(dep legado.interno:3306 protocolo)" = nao-suportado:mysql ]'
+confere "código: https, @ no caminho e mysql"     '[ "$(dep api.parceiro.com.br:443 protocolo x)" = "tls|codigo" ] && [ "$(dep cdn.jsdelivr.net:443 protocolo)" = tls ] && [ "$(dep legado.interno:3306 protocolo)" = nao-suportado:mysql ]'
 confere "example.com e node_modules ignorados"    '[ "$(dep example.com:443 protocolo)" = AUSENTE ] && [ "$(dep nao-ler.interno:443 protocolo)" = AUSENTE ]'
 confere "sem escopo, nada fica 'dentro'"          '! grep -q "\"escopo\": \"dentro\"" "$T/d/desc.json"'
 confere "nenhum segredo do .env e do código vaza" '! grep -rqE "SuperSecreta123|sk-live|XYZ987|Senha456|usuario|admin|TokenSecreto789|RaizSecreta|sslmode|pagar|ssw0rd|2024|Usr[234]|Leak|Xp" "$T/d/desc.json" "$T/d/desc.err"'

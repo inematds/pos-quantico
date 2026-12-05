@@ -37,7 +37,7 @@ The kit only measures what is in `escopo.txt` (template in `modelos/escopo.exemp
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.1.0
+./pqc versao         # → 1.1.1
 ./pqc teste          # → 72/72 ok
 ./pqc descobre       # what it finds, measuring nothing
 ```
@@ -196,6 +196,7 @@ Takeaway: post-quantum is **faster** than RSA, but the keys and signatures are *
 - An open port with no known protocol (e.g., 3000, 8080) is listed and not measured.
 - STARTTLS was checked on real SMTP servers (smtp.gmail.com:587), IMAP and POP3 (GMX and Office 365). On Postgres, the "no TLS" case was checked on real databases; the TLS case only on the kit's test server.
 - A URL with a password containing `@`, `/`, or `#` is discarded (the host would be uncertain) and becomes a warning.
+- It doesn't read the `Include` files from `~/.ssh/config`, and the scope only understands IPv4 ranges. A literal IPv6 address (`[::1]:443`) is still not measured properly: it is reported as unavailable.
 - `checa-ssh.sh` uses **your** client. With OpenSSH < 9.9, a server that only has `mlkem768x25519` shows up as classical (the report warns about this).
 - The code search is by text pattern: it finds the common uses in JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust and C#, but it does not replace a review.
 - The demo's `.pqc` file is didactic (JSON). In production, use HPKE (RFC 9180) **with a hybrid KEM or ML-KEM** (HPKE's classical suites do not protect against quantum), or your platform's API.

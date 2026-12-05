@@ -2,6 +2,11 @@
 
 Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `./pqc teste`.
 
+## 1.1.1 (05/12/2026)
+
+- A descoberta deixava de listar URL com `@` logo depois de `/` (pacote npm `@escopo`, perfil `/@nome`), como se fosse senha. Agora lista. URL com senha que tenha `@`, `/` ou `#` continua descartada.
+- Limites anotados no README: `Include` do `~/.ssh/config` não é lido, o escopo só entende faixas IPv4 e endereço IPv6 literal ainda fica como indisponível.
+
 ## 1.1.0 (05/12/2026): o kit acha sozinho e avisa quando algo piora
 
 **Novo**
