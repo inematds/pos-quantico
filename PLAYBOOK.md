@@ -313,7 +313,7 @@ Testes (prompt):
 Arquivos que acompanham (🧠 você, no repo):
 - `VERSION` com `1.1.2` e `CHANGELOG.md` com o que mudou em cada versão.
 - `modelos/escopo.exemplo.txt`: explica as regras `dentro`/`fora` e traz exemplos comentados (com `#`), para ninguém medir a rede local por copiar sem ler.
-- `configs/agendamento/pqc-auditoria.service` (`Type=oneshot`, `ExecStart=/CAMINHO/DO/KIT/pqc auditoria --codigo /CAMINHO/DO/SEU/APP`, Telegram comentado), `pqc-auditoria.timer` (`OnCalendar=Mon *-*-* 06:00`, `Persistent=true`) e `cron.txt` (a mesma rodada numa linha de cron).
+- `configs/agendamento/pqc-auditoria.service` (`Type=oneshot`, `WorkingDirectory=/CAMINHO/DO/KIT`, `ExecStart=/CAMINHO/DO/KIT/pqc auditoria --codigo /CAMINHO/DO/SEU/APP --sites SEU-SITE.com.br --ssh SEU-SERVIDOR`, `OnFailure=` comentado em `[Unit]`, Telegram comentado), `pqc-auditoria.timer` (`OnCalendar=Mon *-*-* 06:00`, `Persistent=true`) e `cron.txt` (a mesma rodada numa linha de cron).
 
 Conferência: `./pqc teste` → `73/73 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `76/76 ok`.
 
@@ -359,7 +359,7 @@ Estes erros aconteceram de verdade na construção:
 ## 7. Próximos passos
 
 - **Limites conhecidos da 1.1:** o `Include` do `~/.ssh/config` não é lido; o escopo só entende faixas IPv4; endereço IPv6 literal fica como indisponível; entradas do `known_hosts` com hash não dão para ler. Cada um é um bom próximo passo.
-- **Escala:** rode `./pqc auditoria` em cada servidor e junte os JSON num relatório só: `node kit/relatorio.mjs srv1/*.json srv2/*.json`.
+- **Escala:** rode `./pqc auditoria` em cada servidor, copie a última pasta de rodada de cada um para `srv1/`, `srv2/`… e junte num relatório só: `node kit/relatorio.mjs srv1/inventario.json srv1/tls.json srv1/ssh.json srv2/inventario.json … --saida junto.md`. Passe só `inventario.json`, `tls.json` e `ssh.json` (os dois últimos só existem se algo foi medido); `auditoria.json` e `descoberta.json` têm outro formato e o relatório não os lê.
 - **Descoberta externa (fora da 1.1):** Certificate Transparency, DNS e varredura de rede ficaram de fora de propósito: são APIs de terceiros ou sondagem ativa. Se entrarem, cada uma vai atrás de uma flag própria e do escopo.
 - **CI:** rode `node kit/inventario.mjs --sem-sistema --codigo . --saida cbom.json` no pipeline e falhe o build se surgir `prioridade: "alta"`.
 - **Produção:** troque o formato didático da demo por HPKE (RFC 9180) quando a sua plataforma tiver.
