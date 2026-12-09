@@ -4,7 +4,7 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
-🎬 Project videos
+🎬 Project videos (in Portuguese)
 
 - How to start the post-quantum migration · [Watch the video](https://www.youtube.com/watch?v=E_1FakUb-lQ) · [Watch the Short](https://www.youtube.com/shorts/bvkn_R3r7n8)
 

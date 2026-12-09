@@ -4,7 +4,7 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
-🎬 Videos del proyecto
+🎬 Videos del proyecto (en portugués)
 
 - Cómo empezar la migración poscuántica · [Ver el video](https://www.youtube.com/watch?v=E_1FakUb-lQ) · [Ver el Short](https://www.youtube.com/shorts/bvkn_R3r7n8)
 
