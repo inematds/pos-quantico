@@ -4,6 +4,10 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
+🎬 Videos del proyecto
+
+- Cómo empezar la migración poscuántica · [Ver el video](https://www.youtube.com/watch?v=E_1FakUb-lQ) · [Ver el Short](https://www.youtube.com/shorts/bvkn_R3r7n8)
+
 ## Qué es
 
 RSA y las curvas elípticas son los candados que protegen casi todo internet, y un computador cuántico grande abrirá ambos. Quien graba el tráfico hoy podrá leerlo todo después. Este kit gratuito busca dónde usa usted esos candados (sitios, acceso remoto a los servidores, archivos y código), mide qué está ya protegido por el candado nuevo, el poscuántico, y ordena qué cambiar primero. Solo lee. Para usarlo basta Claude Code o Codex: usted pega un pedido y la IA hace el resto.

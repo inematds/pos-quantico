@@ -4,6 +4,10 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
+🎬 Project videos
+
+- How to start the post-quantum migration · [Watch the video](https://www.youtube.com/watch?v=E_1FakUb-lQ) · [Watch the Short](https://www.youtube.com/shorts/bvkn_R3r7n8)
+
 ## What it is
 
 RSA and elliptic curves are the locks that protect almost the whole internet, and a large quantum computer will open both. Anyone who records traffic today will be able to read all of it later. This free kit looks for where you use these locks (websites, remote access to servers, files and code), measures what is already protected by the new lock, the post-quantum one, and puts in order what to replace first. It only reads. To use it, all you need is Claude Code or Codex: you paste a request and the AI does the rest.
