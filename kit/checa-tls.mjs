@@ -30,6 +30,8 @@ const HOJE = process.env.PQC_HOJE ? new Date(`${process.env.PQC_HOJE}T00:00:00Z`
 let clientePq = true;
 try { crypto.generateKeyPairSync('ml-kem-768'); } catch { clientePq = false; }
 
+// TLS direto em portas de serviço que o navegador não abre: a regra do Chrome não vale
+const NAO_WEB = new Set([465, 993, 995, 636, 853, 989, 990, 5671, 8883, 6697, 5061, 3269]);
 const STARTTLS = { 25: 'smtp', 587: 'smtp', 143: 'imap', 110: 'pop3', 5432: 'postgres' };
 const PADRAO = { smtp: 587, imap: 143, pop3: 110, postgres: 5432 };
 
@@ -67,13 +69,20 @@ function preambulo(host, porta, proto) {
 }
 
 const descreve = (x, autoassinado) => { const d = x.publicKey.asymmetricKeyDetails || {}; return { assunto: (x.subject.match(/CN=([^\n]+)/) || [])[1] || x.subject.split('\n')[0], chave: x.publicKey.asymmetricKeyType === 'ec' ? `ecdsa-${d.namedCurve}` : x.publicKey.asymmetricKeyType, bits: d.modulusLength || null, ca: x.ca, autoassinado, vence: new Date(x.validTo).toISOString().slice(0, 10) }; };
+// Repositório público de raízes = o do Node (Mozilla). PQC_RAIZES_EXTRA=<arquivo.pem> soma raízes tratadas
+// como públicas (os testes usam, para simular uma CA pública com cadeias montadas na hora).
 let raizes = null;
-function raizDoNode(x) {
-  raizes ??= tls.rootCertificates.flatMap(pem => { try { return [new crypto.X509Certificate(pem)]; } catch { return []; } });
-  // mesma chave e mesmo nome de uma raiz conhecida (raiz cruzada): a própria peça já é a âncora
-  const spki = (k) => k.export({ type: 'spki', format: 'der' });
-  for (const r of raizes) { try { if (r.subject === x.subject && spki(r.publicKey).equals(spki(x.publicKey))) return 'ancora'; } catch {} }
-  for (const r of raizes) { try { if (x.checkIssued(r) && x.verify(r.publicKey)) return { ...descreve(r, true), do_node: true }; } catch {} }
+function repositorio() {
+  if (raizes) return raizes;
+  let pems = [...tls.rootCertificates];
+  if (process.env.PQC_RAIZES_EXTRA) pems.push(...(fs.readFileSync(process.env.PQC_RAIZES_EXTRA, 'utf8').match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) || []));
+  return raizes = pems.flatMap(pem => { try { return [new crypto.X509Certificate(pem)]; } catch { return []; } });
+}
+const spki = (k) => k.export({ type: 'spki', format: 'der' });
+// a peça já é uma raiz pública: mesmo nome e mesma chave (vale também para a versão cruzada dela)
+const ehRaizPublica = (x) => repositorio().some(r => { try { return r.subject === x.subject && spki(r.publicKey).equals(spki(x.publicKey)); } catch { return false; } });
+function emissorPublico(x) {
+  for (const r of repositorio()) { try { if (x.checkIssued(r) && x.verify(r.publicKey)) return { ...descreve(r, true), do_repositorio: true }; } catch {} }
   return null;
 }
 
@@ -92,17 +101,19 @@ async function aperto(host, porta, grupos, proto = null) {
       const r = { protocolo: s.getProtocol(), grupo, cifra };
       // a cadeia que o servidor mandou (o Node completa a raiz quando ela está no repositório dele),
       // o certificado do site primeiro; para na raiz autoassinada
-      const cadeia = []; const vistos = new Set(); let completa = false, ultimo = null;
+      // para na primeira raiz pública (o que vier depois dela o navegador não usa) ou na raiz autoassinada
+      const cadeia = []; const vistos = new Set(); let completa = false, publica = null, ultimo = null;
       for (let p = s.getPeerCertificate(true); p && p.raw && !vistos.has(p.fingerprint256); p = p.issuerCertificate) {
         vistos.add(p.fingerprint256);
         let x; try { x = new crypto.X509Certificate(p.raw); } catch { break; } // erro de leitura: cadeia fica incompleta
         let autoassinado = false; try { autoassinado = x.subject === x.issuer && x.verify(x.publicKey); } catch {}
-        cadeia.push(descreve(x, autoassinado));
-        ultimo = x; if (autoassinado) { completa = true; break; }
+        cadeia.push(descreve(x, autoassinado)); ultimo = x;
+        if (cadeia.length > 1 && ehRaizPublica(x)) { completa = true; publica = true; break; }
+        if (autoassinado) { completa = true; publica = cadeia.length > 1 ? false : null; break; } // raiz própria (PKI interna?)
       }
-      // a última peça não é raiz (raiz cruzada, ou a raiz não veio): procura quem a emitiu no repositório do Node
-      if (!completa && ultimo) { const r = raizDoNode(ultimo); if (r) { if (r !== 'ancora') cadeia.push(r); completa = true; } }
-      if (cadeia.length) { const { assunto, ca, autoassinado, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.cadeia_completa = completa; r.chrome_2027 = chrome2027(cadeia, HOJE, completa); }
+      // a última peça não é raiz (a raiz não veio): procura quem a emitiu no repositório público
+      if (!completa && ultimo) { const r = emissorPublico(ultimo); if (r) { cadeia.push(r); completa = true; publica = true; } }
+      if (cadeia.length) { const { assunto, ca, autoassinado, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.cadeia_completa = completa; r.raiz_publica = publica; r.chrome_2027 = chrome2027(cadeia, HOJE, { completa, publica }); }
       fim = true; s.end(); ok({ ok: true, ...r });
     });
     s.on('timeout', () => { if (!fim) { fim = true; s.destroy(); ok({ ok: false, erro: 'timeout' }); } });
@@ -119,13 +130,15 @@ for (const alvo of alvos) {
   const base = { tipo: 'tls', local: `${host}:${porta}`, uso: 'troca-de-chave', ...(proto ? { starttls: proto } : {}) };
   if (!clientePq) { itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `este Node (${process.version}, OpenSSL ${process.versions.openssl}) não tem ML-KEM; use Node 24.7+` }); continue; }
   const via = proto ? ` (STARTTLS ${proto})` : '';
+  const web = !proto && !NAO_WEB.has(porta);
+  const chrome = (m) => !m.chrome_2027 || web ? m.chrome_2027 : { estado: 'nao-se-aplica', prioridade: 'info', motivo: `${proto ? proto.toUpperCase() : `porta ${porta}`}: serviço que o navegador não acessa, a regra do Chrome não vale aqui` };
   // 1) oferece SÓ os híbridos (X25519 e curvas NIST): se fechar, o servidor suporta PQ.
   const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024', proto);
   if (pq.semTls) { itens.push({ ...base, algoritmo: 'sem TLS', estado: 'vulneravel', prioridade: 'alta', fraco_hoje: true, motivo: `${pq.semTls}: o dado passa sem cifra nenhuma, já hoje` }); continue; }
-  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}${via}`, cert: pq.cert, cadeia: pq.cadeia, cadeia_completa: pq.cadeia_completa, chrome_2027: pq.chrome_2027 }); continue; }
+  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}${via}`, cert: pq.cert, cadeia: pq.cadeia, cadeia_completa: pq.cadeia_completa, raiz_publica: pq.raiz_publica, chrome_2027: chrome(pq) }); continue; }
   // 2) não fechou: tenta clássico para separar "servidor clássico" de "não consegui conectar".
   const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072', proto);
-  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra}${via} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert, cadeia: cl.cadeia, cadeia_completa: cl.cadeia_completa, chrome_2027: cl.chrome_2027 });
+  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra}${via} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert, cadeia: cl.cadeia, cadeia_completa: cl.cadeia_completa, raiz_publica: cl.raiz_publica, chrome_2027: chrome(cl) });
   else itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `sem conexão${via}: ${cl.erro}` });
 }
 

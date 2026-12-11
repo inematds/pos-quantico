@@ -42,7 +42,7 @@ O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.tx
 ```bash
 cd pos-quantico && git pull
 ./pqc versao         # → 1.3.2
-./pqc teste          # → 79/79 ok
+./pqc teste          # → 98/98 ok
 ./pqc descobre       # o que ele acha, sem medir nada
 ```
 
@@ -91,7 +91,7 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 79/79 ok (com --rede: 82/82)
+./pqc teste          # → 98/98 ok (com --rede: 102/102)
 ./pqc descobre --codigo ~/seu-app                 # lista o que achou, sem medir
 cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -119,7 +119,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `configs/agendamento/` | timer do systemd e linha do cron para rodar a auditoria toda semana, sem IA |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 97 testes: 93 sem internet (5 servidores TLS locais, 14 do CHROME-2027 com cadeias montadas na hora, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 4 com `--rede` (cloudflare.com, com a cadeia; github.com; smtp.gmail.com:587) |
+| `testes/rodar.sh` | 102 testes: 98 sem internet (5 servidores TLS locais, 19 do CHROME-2027 com cadeias montadas na hora, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 4 com `--rede` (cloudflare.com, com a cadeia; github.com; smtp.gmail.com:587) |
 
 ## Como ler o resultado
 
@@ -153,7 +153,7 @@ Estados de cada item:
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `79/79 ok` (com `--rede`: `82/82`) | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `98/98 ok` (com `--rede`: `102/102`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` e copiar `modelos/segredo.exemplo.txt` para `segredo.txt`, com o X de cada alvo | 🧠 |
 | 5 | Ver o que o kit acha sozinho na máquina e no código (não mede nada) | `./pqc descobre --codigo ~/app` | ⚙️ |
@@ -197,10 +197,12 @@ A partir de **15/03/2027**, o Chrome deixa de confiar em cadeias em que alguma *
 | Resultado | O que quer dizer | Prioridade |
 |---|---|---|
 | `incompativel` | alguma autoridade da cadeia é P-256. Vale também quando o certificado atual vence antes do prazo: a renovação automática costuma sair da mesma autoridade | **alta** |
+| `incompativel` | igual, mas a raiz é própria, fora do repositório público (PKI interna): a regra fala das raízes que o Chrome traz, então confira com quem cuida dessa raiz | média |
 | `compativel` | a cadeia chegou até a raiz e nenhuma autoridade é P-256 | — |
 | `nao-testado` | certificado autoassinado, ou cadeia incompleta: o servidor não mandou a intermediária, ou a raiz não veio e o Node não a conhece. Sem a cadeia inteira, o kit não afirma que está compatível | — |
+| `nao-se-aplica` | e-mail (STARTTLS, 465, 993, 995), Postgres e outras portas que o navegador não abre | — |
 
-Correção: pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; se a renovação automática continuar saindo da autoridade P-256, trocar de CA ou de perfil. **P-384 resolve o Chrome, mas não é pós-quântico.** Um site pode estar `pq-hibrido` na troca de chave e `incompativel` no Chrome ao mesmo tempo: são dois resultados, e a auditoria mostra os dois em colunas separadas. Se a cadeia passar de compatível para P-256 entre duas rodadas, é regressão (`ALERTA.md` e código 3).
+Correção: pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; se a renovação automática continuar saindo da autoridade P-256, trocar de CA ou de perfil. **P-384 resolve o Chrome, mas não é pós-quântico.** O Google também recomenda tirar a chave do próprio site de P-256 e preferir CA no padrão CNSA 1.0 (P-384, ou RSA de 3072 bits ou mais); isso é recomendação, não a regra de março. Um site pode estar `pq-hibrido` na troca de chave e `incompativel` no Chrome ao mesmo tempo: são dois resultados, e a auditoria mostra os dois em colunas separadas. Se a cadeia passar de compatível para P-256 entre duas rodadas, é regressão (`ALERTA.md` e código 3).
 
 Medido em 10/12/2026: google.com e cloudflare.com (intermediárias WE1/WE2 do Google), github.com (Sectigo E36) e example.com (Cloudflare TLS Issuing ECC CA 3) ainda saíam por intermediária P-256. Nos quatro, o certificado do site vence antes do prazo, e o que importa é a próxima emissão sair por outra cadeia.
 
@@ -218,7 +220,7 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
 - O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.
-- O CHROME-2027 avalia a cadeia que o servidor manda, completada com a raiz que o Node conhece (raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz). O Chrome monta o caminho com o repositório de raízes dele: uma raiz cruzada P-256 enviada à toa pode dar alerta que o Chrome não daria, e uma raiz que o Node não conhece deixa o resultado como `nao-testado`.
+- O CHROME-2027 avalia a cadeia que o servidor manda, completada com a raiz que o Node conhece (raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz, e a leitura para na primeira raiz pública). O Chrome monta o caminho com o repositório de raízes dele, que não é igual ao do Node: uma raiz que o Node não conhece e o servidor não manda deixa o resultado como `nao-testado`.
 - Certificado pós-quântico ainda não está em produção na Web pública (o Chrome prefere Merkle Tree Certificates; o Let's Encrypt prevê produção em 2027). O kit não tenta trocar certificados.
 
 ## Como atualizar quando o sistema é antigo

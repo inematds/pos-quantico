@@ -42,7 +42,7 @@ The kit only measures what is in `escopo.txt` (template in `modelos/escopo.exemp
 ```bash
 cd pos-quantico && git pull
 ./pqc versao         # → 1.3.2
-./pqc teste          # → 79/79 ok
+./pqc teste          # → 98/98 ok
 ./pqc descobre       # what it finds, measuring nothing
 ```
 
@@ -91,7 +91,7 @@ No library to install: it uses Node 24.7+ (which ships OpenSSL 3.5, with ML-KEM 
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 79/79 ok (with --rede: 82/82)
+./pqc teste          # → 98/98 ok (with --rede: 102/102)
 ./pqc descobre --codigo ~/seu-app                 # lists what it found, measuring nothing
 cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -119,7 +119,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # and say what may be measured
 | `configs/agendamento/` | systemd timer and cron line to run the audit every week, without AI |
 | `modelos/segredo.exemplo.txt` | template for `segredo.txt`: for how many years the data of each site, server, or folder needs to stay secret (the X in Mosca's rule; comments in Portuguese) |
 | `modelos/perguntas-fornecedor.md` | ready-made email for banks, cloud, VPN and ERP, with a table for evaluating the answer |
-| `testes/rodar.sh` | 97 tests: 93 offline (5 local TLS servers, 14 for CHROME-2027 with chains built on the fly, 13 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 27 for audit with local STARTTLS servers, regression, and a fake Telegram) + 4 with `--rede` (cloudflare.com, with the chain; github.com; smtp.gmail.com:587) |
+| `testes/rodar.sh` | 102 tests: 98 offline (5 local TLS servers, 19 for CHROME-2027 with chains built on the fly, 13 for Mosca's rule, 5 for scope, 10 for discovery and secret leakage, 27 for audit with local STARTTLS servers, regression, and a fake Telegram) + 4 with `--rede` (cloudflare.com, with the chain; github.com; smtp.gmail.com:587) |
 
 ## How to read the result
 
@@ -153,7 +153,7 @@ States of each item:
 | # | Step | Command | Who |
 |---|---|---|---|
 | 1 | Understand the problem and the order of the migration | read [ROADMAP.md](ROADMAP.md) (in Portuguese) | 🧠 |
-| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `79/79 ok` (with `--rede`: `82/82`) | ⚙️ |
+| 2 | Check that the environment measures PQ (Node 24.7+) and that the kit works | `./pqc teste` → `98/98 ok` (with `--rede`: `102/102`) | ⚙️ |
 | 3 | See in practice what changes in the code and in key sizes | `./pqc demo` | ⚙️ |
 | 4 | Phase 0: decide which data needs to stay secret, and for how long | fill in phase 0 of `modelos/plano-migracao.md` and copy `modelos/segredo.exemplo.txt` to `segredo.txt`, with the X of each target | 🧠 |
 | 5 | See what the kit finds on its own in the machine and in the code (measures nothing) | `./pqc descobre --codigo ~/app` | ⚙️ |
@@ -192,17 +192,19 @@ $ ./pqc demo   (comparação)
 
 ### CHROME-2027: the certificate chain (since 1.3.2)
 
-Starting **15/03/2027**, Chrome will stop trusting chains in which any **certificate authority** (the root or an intermediate) uses an ECDSA **P-256** key ([Google announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). The site's own P-256 key will still be accepted. The kit checks the entire chain and reports the result separately from the key exchange result:
+Starting **15/03/2027**, Chrome will stop trusting chains in which any **certificate authority** (the root or an intermediate) uses an ECDSA **P-256** key ([Google’s announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). The site’s own P-256 key will still be accepted. The kit reads the entire chain and reports a result separately from the key exchange result:
 
 | Result | What it means | Priority |
 |---|---|---|
-| `incompativel` | a certificate authority in the chain uses P-256. This also applies if the current certificate expires before the deadline, since automatic renewals usually come from the same authority | **high** |
-| `compativel` | the chain reaches the root and none of its authorities uses P-256 | — |
-| `nao-testado` | the certificate is self-signed or the chain is incomplete: the server omitted the intermediate, or the root was omitted and Node does not recognize it. The kit needs the full chain to confirm compatibility | — |
+| `incompativel` | A certificate authority in the chain uses P-256. This also applies when the current certificate expires before the deadline, since automatic renewal usually uses the same authority | **high** |
+| `incompativel` | Same result, but the root is private and outside the public root store (internal PKI). The rule covers the roots that ship with Chrome, so check with whoever manages that root | medium |
+| `compativel` | The chain reaches the root, and no certificate authority uses P-256 | — |
+| `nao-testado` | The certificate is self-signed or the chain is incomplete. The server either omitted the intermediate or omitted a root that Node does not know. Without the full chain, the kit cannot confirm compatibility | — |
+| `nao-se-aplica` | Email (STARTTLS, 465, 993, 995), Postgres, and other ports the browser does not open | — |
 
-To fix this, ask your CA or provider for a certificate issued through an RSA or P-384 chain and install it before the deadline. If automatic renewals still come from the P-256 authority, switch CAs or certificate profiles. **P-384 restores Chrome compatibility but is not post-quantum.** A site can be `pq-hibrido` for key exchange and `incompativel` in Chrome at the same time. The audit shows the two results in separate columns. If a compatible chain starts using P-256 between audit runs, the kit flags a regression (`ALERTA.md` and exit code 3).
+To fix this, ask the CA or provider for a certificate issued under an RSA or P-384 chain and install it before the deadline. If automatic renewal keeps using the P-256 authority, switch CAs or certificate profiles. **P-384 meets Chrome’s requirement, but it is not post-quantum.** Google also recommends moving the site’s own key away from P-256 and choosing a CA that follows CNSA 1.0 (P-384, or RSA with 3072 bits or more). That is a recommendation, not the March rule. A site can be `pq-hibrido` for key exchange and `incompativel` in Chrome at the same time. The audit shows the two results in separate columns. If the chain goes from compatible to using P-256 between two runs, it is a regression (`ALERTA.md` and exit code 3).
 
-As of 10/12/2026, google.com and cloudflare.com (Google's WE1/WE2 intermediates), github.com (Sectigo E36), and example.com (Cloudflare TLS Issuing ECC CA 3) still used certificates issued by P-256 intermediates. All four site certificates expire before the deadline, so what matters is whether the next certificate is issued through a different chain.
+Measured on 10/12/2026: google.com and cloudflare.com (Google’s WE1/WE2 intermediates), github.com (Sectigo E36), and example.com (Cloudflare TLS Issuing ECC CA 3) still used P-256 intermediates. In all four cases, the site certificate expires before the deadline. What matters is that the next certificate is issued under a different chain.
 
 Takeaway: post-quantum is **faster** than RSA, but the keys and signatures are **larger**. The migration work is in packets, certificates and database fields, and almost none in CPU.
 
@@ -218,7 +220,7 @@ Takeaway: post-quantum is **faster** than RSA, but the keys and signatures are *
 - `checa-ssh.sh` uses **your** client. With OpenSSH < 9.9, a server that only has `mlkem768x25519` shows up as classical (the report warns about this).
 - The code search is by text pattern: it finds the common uses in JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust and C#, but it does not replace a review.
 - The demo's `.pqc` file is didactic (JSON). In production, use HPKE (RFC 9180) **with a hybrid KEM or ML-KEM** (HPKE's classical suites do not protect against quantum), or your platform's API.
-- CHROME-2027 checks the chain sent by the server and completes it with a root that Node recognizes (a cross-signed root with the same key as a known root counts as a root). Chrome builds the path using its own root store: an unnecessary P-256 cross-signed root sent by the server can trigger a warning that Chrome would not show. If Node does not recognize the root, the result is `nao-testado`.
+- CHROME-2027 evaluates the chain sent by the server, completing it with the root known to Node. A cross-signed root with the same key as a known root counts as a root, and the check stops at the first public root. Chrome builds the path using its own root store, which differs from Node’s. If Node does not know the root and the server does not send it, the result is `nao-testado`.
 - A post-quantum certificate is not yet in production on the public Web (Chrome prefers Merkle Tree Certificates; Let's Encrypt plans production for 2027). The kit does not try to replace certificates.
 
 ## How to upgrade when the system is old

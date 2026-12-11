@@ -8,14 +8,19 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 - O `checa-tls` lê a cadeia inteira de certificados (site, intermediárias e raiz), não só o certificado do site.
 - Regra **CHROME-2027**: a partir de 15/03/2027 o Chrome deixa de confiar em cadeias com autoridade (raiz ou intermediária) de chave P-256. Autoridade P-256 na cadeia = `incompativel`, prioridade alta, mesmo quando o certificado atual vence antes do prazo (a renovação automática costuma sair da mesma autoridade). A chave P-256 do próprio site não conta.
 - Cadeia incompleta (falta a intermediária, ou a raiz não veio e o Node não a conhece) e certificado autoassinado saem `nao-testado`: sem a cadeia inteira, o kit não afirma que está compatível. Raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz.
-- `PQC_HOJE=AAAA-MM-DD` fixa a data da regra (os testes usam).
+- A regra vale só para HTTPS: e-mail (STARTTLS, 465, 993, 995), Postgres e outras portas que o navegador não abre saem `nao-se-aplica`.
+- Raiz P-256 própria, fora do repositório público (PKI interna), sai `incompativel` com prioridade média e o aviso de conferir com quem cuida da raiz.
+- Cadeia que deixa de ser avaliada (passa a vir incompleta) entra em "perda de cobertura" na auditoria.
+- A curva é comparada pelo nome exato (`secp256k1` não é P-256).
+- O relatório lembra a recomendação do Google: tirar a chave do site de P-256 e preferir CA CNSA 1.0.
+- `PQC_HOJE=AAAA-MM-DD` fixa a data da regra e `PQC_RAIZES_EXTRA=<arquivo.pem>` soma raízes tratadas como públicas (os testes usam os dois).
 - O resultado sai separado da troca de chave: a auditoria ganhou a coluna "Chrome 15/03/2027" e um bloco próprio na seção 2. O relatório ganhou o item `chrome-2027`, com o que fazer.
 - Cadeia que passa de compatível para P-256 entre duas rodadas é regressão (`ALERTA.md`, código 3).
 
 **Igual a antes**
 - O estado pós-quântico (`pq-hibrido`, `vulneravel`) não muda. P-384 resolve o Chrome, mas não é pós-quântico.
 
-**Testes:** 97 no total, 93 sem internet e 4 com `--rede`.
+**Testes:** 102 no total, 98 sem internet e 4 com `--rede`.
 
 ## 1.2.2 (05/12/2026): o escopo.txt guarda o que procurar
 

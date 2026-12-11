@@ -46,7 +46,7 @@ const ACAO = {
   'ssh-authorized-keys': 'Revisar quem tem acesso; remover chaves RSA < 3072 e DSA.',
   'certificado': 'Certificados PQ ainda não existem na Web pública. Manter RSA-2048+/ECDSA, encurtar validade e automatizar renovação (ACME) para trocar rápido quando ML-DSA chegar.',
   'gpg': 'Chave GPG de CIFRA: o que foi cifrado com ela pode ser aberto no futuro. Não usar para dados de vida longa; avaliar GnuPG 2.5+ com Kyber.',
-  'chrome-2027': 'A partir de 15/03/2027 o Chrome recusa cadeias com autoridade (raiz ou intermediária) de chave P-256. Pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; o certificado P-256 do próprio site continua valendo. Isso não deixa o site pós-quântico: a troca de chave é outro item.',
+  'chrome-2027': 'A partir de 15/03/2027 o Chrome recusa cadeias com autoridade (raiz ou intermediária) de chave P-256. Pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; o certificado P-256 do próprio site continua valendo. Isso não deixa o site pós-quântico: a troca de chave é outro item. O Google também recomenda tirar a chave do próprio site de P-256 e preferir CA no padrão CNSA 1.0 (P-384, ou RSA de 3072 bits ou mais).',
   'codigo': 'Ver kit/demo-pqc.mjs: substituir RSA-OAEP/ECDH por KEM híbrido (X25519 + ML-KEM-768). Assinaturas: planejar ML-DSA-65.',
 };
 

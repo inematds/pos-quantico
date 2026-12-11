@@ -118,6 +118,8 @@ if (ant) {
     const desde = a && a.cobertura === 'medido' ? '' : ` (última medida: ${m.pasta})`;
     for (const uso of ['troca_de_chave', 'autenticacao', 'chrome_2027']) {
       const n0 = nivel(m[uso]), n1 = nivel(e[uso]);
+      // CHROME-2027 que era conhecido e deixou de ser (cadeia passou a vir incompleta): perda de cobertura, não silêncio
+      if (uso === 'chrome_2027' && n0 !== null && e[uso]?.estado === 'nao-testado') { mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: `chrome 2027 ${m[uso].estado}${desde}`, agora: 'chrome 2027 nao-testado', motivo: e[uso].motivo }); continue; }
       if (n0 === null || n1 === null || n0 === n1) continue;
       (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${m[uso].estado} (${m[uso].algoritmo})${desde}`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
     }

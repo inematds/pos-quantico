@@ -62,7 +62,7 @@ confere "SecP256r1MLKEM768 = pq-hibrido"         '[ "$(campo $T/tlsl.json :$((P+
 confere "X25519 sozinho = vulnerável/alta"       '[ "$(campo $T/tlsl.json :$((P+2)) prioridade)" = alta ]'
 confere "TLS 1.2 RSA = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+3)) prioridade)" = alta ]'
 confere "TLS 1.2 DHE = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+4)) prioridade)" = alta ]'
-confere "autoassinado: CHROME-2027 não avaliado" '[ "$(node -e "const j=require(\"$T/tlsl.json\");console.log(j.itens[0].chrome_2027.estado)")" = nao-testado ]'
+confere "autoassinado: CHROME-2027 não avaliado" '[ "$(node -e "const j=require(\"$T/tlsl.json\");console.log(j.itens[0].chrome_2027.estado)")" = nao-testado ] && [[ "$(node -e "const j=require(\"$T/tlsl.json\");console.log(j.itens[0].chrome_2027.motivo)")" == *"autoassinado"* ]]'
 
 echo "== CHROME-2027: autoridade P-256 na cadeia (servidores locais)"
 # cadeia = raiz <curva> → intermediária <curva> → site P-256 com <dias> de validade
@@ -77,10 +77,13 @@ cadeia() { local d="$T/ch-$1"; mkdir -p "$d"
 cadeia ruim P-384 P-256 800      # intermediária P-256, site vale depois do prazo
 cadeia curta P-384 P-256 20      # intermediária P-256, site vence antes do prazo
 cadeia boa P-384 P-384 800       # nenhuma autoridade P-256 (o site é P-256 e tudo bem)
-cadeia raiz P-256 P-384 800      # só a raiz é P-256
+cadeia raiz P-256 P-384 800      # só a raiz é P-256, raiz própria (fora do repositório público: PKI interna)
+cadeia rpub P-256 P-384 800      # só a raiz é P-256, raiz "pública"
 export PQC_HOJE=2026-12-10   # data fixa: o teste não muda de resultado com o relógio
+# simula o repositório público: estas raízes contam como de CA pública (a 'raiz' fica de fora, como PKI interna)
+cat "$T"/ch-{ruim,curta,boa,rpub}/raiz.crt > "$T/raizes-publicas.pem"; export PQC_RAIZES_EXTRA="$T/raizes-publicas.pem"
 # <nome> <diretório da cadeia> <arquivo servido>
-for t in "ruim ruim cadeia.pem" "curta curta cadeia.pem" "boa boa cadeia.pem" "raiz raiz cadeia.pem" "incompleta raiz sem-raiz.pem" "so-site boa site.crt"; do
+for t in "ruim ruim cadeia.pem" "curta curta cadeia.pem" "boa boa cadeia.pem" "raiz raiz cadeia.pem" "rpub rpub cadeia.pem" "incompleta raiz sem-raiz.pem" "so-site boa site.crt"; do
   read -r nome dir arq <<< "$t"; PC=$(porta_livre 5)   # (sem 'set --': ele apagaria o --rede)
   node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$dir/$arq" "$T/ch-$dir/site.key" $PC > "$T/srv-$nome.log" 2>&1 & S=$!
   for _ in $(seq 50); do grep -q pronto "$T/srv-$nome.log" 2>/dev/null && break; sleep 0.1; done
@@ -93,7 +96,10 @@ confere "site vence antes do prazo continua alta" '[ "$(chr curta estado)" = inc
 confere "raiz P-256 que não veio: não diz compatível" '[ "$(chr incompleta estado)" = nao-testado ] && [[ "$(chr incompleta motivo)" == *"cadeia incompleta"* ]]'
 confere "só o site, emitido por CA: falta a intermediária" '[ "$(chr so-site estado)" = nao-testado ] && [[ "$(chr so-site motivo)" == *"intermediária"* ]] && [[ "$(chr so-site motivo)" != *"autoassinado"* ]]'
 confere "site P-256 com autoridades P-384 = ok"   '[ "$(chr boa estado)" = compativel ]'
-confere "raiz P-256 enviada também conta"         '[ "$(chr raiz estado)" = incompativel ] && [[ "$(chr raiz motivo)" == *"Raiz raiz"* ]]'
+confere "raiz pública P-256 também conta (alta)"  '[ "$(chr rpub estado)" = incompativel ] && [ "$(chr rpub prioridade)" = alta ] && [[ "$(chr rpub motivo)" == *"Raiz rpub"* ]]'
+confere "raiz P-256 própria (PKI interna) = média" '[ "$(chr raiz estado)" = incompativel ] && [ "$(chr raiz prioridade)" = media ] && [[ "$(chr raiz motivo)" == *"PKI interna"* ]]'
+confere "secp256k1 não é confundida com P-256"   '[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-secp256k1\"}],new Date(\"2026-12-10\"),{completa:true,publica:true}).estado))")" = compativel ]'
+confere "no dia 15/03/2027 diz 'a partir de hoje'" '[[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-prime256v1\"}],new Date(\"2027-03-15T10:00:00Z\")).motivo))")" == *"a partir de hoje"* ]]'
 confere "híbrido e Chrome são eixos separados"    '[ "$(campo $T/ch-ruim.json 127.0.0.1 estado)" = pq-hibrido ] && [ "$(chr ruim estado)" = incompativel ]'
 confere "prazo passado diz que o Chrome já recusa" '[[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-prime256v1\"}],new Date(\"2027-04-01\")).motivo))")" == *"já recusa"* ]]'
 node "$RAIZ/kit/relatorio.mjs" "$T/ch-ruim.json" "$T/ch-boa.json" --saida "$T/rel-chrome.md" 2>/dev/null
@@ -117,7 +123,13 @@ node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f));for
 PQC_SAIDA="$T/cv/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1; CV=$?
 kill $S 2>/dev/null; wait $S 2>/dev/null
 confere "auditoria antiga sem chrome_2027 não quebra" '[ $CV = 0 ] && grep -q "\"chrome_2027\"" "$(ls -d "$T"/cv/saida/2* | tail -1)/auditoria.json"'
-unset PQC_HOJE
+# a cadeia passa a vir incompleta: o resultado do Chrome deixa de ser conhecido → perda de cobertura, não silêncio
+node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-raiz/sem-raiz.pem" "$T/ch-raiz/site.key" $PC > "$T/cr/i.log" 2>&1 & S=$!
+for _ in $(seq 50); do grep -q pronto "$T/cr/i.log" 2>/dev/null && break; sleep 0.1; done
+PQC_SAIDA="$T/cr/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1
+kill $S 2>/dev/null; wait $S 2>/dev/null
+confere "Chrome que deixa de ser medido = perda de cobertura" 'node -e "const j=require(\"$(ls -d "$T"/cr/saida/2* | tail -1)/auditoria.json\");process.exit(j.mudancas.perda_cobertura.some(x=>/chrome 2027/.test(x.antes))?0:1)"'
+unset PQC_HOJE PQC_RAIZES_EXTRA
 
 echo "== demo pós-quântica"
 node "$RAIZ/kit/demo-pqc.mjs" gerar "$T/ch" >/dev/null
@@ -251,6 +263,7 @@ A1=$(ls -d "$T"/a/saida/2* | tail -1)
 aud() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const e=j.endpoints.find(e=>e.endpoint===process.argv[2]);const v=process.argv[3].split(".").reduce((o,k)=>o&&o[k],e);console.log(e?v:"AUSENTE")' "$1/auditoria.json" "$2" "$3"; }
 confere "auditoria roda e gera as 4 perguntas"    '[ $C1 = 0 ] && grep -q "## 1. O que tenho" "$A1/auditoria.md" && grep -q "## 4. O que mudou" "$A1/auditoria.md" && [ -s "$A1/relatorio.md" ]'
 confere "STARTTLS SMTP mede o híbrido"            '[ "$(aud $A1 127.0.0.1:$Q troca_de_chave.estado)" = pq-hibrido ]'
+confere "regra do Chrome não vale para e-mail"    '[ "$(aud $A1 127.0.0.1:$Q chrome_2027.estado)" = nao-se-aplica ]'
 confere "STARTTLS IMAP e POP3 medidos"            '[ "$(aud $A1 127.0.0.1:$((Q+1)) troca_de_chave.estado)" = pq-hibrido ] && [ "$(aud $A1 127.0.0.1:$((Q+2)) troca_de_chave.estado)" = pq-hibrido ]'
 confere "Postgres com TLS (SSLRequest) medido"    '[ "$(aud $A1 127.0.0.1:$((Q+3)) troca_de_chave.estado)" = pq-hibrido ]'
 confere "Postgres e SMTP sem TLS = sem cifra"     '[ "$(aud $A1 127.0.0.1:$((Q+4)) troca_de_chave.algoritmo)" = "sem TLS" ] && [ "$(aud $A1 127.0.0.1:$((Q+5)) troca_de_chave.algoritmo)" = "sem TLS" ]'
@@ -324,7 +337,8 @@ if [ "${1:-}" = "--rede" ]; then
   echo "== com rede"
   node "$RAIZ/kit/checa-tls.mjs" cloudflare.com --saida "$T/tls2.json" 2>/dev/null
   confere "cloudflare.com negocia X25519MLKEM768" '[ "$(campo $T/tls2.json cloudflare estado)" = pq-hibrido ]'
-  confere "cloudflare.com: cadeia completa e CHROME-2027 avaliado" '[ "$(node -e "const i=require(\"$T/tls2.json\").itens[0];console.log(i.cadeia_completa+\" \"+i.chrome_2027.estado)")" = "true incompativel" ] || [ "$(node -e "const i=require(\"$T/tls2.json\").itens[0];console.log(i.cadeia_completa+\" \"+i.chrome_2027.estado)")" = "true compativel" ]'
+  # o resultado tem de bater com a cadeia lida: autoridade P-256 ⇔ incompativel (a cadeia real pode mudar até março)
+  confere "cloudflare.com: CHROME-2027 bate com a cadeia" '[ "$(node -e "const i=require(\"$T/tls2.json\").itens[0];const p=i.cadeia.slice(1).some(c=>c.chave===\"ecdsa-prime256v1\");console.log(i.cadeia_completa&&i.chrome_2027.estado===(p?\"incompativel\":\"compativel\"))")" = true ]'
   "$RAIZ/kit/checa-ssh.sh" github.com --saida "$T/ssh2.json" 2>/dev/null
   confere "github.com SSH é híbrido"       '[ "$(campo $T/ssh2.json github estado)" = pq-hibrido ]'
   node "$RAIZ/kit/checa-tls.mjs" smtp://smtp.gmail.com:587 --saida "$T/tls3.json" 2>/dev/null
