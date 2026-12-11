@@ -104,7 +104,12 @@ const nivel = (d) => !d ? null : (['pos-quantico', 'pq-hibrido', 'ok', 'compativ
 const chave = (e) => `${e.protocolo}|${e.endpoint}`;
 const memAnt = ant?.memoria || {};
 const memoria = { ...memAnt };
-for (const e of endpoints) if (e.cobertura === 'medido') memoria[chave(e)] = { pasta: path.basename(pasta), troca_de_chave: e.troca_de_chave, autenticacao: e.autenticacao, ...(e.chrome_2027 ? { chrome_2027: e.chrome_2027 } : {}) };
+// chrome_2027: guarda o último resultado CONHECIDO (compatível ou não), para que compatível → não avaliado → P-256 seja regressão
+const chromeConhecido = (c) => c && ['compativel', 'incompativel'].includes(c.estado);
+for (const e of endpoints) if (e.cobertura === 'medido') {
+  const ch = chromeConhecido(e.chrome_2027) ? { ...e.chrome_2027, pasta: path.basename(pasta) } : memAnt[chave(e)]?.chrome_2027;
+  memoria[chave(e)] = { pasta: path.basename(pasta), troca_de_chave: e.troca_de_chave, autenticacao: e.autenticacao, ...(ch ? { chrome_2027: ch } : {}) };
+}
 const mud = { regressoes: [], perda_cobertura: [], novos: [], melhoras: [], sumiram: [] };
 if (ant) {
   const antes = new Map(ant.endpoints.map(e => [chave(e), e]));
@@ -115,11 +120,12 @@ if (ant) {
     if (a && a.cobertura === 'medido' && e.cobertura !== 'medido') mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: 'medido', agora: e.cobertura, motivo: e.motivo || (e.escopo !== 'dentro' ? `escopo ${e.escopo}` : '') });
     const m = memAnt[chave(e)];
     if (!m || e.cobertura !== 'medido') continue;
-    const desde = a && a.cobertura === 'medido' ? '' : ` (última medida: ${m.pasta})`;
     for (const uso of ['troca_de_chave', 'autenticacao', 'chrome_2027']) {
+      const pm = uso === 'chrome_2027' && m[uso]?.pasta ? m[uso].pasta : m.pasta;
+      const desde = a && a.cobertura === 'medido' && pm === m.pasta ? '' : ` (última medida: ${pm})`;
       const n0 = nivel(m[uso]), n1 = nivel(e[uso]);
       // CHROME-2027 que era conhecido e deixou de ser (cadeia passou a vir incompleta): perda de cobertura, não silêncio
-      if (uso === 'chrome_2027' && n0 !== null && e[uso]?.estado === 'nao-testado') { mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: `chrome 2027 ${m[uso].estado}${desde}`, agora: 'chrome 2027 nao-testado', motivo: e[uso].motivo }); continue; }
+      if (uso === 'chrome_2027' && n0 !== null && (!e[uso] || e[uso].estado === 'nao-testado')) { mud.perda_cobertura.push({ endpoint: e.endpoint, protocolo: e.protocolo, antes: `chrome 2027 ${m[uso].estado}${desde}`, agora: 'chrome 2027 nao-testado', motivo: e[uso]?.motivo || 'certificado não lido' }); continue; }
       if (n0 === null || n1 === null || n0 === n1) continue;
       (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${m[uso].estado} (${m[uso].algoritmo})${desde}`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
     }
@@ -171,7 +177,10 @@ if (semCifra.length) { L.push(`**🔴 Sem cifra nenhuma (${semCifra.length})**: 
 const vc = endpoints.filter(e => e.chrome_2027?.estado === 'incompativel');
 if (!semCifra.length && !vt.length && !va.length && !vc.length) L.push(totais.medidos ? 'Nada, **entre os endpoints medidos**. Veja a seção 3 antes de concluir qualquer coisa.' : 'Nada foi medido nesta rodada, então não há como dizer.', '');
 if (vt.length) { L.push(`**🔴 Troca de chave clássica (${vt.length})**: o tráfego de hoje pode ser gravado e aberto depois.`, ''); for (const e of vt) L.push(`- ${ep(e)}: ${e.troca_de_chave.algoritmo}. ${e.troca_de_chave.motivo}`); L.push(''); }
-if (vc.length) { L.push(`**🔴 CHROME-2027: autoridade P-256 na cadeia de certificados (${vc.length})**: a partir de 15/03/2027 o Chrome deixa de confiar nesta cadeia e o site mostra erro. É compatibilidade, não proteção pós-quântica: um endpoint pode estar híbrido e cair aqui.`, ''); for (const e of vc) L.push(`- ${ep(e)}: ${e.chrome_2027.motivo}`); L.push(''); }
+if (vc.length) {
+  L.push(`**${vc.some(e => e.chrome_2027.prioridade === 'alta') ? '🔴' : '🟡'} CHROME-2027: autoridade P-256 na cadeia de certificados (${vc.length})**: a partir de 15/03/2027 o Chrome deixa de confiar nas cadeias com autoridade P-256 entre as raízes que ele traz (🔴 = o site vai mostrar erro se nada mudar; 🟡 = raiz própria, conferir). É compatibilidade, não proteção pós-quântica: um endpoint pode estar híbrido e cair aqui.`, '');
+  for (const e of vc) L.push(`- ${e.chrome_2027.prioridade === 'alta' ? '🔴' : '🟡'} ${ep(e)}: ${e.chrome_2027.motivo}`); L.push('');
+}
 if (va.length) { L.push(`**🟡 Autenticação clássica (${va.length})**: entra no ciclo normal de troca. Um endpoint pode ter troca de chave híbrida e continuar com certificado ou chave de host RSA/ECDSA.`, ''); for (const e of va) L.push(`- ${ep(e)}: ${e.autenticacao.algoritmo}`); L.push(''); }
 
 L.push('## 3. O que não consegui verificar?', '');
@@ -179,6 +188,7 @@ const grupo = (titulo, lista, fmt) => { if (!lista.length) return; L.push(`**${t
 grupo('Pendentes: achados, mas ninguém autorizou medir. Para medir, acrescente uma linha `dentro` no escopo.txt', endpoints.filter(e => e.escopo === 'pendente'), e => `${ep(e)} · veio de ${fontes(e)}`);
 grupo('Fora do escopo: nunca medidos', endpoints.filter(e => e.escopo === 'fora'), e => ep(e));
 grupo('Protocolo que o kit não mede: perguntar a quem cuida do serviço (modelos/perguntas-fornecedor.md)', endpoints.filter(e => e.cobertura === 'nao-mensuravel'), e => `${ep(e)} · ${e.protocolo.replace('nao-suportado:', '')}`);
+grupo('Cadeia de certificados sem avaliação do Chrome 15/03/2027 (incompleta, autoassinada ou ilegível)', endpoints.filter(e => e.cobertura === 'medido' && e.chrome_2027?.estado === 'nao-testado'), e => `${ep(e)} · ${e.chrome_2027.motivo}`);
 grupo('Indisponíveis: não responderam. Não quer dizer que estão seguros', endpoints.filter(e => e.cobertura === 'indisponivel'), e => `${ep(e)} · ${e.motivo}`);
 if (desc.sem_protocolo.length) L.push(`**Portas abertas sem protocolo conhecido (${desc.sem_protocolo.length})**, não medidas: ${desc.sem_protocolo.map(e => e.endpoint.split(':').pop()).sort((a, b) => a - b).join(', ')}.`, '');
 for (const a of desc.avisos) L.push(`- ⚠️ ${a}`);

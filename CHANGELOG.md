@@ -10,7 +10,8 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 - Cadeia incompleta (falta a intermediária, ou a raiz não veio e o Node não a conhece) e certificado autoassinado saem `nao-testado`: sem a cadeia inteira, o kit não afirma que está compatível. Raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz.
 - A regra vale só para HTTPS: e-mail (STARTTLS, 465, 993, 995), Postgres e outras portas que o navegador não abre saem `nao-se-aplica`.
 - Raiz P-256 própria, fora do repositório público (PKI interna), sai `incompativel` com prioridade média e o aviso de conferir com quem cuida da raiz.
-- Cadeia que deixa de ser avaliada (passa a vir incompleta) entra em "perda de cobertura" na auditoria.
+- Cadeia que deixa de ser avaliada (passa a vir incompleta) entra em "perda de cobertura" na auditoria, e a memória guarda o último resultado conhecido do Chrome: compatível → não avaliado → P-256 continua sendo regressão. Cadeia sem avaliação aparece na seção 3 da auditoria e no relatório.
+- CA própria servida sem a raiz: continua alta, e o texto inclui a saída para PKI interna (reemitir a intermediária pela CA interna).
 - A curva é comparada pelo nome exato (`secp256k1` não é P-256).
 - O relatório lembra a recomendação do Google: tirar a chave do site de P-256 e preferir CA CNSA 1.0.
 - `PQC_HOJE=AAAA-MM-DD` fixa a data da regra e `PQC_RAIZES_EXTRA=<arquivo.pem>` soma raízes tratadas como públicas (os testes usam os dois).
@@ -20,7 +21,7 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 **Igual a antes**
 - O estado pós-quântico (`pq-hibrido`, `vulneravel`) não muda. P-384 resolve o Chrome, mas não é pós-quântico.
 
-**Testes:** 102 no total, 98 sem internet e 4 com `--rede`.
+**Testes:** 106 no total, 102 sem internet e 4 com `--rede`.
 
 ## 1.2.2 (05/12/2026): o escopo.txt guarda o que procurar
 

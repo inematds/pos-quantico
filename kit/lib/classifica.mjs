@@ -76,7 +76,7 @@ export function chrome2027(cadeia, hoje = new Date(), { completa = true, publica
     return { ...base, prioridade: PRIORIDADE.ALTA,
       motivo: `autoridade com chave P-256 na cadeia (${base.cas_p256.join(', ')}); ${quando}. ${venceAntes
         ? `O certificado atual vence em ${cadeia[0].vence}, antes do prazo, mas a renovação automática costuma sair da mesma autoridade: confirme com a CA ou o provedor que a próxima emissão já vem de uma cadeia RSA ou P-384; se não vier, troque de CA ou de perfil antes de 15/03/2027`
-        : 'Peça à CA ou ao provedor um certificado emitido por uma cadeia RSA ou P-384 e instale antes do prazo'}. P-384 resolve o Chrome, mas não é pós-quântico` };
+        : 'Peça à CA ou ao provedor um certificado emitido por uma cadeia RSA ou P-384 e instale antes do prazo'}${publica === null ? '. A raiz não foi identificada no repositório público: se esta cadeia é da sua própria CA (PKI interna), reemita a intermediária pela CA interna e confira se os computadores continuam aceitando essa raiz' : ''}. P-384 resolve o Chrome, mas não é pós-quântico` };
   }
   if (!cadeia.length) return { estado: ESTADO.NAO_TESTADO, prioridade: PRIORIDADE.INFO, motivo: 'não deu para ler o certificado' };
   if (!cas.length && cadeia[0].autoassinado) return { estado: ESTADO.NAO_TESTADO, prioridade: PRIORIDADE.INFO, motivo: 'certificado autoassinado: não há autoridade para avaliar (e o Chrome já não confia nele)' };

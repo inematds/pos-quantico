@@ -42,7 +42,7 @@ O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.tx
 ```bash
 cd pos-quantico && git pull
 ./pqc versao         # → 1.3.2
-./pqc teste          # → 98/98 ok
+./pqc teste          # → 102/102 ok
 ./pqc descobre       # o que ele acha, sem medir nada
 ```
 
@@ -91,7 +91,7 @@ Sem biblioteca para instalar: usa Node 24.7+ (que traz OpenSSL 3.5, com ML-KEM e
 
 ```bash
 git clone https://github.com/inematds/pos-quantico && cd pos-quantico
-./pqc teste          # → 98/98 ok (com --rede: 102/102)
+./pqc teste          # → 102/102 ok (com --rede: 106/106)
 ./pqc descobre --codigo ~/seu-app                 # lista o que achou, sem medir
 cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 ./pqc auditoria --codigo ~/seu-app                # → saida/<data>/auditoria.md
@@ -119,7 +119,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `configs/agendamento/` | timer do systemd e linha do cron para rodar a auditoria toda semana, sem IA |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 102 testes: 98 sem internet (5 servidores TLS locais, 19 do CHROME-2027 com cadeias montadas na hora, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 4 com `--rede` (cloudflare.com, com a cadeia; github.com; smtp.gmail.com:587) |
+| `testes/rodar.sh` | 106 testes: 102 sem internet (5 servidores TLS locais, 23 do CHROME-2027 com cadeias montadas na hora, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 4 com `--rede` (cloudflare.com, com a cadeia; github.com; smtp.gmail.com:587) |
 
 ## Como ler o resultado
 
@@ -153,7 +153,7 @@ Estados de cada item:
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | 1 | Entender o problema e a ordem da migração | ler [ROADMAP.md](ROADMAP.md) | 🧠 |
-| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `98/98 ok` (com `--rede`: `102/102`) | ⚙️ |
+| 2 | Conferir se o ambiente mede PQ (Node 24.7+) e se o kit funciona | `./pqc teste` → `102/102 ok` (com `--rede`: `106/106`) | ⚙️ |
 | 3 | Ver na prática o que muda no código e no tamanho das chaves | `./pqc demo` | ⚙️ |
 | 4 | Fase 0: decidir que dado precisa ficar secreto, e por quanto tempo | preencher a fase 0 de `modelos/plano-migracao.md` e copiar `modelos/segredo.exemplo.txt` para `segredo.txt`, com o X de cada alvo | 🧠 |
 | 5 | Ver o que o kit acha sozinho na máquina e no código (não mede nada) | `./pqc descobre --codigo ~/app` | ⚙️ |

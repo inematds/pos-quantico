@@ -29,6 +29,7 @@ for (const a of arqs) {
   itens.push(...j.itens);
 }
 // CHROME-2027 vira um item próprio: é compatibilidade com o Chrome, separada do resultado pós-quântico
+for (const i of [...itens]) if (i.chrome_2027?.estado === 'nao-testado') itens.push({ tipo: 'chrome-2027', local: i.local, uso: 'compatibilidade', algoritmo: 'cadeia não avaliada', estado: 'nao-testado', prioridade: 'info', motivo: i.chrome_2027.motivo });
 for (const i of [...itens]) if (i.chrome_2027?.estado === 'incompativel') itens.push({ tipo: 'chrome-2027', local: i.local, uso: 'compatibilidade', algoritmo: `cadeia ${(i.cadeia || []).slice(1).map(c => c.chave).join(' > ')}`, estado: 'incompativel', prioridade: i.chrome_2027.prioridade, motivo: i.chrome_2027.motivo, prazo_fixo: true });
 if (regras) for (let k = 0; k < itens.length; k++) itens[k] = aplicaMosca(itens[k], regras, { migracao, quebra });
 // dentro da prioridade alta, vêm primeiro o que já é fraco hoje e o que a regra de Mosca marcou como atrasado
@@ -46,7 +47,7 @@ const ACAO = {
   'ssh-authorized-keys': 'Revisar quem tem acesso; remover chaves RSA < 3072 e DSA.',
   'certificado': 'Certificados PQ ainda não existem na Web pública. Manter RSA-2048+/ECDSA, encurtar validade e automatizar renovação (ACME) para trocar rápido quando ML-DSA chegar.',
   'gpg': 'Chave GPG de CIFRA: o que foi cifrado com ela pode ser aberto no futuro. Não usar para dados de vida longa; avaliar GnuPG 2.5+ com Kyber.',
-  'chrome-2027': 'A partir de 15/03/2027 o Chrome recusa cadeias com autoridade (raiz ou intermediária) de chave P-256. Pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; o certificado P-256 do próprio site continua valendo. Isso não deixa o site pós-quântico: a troca de chave é outro item. O Google também recomenda tirar a chave do próprio site de P-256 e preferir CA no padrão CNSA 1.0 (P-384, ou RSA de 3072 bits ou mais).',
+  'chrome-2027': 'A partir de 15/03/2027 o Chrome recusa cadeias com autoridade (raiz ou intermediária) de chave P-256. Pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; o certificado P-256 do próprio site continua valendo. Isso não deixa o site pós-quântico: a troca de chave é outro item. Se a raiz é da própria empresa (PKI interna), reemita a intermediária pela CA interna. O Google também recomenda tirar a chave do próprio site de P-256 e preferir CA no padrão CNSA 1.0 (P-384, ou RSA de 3072 bits ou mais: RSA-2048 passa no Chrome, mas não é CNSA).',
   'codigo': 'Ver kit/demo-pqc.mjs: substituir RSA-OAEP/ECDH por KEM híbrido (X25519 + ML-KEM-768). Assinaturas: planejar ML-DSA-65.',
 };
 

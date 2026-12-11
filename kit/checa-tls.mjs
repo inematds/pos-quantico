@@ -113,7 +113,7 @@ async function aperto(host, porta, grupos, proto = null) {
       }
       // a última peça não é raiz (a raiz não veio): procura quem a emitiu no repositório público
       if (!completa && ultimo) { const r = emissorPublico(ultimo); if (r) { cadeia.push(r); completa = true; publica = true; } }
-      if (cadeia.length) { const { assunto, ca, autoassinado, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.cadeia_completa = completa; r.raiz_publica = publica; r.chrome_2027 = chrome2027(cadeia, HOJE, { completa, publica }); }
+      if (cadeia.length) { const { assunto, ca, autoassinado, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.cadeia_completa = completa; r.raiz_publica = publica; r.chrome_2027 = chrome2027(cadeia, HOJE, { completa, publica }); } else r.chrome_2027 = chrome2027([], HOJE);
       fim = true; s.end(); ok({ ok: true, ...r });
     });
     s.on('timeout', () => { if (!fim) { fim = true; s.destroy(); ok({ ok: false, erro: 'timeout' }); } });

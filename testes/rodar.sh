@@ -79,11 +79,12 @@ cadeia curta P-384 P-256 20      # intermediária P-256, site vence antes do pra
 cadeia boa P-384 P-384 800       # nenhuma autoridade P-256 (o site é P-256 e tudo bem)
 cadeia raiz P-256 P-384 800      # só a raiz é P-256, raiz própria (fora do repositório público: PKI interna)
 cadeia rpub P-256 P-384 800      # só a raiz é P-256, raiz "pública"
+cadeia interna P-384 P-256 800   # CA própria (raiz fora do repositório) com intermediária P-256
 export PQC_HOJE=2026-12-10   # data fixa: o teste não muda de resultado com o relógio
 # simula o repositório público: estas raízes contam como de CA pública (a 'raiz' fica de fora, como PKI interna)
 cat "$T"/ch-{ruim,curta,boa,rpub}/raiz.crt > "$T/raizes-publicas.pem"; export PQC_RAIZES_EXTRA="$T/raizes-publicas.pem"
 # <nome> <diretório da cadeia> <arquivo servido>
-for t in "ruim ruim cadeia.pem" "curta curta cadeia.pem" "boa boa cadeia.pem" "raiz raiz cadeia.pem" "rpub rpub cadeia.pem" "incompleta raiz sem-raiz.pem" "so-site boa site.crt"; do
+for t in "ruim ruim cadeia.pem" "curta curta cadeia.pem" "boa boa cadeia.pem" "raiz raiz cadeia.pem" "rpub rpub cadeia.pem" "rpub-sem-raiz rpub sem-raiz.pem" "interna interna sem-raiz.pem" "incompleta raiz sem-raiz.pem" "so-site boa site.crt"; do
   read -r nome dir arq <<< "$t"; PC=$(porta_livre 5)   # (sem 'set --': ele apagaria o --rede)
   node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$dir/$arq" "$T/ch-$dir/site.key" $PC > "$T/srv-$nome.log" 2>&1 & S=$!
   for _ in $(seq 50); do grep -q pronto "$T/srv-$nome.log" 2>/dev/null && break; sleep 0.1; done
@@ -97,6 +98,8 @@ confere "raiz P-256 que não veio: não diz compatível" '[ "$(chr incompleta es
 confere "só o site, emitido por CA: falta a intermediária" '[ "$(chr so-site estado)" = nao-testado ] && [[ "$(chr so-site motivo)" == *"intermediária"* ]] && [[ "$(chr so-site motivo)" != *"autoassinado"* ]]'
 confere "site P-256 com autoridades P-384 = ok"   '[ "$(chr boa estado)" = compativel ]'
 confere "raiz pública P-256 também conta (alta)"  '[ "$(chr rpub estado)" = incompativel ] && [ "$(chr rpub prioridade)" = alta ] && [[ "$(chr rpub motivo)" == *"Raiz rpub"* ]]'
+confere "raiz pública P-256 que não veio: achada no repositório" '[ "$(chr rpub-sem-raiz estado)" = incompativel ] && [ "$(chr rpub-sem-raiz prioridade)" = alta ] && [[ "$(chr rpub-sem-raiz motivo)" == *"Raiz rpub"* ]]'
+confere "CA própria sem a raiz: alta, com a saída da PKI interna" '[ "$(chr interna prioridade)" = alta ] && [[ "$(chr interna motivo)" == *"PKI interna"* ]]'
 confere "raiz P-256 própria (PKI interna) = média" '[ "$(chr raiz estado)" = incompativel ] && [ "$(chr raiz prioridade)" = media ] && [[ "$(chr raiz motivo)" == *"PKI interna"* ]]'
 confere "secp256k1 não é confundida com P-256"   '[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-secp256k1\"}],new Date(\"2026-12-10\"),{completa:true,publica:true}).estado))")" = compativel ]'
 confere "no dia 15/03/2027 diz 'a partir de hoje'" '[[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-prime256v1\"}],new Date(\"2027-03-15T10:00:00Z\")).motivo))")" == *"a partir de hoje"* ]]'
@@ -128,7 +131,18 @@ node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-raiz/sem-raiz.pem" "$T/ch-raiz/site.
 for _ in $(seq 50); do grep -q pronto "$T/cr/i.log" 2>/dev/null && break; sleep 0.1; done
 PQC_SAIDA="$T/cr/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1
 kill $S 2>/dev/null; wait $S 2>/dev/null
+confere "cadeia sem avaliação aparece na seção 3" 'grep -q "sem avaliação do Chrome" "$(ls -d "$T"/cr/saida/2* | tail -1)/auditoria.md"'
 confere "Chrome que deixa de ser medido = perda de cobertura" 'node -e "const j=require(\"$(ls -d "$T"/cr/saida/2* | tail -1)/auditoria.json\");process.exit(j.mudancas.perda_cobertura.some(x=>/chrome 2027/.test(x.antes))?0:1)"'
+# compatível → não avaliado (só o site) → P-256: a memória guarda o último resultado conhecido, então é regressão
+mkdir -p "$T/cm/saida"
+for c in "boa cadeia.pem" "boa site.crt" "ruim cadeia.pem"; do
+  read -r dir arq <<< "$c"
+  node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$dir/$arq" "$T/ch-$dir/site.key" $PC > "$T/cm/s.log" 2>&1 & S=$!
+  for _ in $(seq 50); do grep -q pronto "$T/cm/s.log" 2>/dev/null && break; sleep 0.1; done
+  PQC_SAIDA="$T/cm/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1; CM=$?
+  kill $S 2>/dev/null; wait $S 2>/dev/null; : > "$T/cm/s.log"
+done
+confere "compatível → não avaliado → P-256 = regressão" '[ $CM = 3 ] && grep -q "chrome 2027" "$(ls -d "$T"/cm/saida/2* | tail -1)/ALERTA.md"'
 unset PQC_HOJE PQC_RAIZES_EXTRA
 
 echo "== demo pós-quântica"
