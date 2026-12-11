@@ -2,6 +2,19 @@
 
 Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `./pqc teste`.
 
+## 1.3.2 (10/12/2026): CHROME-2027, a cadeia de certificados
+
+**Novo**
+- O `checa-tls` lê a cadeia inteira de certificados (site, intermediárias e raiz), não só o certificado do site.
+- Regra **CHROME-2027**: a partir de 15/03/2027 o Chrome deixa de confiar em cadeias com autoridade (raiz ou intermediária) de chave P-256. Autoridade P-256 na cadeia = `incompativel`, prioridade alta. Se o certificado atual vence antes do prazo, fica média: o que importa é a renovação sair por cadeia RSA ou P-384. A chave P-256 do próprio site não conta.
+- O resultado sai separado da troca de chave: a auditoria ganhou a coluna "Chrome 15/03/2027" e um bloco próprio na seção 2. O relatório ganhou o item `chrome-2027`, com o que fazer.
+- Cadeia que passa de compatível para P-256 entre duas rodadas é regressão (`ALERTA.md`, código 3).
+
+**Igual a antes**
+- O estado pós-quântico (`pq-hibrido`, `vulneravel`) não muda. P-384 resolve o Chrome, mas não é pós-quântico.
+
+**Testes:** 93 no total, 90 sem internet e 3 com `--rede`.
+
 ## 1.2.2 (05/12/2026): o escopo.txt guarda o que procurar
 
 **Novo**

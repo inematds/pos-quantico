@@ -311,11 +311,22 @@ Testes (prompt):
 > Acrescente ao `testes/rodar.sh` duas seções. `== auditoria: escopo, STARTTLS, cobertura (servidores locais)`, 13 testes: SMTP, IMAP, POP3 e Postgres `S` dão `pq-hibrido`; Postgres `N` e SMTP sem STARTTLS dão "sem TLS"; o contador de conexões de 127.0.0.2 e 127.0.0.3 fica em 0 (pendente e `fora`); `fora` vence `--sites`; endpoint sem protocolo conhecido fica `nao-mensuravel`; o `auditoria.md` tem as 4 perguntas e o aviso de cobertura. `== auditoria: regressão e perda de cobertura`, 8 testes: híbrido que vira clássico (`servidor-starttls.mjs … classico`) gera `ALERTA.md` e código 3; servidor desligado vira perda de cobertura, sem `ALERTA.md`; queda numa rodada e clássico na seguinte ainda é regressão; `historico.jsonl` ganha uma linha por rodada; o Telegram vai para um servidor HTTP falso local (`PQC_TELEGRAM_API`); duas rodadas no mesmo segundo ficam em pastas diferentes; `./pqc versao` imprime o `VERSION`; um site medido só com `--sites` e depois omitido continua cobrado como perda de cobertura nas duas rodadas seguintes. Por fim, 6 testes dos alvos do escopo, com a rodada saindo de outra pasta (`cd /`, como no timer): `site` do `escopo.txt` medido sem `--sites`; na 2ª rodada, sem perda de cobertura; pasta `codigo` relativa achada pela descoberta e pelo inventário; `site` e `ssh` com regra `fora` não recebem conexão; `site ftp://…` sai com código 2; `./pqc descobre` lista o site com origem `escopo`.
 
 Arquivos que acompanham (🧠 você, no repo):
-- `VERSION` com `1.2.2` e `CHANGELOG.md` com o que mudou em cada versão.
+- `VERSION` com `1.3.2` e `CHANGELOG.md` com o que mudou em cada versão.
 - `modelos/escopo.exemplo.txt`: explica as regras `dentro`/`fora` e as linhas `site`, `ssh` e `codigo`, e traz exemplos comentados (com `#`), para ninguém medir a rede local por copiar sem ler.
 - `configs/agendamento/pqc-auditoria.service` (`Type=oneshot`, `WorkingDirectory=/CAMINHO/DO/KIT`, `ExecStart=/CAMINHO/DO/KIT/pqc auditoria`, com os sites, servidores e pastas no `escopo.txt`, `OnFailure=` comentado em `[Unit]`, Telegram comentado), `pqc-auditoria.timer` (`OnCalendar=Mon *-*-* 06:00`, `Persistent=true`) e `cron.txt` (a mesma rodada numa linha de cron).
 
 Conferência: `./pqc teste` → `79/79 ok`, com as seções `escopo`, `descoberta local`, `auditoria: escopo, STARTTLS, cobertura` e `auditoria: regressão e perda de cobertura`. Com internet: `82/82 ok`.
+
+### Passo 15: CHROME-2027, a cadeia de certificados
+🤖 Claude Code · `kit/lib/classifica.mjs`, `kit/checa-tls.mjs`, `kit/auditoria.mjs` e `kit/relatorio.mjs` (mudança)
+
+Prompt:
+> No `checa-tls.mjs`, leia a cadeia inteira com `getPeerCertificate(true)`, seguindo `issuerCertificate` até repetir a impressão digital. Para cada certificado, monte `new crypto.X509Certificate(raw)` e guarde `{assunto (CN), chave (ecdsa-<curva> ou o tipo), bits, ca, vence}`, o do site primeiro. Em `classifica.mjs`, exporte `chrome2027(cadeia, hoje)`. Sem autoridade na cadeia, é `nao-testado`. Alguma autoridade (do 2º certificado em diante) com `prime256v1` é `incompativel`, com prazo `2027-03-15` e a lista das autoridades P-256: prioridade alta, ou média se o certificado do site vencer antes do prazo (aí o que importa é a renovação). Nenhuma autoridade P-256 é `compativel`. A chave P-256 do próprio site não conta. O motivo diz quantos dias faltam, manda pedir à CA uma cadeia RSA ou P-384 e avisa que P-384 não é pós-quântico. Na auditoria, `chrome_2027` vira um eixo próprio por endpoint, ao lado de troca de chave e autenticação: coluna na tabela, bloco na seção 2, memória entre rodadas e regressão quando passa de `compativel` para `incompativel`. No relatório, cada `incompativel` vira um item `chrome-2027` com o que fazer.
+
+Testes (prompt):
+> Acrescente ao `testes/rodar.sh` a seção `== CHROME-2027`. Monte quatro cadeias com o `openssl` (raiz → intermediária com `basicConstraints=CA:TRUE` → site P-256): intermediária P-256 com o site valendo 800 dias (alta), intermediária P-256 com o site valendo 20 dias (média), tudo P-384 (compatível) e só a raiz P-256 (incompatível). Sirva cada uma com `servidor-tls.mjs`, passando a cadeia concatenada como certificado. Confira também: o autoassinado sai `nao-testado`; o híbrido e o Chrome saem separados; com a data depois do prazo, o motivo diz que o Chrome já recusa; o relatório traz `chrome-2027` em alta; e, na mesma porta, a auditoria com a cadeia boa e depois com a ruim sai com código 3.
+
+Conferência: `./pqc teste` → `90/90 ok`. Com internet, `node kit/checa-tls.mjs google.com` mostra `CHROME-2027: CA P-256 na cadeia` (intermediária WE2, medido em 10/12/2026).
 
 ## 5. Agendamento e monitoramento
 

@@ -49,6 +49,30 @@ export function classifica({ algoritmo = '', uso = 'assinatura', bits = null }) 
 
 export const ORDEM_PRIORIDADE = { alta: 0, media: 1, baixa: 2, info: 3 };
 
+// ---- CHROME-2027: compatibilidade da cadeia de certificados ----
+// A partir de 15/03/2027 o Chrome deixa de confiar em cadeias em que alguma AUTORIDADE
+// (raiz ou intermediária) tem chave ECDSA P-256. A chave P-256 do próprio site continua valendo.
+// É compatibilidade, não proteção pós-quântica: P-384 resolve o Chrome, mas não é PQ.
+// cadeia: [{ assunto, chave, bits, ca, vence }], o certificado do site primeiro.
+export const CHROME_2027 = '2027-03-15';
+const P256 = /prime256v1|secp256r1|p-?256/i;
+export function chrome2027(cadeia, hoje = new Date()) {
+  const cas = (cadeia || []).slice(1);
+  if (!cas.length) return { estado: ESTADO.NAO_TESTADO, prioridade: PRIORIDADE.INFO, motivo: 'o servidor não enviou nenhuma autoridade (certificado autoassinado?): não dá para avaliar a cadeia' };
+  const ruins = cas.filter(c => P256.test(c.chave || ''));
+  if (!ruins.length) return { estado: 'compativel', prioridade: PRIORIDADE.INFO, motivo: `nenhuma autoridade da cadeia usa P-256 (${cas.map(c => c.chave).join(', ')}): o Chrome continua confiando depois de 15/03/2027` };
+  const dias = Math.ceil((new Date(`${CHROME_2027}T00:00:00Z`) - hoje) / 864e5);
+  const quando = dias > 0 ? `faltam ${dias} dia(s) para 15/03/2027` : 'o prazo de 15/03/2027 já passou: o Chrome já recusa esta cadeia';
+  // certificado do site que vence antes do prazo: o risco está na RENOVAÇÃO, não no certificado de hoje
+  const venceAntes = dias > 0 && cadeia[0]?.vence && cadeia[0].vence < CHROME_2027;
+  return {
+    estado: 'incompativel', prioridade: venceAntes ? PRIORIDADE.MEDIA : PRIORIDADE.ALTA, prazo: CHROME_2027, cas_p256: ruins.map(c => c.assunto),
+    motivo: `autoridade com chave P-256 na cadeia (${ruins.map(c => c.assunto).join(', ')}); ${quando}. ${venceAntes
+      ? `O certificado atual vence em ${cadeia[0].vence}, antes do prazo: confira com a CA ou o provedor se a renovação já sai por uma cadeia RSA ou P-384`
+      : 'Peça à CA ou ao provedor um certificado emitido por uma cadeia RSA ou P-384 e instale antes do prazo'}. P-384 resolve o Chrome, mas não é pós-quântico`,
+  };
+}
+
 // ---- Regra de Mosca: X + Y > Z → já atrasado ----
 // X = anos que o dado que passa por aquele alvo precisa ficar secreto (você informa, por alvo)
 // Y = anos que a sua migração vai levar     Z = anos até a quebra (ninguém sabe; planeje com 2030–2035)

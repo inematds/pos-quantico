@@ -89,20 +89,22 @@ const endpoints = desc.endpoints.map(e => {
   if (m.cert) aut = resumo({ algoritmo: `${m.cert.chave}${m.cert.bits ? ' ' + m.cert.bits : ''}`, ...classifica({ algoritmo: m.cert.chave, uso: 'assinatura', bits: m.cert.bits }) });
   const hk = (m.detalhe || '').match(/host key (\S+)/);
   if (hk && hk[1] !== '?') aut = resumo({ algoritmo: hk[1], ...classifica({ algoritmo: hk[1], uso: 'autenticacao' }) });
-  return { ...r, cobertura: 'medido', troca_de_chave: resumo(m), autenticacao: aut, detalhe: m.detalhe };
+  const chrome = m.chrome_2027 && { estado: m.chrome_2027.estado, prioridade: m.chrome_2027.prioridade, motivo: m.chrome_2027.motivo, algoritmo: (m.cadeia || []).slice(1).map(c => c.chave).join(' > ') || '—', ...(m.chrome_2027.cas_p256 ? { cas_p256: m.chrome_2027.cas_p256 } : {}) };
+  return { ...r, cobertura: 'medido', troca_de_chave: resumo(m), autenticacao: aut, ...(chrome ? { chrome_2027: chrome } : {}), detalhe: m.detalhe };
 });
 
 // ---------- 4. comparar com a rodada anterior ----------
 const anteriores = fs.readdirSync(raiz).filter(d => d !== path.basename(pasta) && fs.existsSync(path.join(raiz, d, 'auditoria.json'))).sort();
 const antPasta = anteriores.length ? anteriores[anteriores.length - 1] : null;
 const ant = antPasta ? JSON.parse(fs.readFileSync(path.join(raiz, antPasta, 'auditoria.json'), 'utf8')) : null;
-const nivel = (d) => !d ? null : (['pos-quantico', 'pq-hibrido', 'ok'].includes(d.estado) ? 3 : d.estado === 'vulneravel' ? (d.fraco_hoje ? 1 : 2) : null);
+// chrome_2027 entra na mesma escala: compatível = 3, autoridade P-256 na cadeia = 1
+const nivel = (d) => !d ? null : (['pos-quantico', 'pq-hibrido', 'ok', 'compativel'].includes(d.estado) ? 3 : d.estado === 'incompativel' ? 1 : d.estado === 'vulneravel' ? (d.fraco_hoje ? 1 : 2) : null);
 // memória: o último estado MEDIDO de cada endpoint, mesmo que tenha ficado fora do ar no meio.
 // Assim híbrido → indisponível → clássico ainda é regressão.
 const chave = (e) => `${e.protocolo}|${e.endpoint}`;
 const memAnt = ant?.memoria || {};
 const memoria = { ...memAnt };
-for (const e of endpoints) if (e.cobertura === 'medido') memoria[chave(e)] = { pasta: path.basename(pasta), troca_de_chave: e.troca_de_chave, autenticacao: e.autenticacao };
+for (const e of endpoints) if (e.cobertura === 'medido') memoria[chave(e)] = { pasta: path.basename(pasta), troca_de_chave: e.troca_de_chave, autenticacao: e.autenticacao, ...(e.chrome_2027 ? { chrome_2027: e.chrome_2027 } : {}) };
 const mud = { regressoes: [], perda_cobertura: [], novos: [], melhoras: [], sumiram: [] };
 if (ant) {
   const antes = new Map(ant.endpoints.map(e => [chave(e), e]));
@@ -114,7 +116,7 @@ if (ant) {
     const m = memAnt[chave(e)];
     if (!m || e.cobertura !== 'medido') continue;
     const desde = a && a.cobertura === 'medido' ? '' : ` (última medida: ${m.pasta})`;
-    for (const uso of ['troca_de_chave', 'autenticacao']) {
+    for (const uso of ['troca_de_chave', 'autenticacao', 'chrome_2027']) {
       const n0 = nivel(m[uso]), n1 = nivel(e[uso]);
       if (n0 === null || n1 === null || n0 === n1) continue;
       (n1 < n0 ? mud.regressoes : mud.melhoras).push({ endpoint: e.endpoint, protocolo: e.protocolo, uso, antes: `${m[uso].estado} (${m[uso].algoritmo})${desde}`, agora: `${e[uso].estado} (${e[uso].algoritmo})` });
@@ -135,6 +137,7 @@ const totais = {
   endpoints: endpoints.length, medidos: cont(e => e.cobertura === 'medido'),
   vulneraveis_troca: cont(e => e.troca_de_chave?.estado === 'vulneravel'), vulneraveis_autenticacao: cont(e => e.autenticacao?.estado === 'vulneravel'),
   protegidos_troca: cont(e => nivel(e.troca_de_chave) === 3),
+  chrome_2027_incompativeis: cont(e => e.chrome_2027?.estado === 'incompativel'),
   pendentes: cont(e => e.escopo === 'pendente'), fora: cont(e => e.escopo === 'fora'),
   nao_mensuraveis: cont(e => e.cobertura === 'nao-mensuravel'), indisponiveis: cont(e => e.cobertura === 'indisponivel'),
   portas_sem_protocolo: desc.sem_protocolo.length,
@@ -153,8 +156,8 @@ L.push('## 1. O que tenho?', '');
 const porFonte = {}; for (const e of endpoints) for (const f of new Set(e.origens.map(o => o.fonte))) porFonte[f] = (porFonte[f] || 0) + 1;
 L.push(`**${totais.endpoints}** endpoint(s) encontrados. Por fonte: ${Object.entries(porFonte).map(([f, n]) => `${f} ${n}`).join(' · ') || 'nenhuma'}. As chaves, certificados e o código desta máquina estão em \`relatorio.md\`.`, '');
 if (endpoints.length) {
-  L.push('| Endpoint | Protocolo | Escopo | Cobertura | Troca de chave | Autenticação | De onde veio |', '|---|---|---|---|---|---|---|');
-  for (const e of endpoints) L.push(`| \`${e.endpoint}\` | ${e.protocolo} | ${e.escopo} | ${e.cobertura} | ${e.troca_de_chave ? `${e.troca_de_chave.estado} · ${e.troca_de_chave.algoritmo}` : '—'} | ${e.autenticacao ? `${e.autenticacao.estado} · ${e.autenticacao.algoritmo}` : '—'} | ${fontes(e)} |`);
+  L.push('| Endpoint | Protocolo | Escopo | Cobertura | Troca de chave | Autenticação | Chrome 15/03/2027 | De onde veio |', '|---|---|---|---|---|---|---|---|');
+  for (const e of endpoints) L.push(`| \`${e.endpoint}\` | ${e.protocolo} | ${e.escopo} | ${e.cobertura} | ${e.troca_de_chave ? `${e.troca_de_chave.estado} · ${e.troca_de_chave.algoritmo}` : '—'} | ${e.autenticacao ? `${e.autenticacao.estado} · ${e.autenticacao.algoritmo}` : '—'} | ${e.chrome_2027 ? e.chrome_2027.estado : '—'} | ${fontes(e)} |`);
   L.push('');
 }
 
@@ -163,8 +166,10 @@ const semCifra = endpoints.filter(e => e.troca_de_chave?.algoritmo === 'sem TLS'
 const vt = endpoints.filter(e => e.troca_de_chave?.estado === 'vulneravel' && e.troca_de_chave.algoritmo !== 'sem TLS');
 const va = endpoints.filter(e => e.autenticacao?.estado === 'vulneravel');
 if (semCifra.length) { L.push(`**🔴 Sem cifra nenhuma (${semCifra.length})**: o dado passa aberto já hoje, sem precisar de computador quântico.`, ''); for (const e of semCifra) L.push(`- ${ep(e)}: ${e.troca_de_chave.motivo}`); L.push(''); }
-if (!semCifra.length && !vt.length && !va.length) L.push(totais.medidos ? 'Nada, **entre os endpoints medidos**. Veja a seção 3 antes de concluir qualquer coisa.' : 'Nada foi medido nesta rodada, então não há como dizer.', '');
+const vc = endpoints.filter(e => e.chrome_2027?.estado === 'incompativel');
+if (!semCifra.length && !vt.length && !va.length && !vc.length) L.push(totais.medidos ? 'Nada, **entre os endpoints medidos**. Veja a seção 3 antes de concluir qualquer coisa.' : 'Nada foi medido nesta rodada, então não há como dizer.', '');
 if (vt.length) { L.push(`**🔴 Troca de chave clássica (${vt.length})**: o tráfego de hoje pode ser gravado e aberto depois.`, ''); for (const e of vt) L.push(`- ${ep(e)}: ${e.troca_de_chave.algoritmo}. ${e.troca_de_chave.motivo}`); L.push(''); }
+if (vc.length) { L.push(`**🔴 CHROME-2027: autoridade P-256 na cadeia de certificados (${vc.length})**: a partir de 15/03/2027 o Chrome deixa de confiar nesta cadeia e o site mostra erro. É compatibilidade, não proteção pós-quântica: um endpoint pode estar híbrido e cair aqui.`, ''); for (const e of vc) L.push(`- ${ep(e)}: ${e.chrome_2027.motivo}`); L.push(''); }
 if (va.length) { L.push(`**🟡 Autenticação clássica (${va.length})**: entra no ciclo normal de troca. Um endpoint pode ter troca de chave híbrida e continuar com certificado ou chave de host RSA/ECDSA.`, ''); for (const e of va) L.push(`- ${ep(e)}: ${e.autenticacao.algoritmo}`); L.push(''); }
 
 L.push('## 3. O que não consegui verificar?', '');
@@ -198,7 +203,7 @@ const avisos = [
   ...mud.novos.filter(x => x.escopo === 'pendente').map(x => `PENDENTE NOVO ${x.endpoint} (${x.protocolo}): autorize no escopo.txt para medir`),
 ];
 if (mud.regressoes.length) fs.writeFileSync(path.join(pasta, 'ALERTA.md'), `# 🚨 Regressão criptográfica\n\n${mud.regressoes.map(x => `- \`${x.endpoint}\` (${x.protocolo}) · ${x.uso.replace(/_/g, ' ')}: ${x.antes} → **${x.agora}**`).join('\n')}\n\nDetalhes em auditoria.md (seção 4).\n`);
-console.error(`auditoria: ${totais.endpoints} endpoint(s) · medidos ${totais.medidos} · troca de chave vulnerável ${totais.vulneraveis_troca} · autenticação clássica ${totais.vulneraveis_autenticacao} · pendentes ${totais.pendentes} · não mensuráveis ${totais.nao_mensuraveis} · indisponíveis ${totais.indisponiveis}`);
+console.error(`auditoria: ${totais.endpoints} endpoint(s) · medidos ${totais.medidos} · troca de chave vulnerável ${totais.vulneraveis_troca} · autenticação clássica ${totais.vulneraveis_autenticacao} · CHROME-2027 ${totais.chrome_2027_incompativeis} · pendentes ${totais.pendentes} · não mensuráveis ${totais.nao_mensuraveis} · indisponíveis ${totais.indisponiveis}`);
 for (const a of avisos) console.error(a);
 const tok = process.env.PQC_TELEGRAM_TOKEN, chat = process.env.PQC_TELEGRAM_CHAT;
 if (tok && chat && avisos.length) {

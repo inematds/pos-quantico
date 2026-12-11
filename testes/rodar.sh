@@ -62,6 +62,49 @@ confere "SecP256r1MLKEM768 = pq-hibrido"         '[ "$(campo $T/tlsl.json :$((P+
 confere "X25519 sozinho = vulnerável/alta"       '[ "$(campo $T/tlsl.json :$((P+2)) prioridade)" = alta ]'
 confere "TLS 1.2 RSA = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+3)) prioridade)" = alta ]'
 confere "TLS 1.2 DHE = vulnerável/alta"          '[ "$(campo $T/tlsl.json :$((P+4)) prioridade)" = alta ]'
+confere "autoassinado: CHROME-2027 não avaliado" '[ "$(node -e "const j=require(\"$T/tlsl.json\");console.log(j.itens[0].chrome_2027.estado)")" = nao-testado ]'
+
+echo "== CHROME-2027: autoridade P-256 na cadeia (servidores locais)"
+# cadeia = raiz <curva> → intermediária <curva> → site P-256 com <dias> de validade
+cadeia() { local d="$T/ch-$1"; mkdir -p "$d"
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:$2 -nodes -keyout "$d/raiz.key" -subj "/CN=Raiz $1" -days 3650 -out "$d/raiz.crt" 2>/dev/null
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:$3 -nodes -keyout "$d/int.key" -subj "/CN=Inter $1" -out "$d/int.csr" 2>/dev/null
+  printf 'basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n' > "$d/ca.ext"
+  openssl x509 -req -in "$d/int.csr" -CA "$d/raiz.crt" -CAkey "$d/raiz.key" -CAcreateserial -days 3650 -extfile "$d/ca.ext" -out "$d/int.crt" 2>/dev/null
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$d/site.key" -subj /CN=localhost -out "$d/site.csr" 2>/dev/null
+  openssl x509 -req -in "$d/site.csr" -CA "$d/int.crt" -CAkey "$d/int.key" -CAcreateserial -days $4 -out "$d/site.crt" 2>/dev/null
+  cat "$d/site.crt" "$d/int.crt" "$d/raiz.crt" > "$d/cadeia.pem"; }
+cadeia ruim P-384 P-256 800      # intermediária P-256, site vale depois do prazo
+cadeia curta P-384 P-256 20      # intermediária P-256, site vence antes do prazo
+cadeia boa P-384 P-384 800       # nenhuma autoridade P-256 (o site é P-256 e tudo bem)
+cadeia raiz P-256 P-384 800      # só a raiz é P-256
+for c in ruim curta boa raiz; do
+  PC=$(porta_livre 5)
+  node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$c/cadeia.pem" "$T/ch-$c/site.key" $PC > "$T/srv-$c.log" 2>&1 & S=$!
+  for _ in $(seq 50); do grep -q pronto "$T/srv-$c.log" 2>/dev/null && break; sleep 0.1; done
+  node "$RAIZ/kit/checa-tls.mjs" 127.0.0.1:$PC --saida "$T/ch-$c.json" 2>/dev/null; kill $S 2>/dev/null
+done
+chr() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const c=j.itens[0].chrome_2027||{};console.log(c[process.argv[2]])' "$T/ch-$1.json" "$2"; }
+confere "cadeia inteira lida (site, inter, raiz)" '[ "$(node -e "console.log(require(\"$T/ch-ruim.json\").itens[0].cadeia.length)")" = 3 ]'
+confere "intermediária P-256 = incompatível/alta" '[ "$(chr ruim estado)" = incompativel ] && [ "$(chr ruim prioridade)" = alta ] && [[ "$(chr ruim motivo)" == *"Inter ruim"* ]]'
+confere "site vence antes do prazo = média"       '[ "$(chr curta estado)" = incompativel ] && [ "$(chr curta prioridade)" = media ] && [[ "$(chr curta motivo)" == *"renovação"* ]]'
+confere "site P-256 com autoridades P-384 = ok"   '[ "$(chr boa estado)" = compativel ]'
+confere "raiz P-256 enviada também conta"         '[ "$(chr raiz estado)" = incompativel ] && [[ "$(chr raiz motivo)" == *"Raiz raiz"* ]]'
+confere "híbrido e Chrome são eixos separados"    '[ "$(campo $T/ch-ruim.json 127.0.0.1 estado)" = pq-hibrido ] && [ "$(chr ruim estado)" = incompativel ]'
+confere "prazo passado diz que o Chrome já recusa" '[[ "$(node -e "import(\"$RAIZ/kit/lib/classifica.mjs\").then(m=>console.log(m.chrome2027([{vence:\"2030-01-01\"},{assunto:\"X\",chave:\"ecdsa-prime256v1\"}],new Date(\"2027-04-01\")).motivo))")" == *"já recusa"* ]]'
+node "$RAIZ/kit/relatorio.mjs" "$T/ch-ruim.json" "$T/ch-boa.json" --saida "$T/rel-chrome.md" 2>/dev/null
+confere "relatório traz CHROME-2027 em alta"      'grep -A4 "Prioridade alta" "$T/rel-chrome.md" | grep -q "chrome-2027" && grep -q "\*\*chrome-2027:\*\*" "$T/rel-chrome.md"'
+# auditoria: mesma porta, cadeia boa na 1ª rodada e cadeia com intermediária P-256 na 2ª → regressão
+PC=$(porta_livre 5); mkdir -p "$T/cr/saida" "$T/cr/vazio"
+for c in boa ruim; do
+  node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$c/cadeia.pem" "$T/ch-$c/site.key" $PC > "$T/cr/$c.log" 2>&1 & S=$!
+  for _ in $(seq 50); do grep -q pronto "$T/cr/$c.log" 2>/dev/null && break; sleep 0.1; done
+  PQC_SAIDA="$T/cr/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > "$T/cr/r-$c.log" 2>&1; echo $? > "$T/cr/c-$c"
+  kill $S 2>/dev/null; wait $S 2>/dev/null
+done
+CR=$(ls -d "$T"/cr/saida/2* | tail -1)
+confere "auditoria: coluna e seção CHROME-2027"   'grep -q "Chrome 15/03/2027" "$CR/auditoria.md" && grep -q "CHROME-2027: autoridade P-256" "$CR/auditoria.md"'
+confere "cadeia que passa a ter P-256 = regressão" '[ "$(cat $T/cr/c-ruim)" = 3 ] && grep -q "chrome 2027" "$CR/ALERTA.md" && [ "$(cat $T/cr/c-boa)" = 0 ]'
 
 echo "== demo pós-quântica"
 node "$RAIZ/kit/demo-pqc.mjs" gerar "$T/ch" >/dev/null

@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit grátis e aberto. Sem saber programar: você cola um pedido.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Só olha, não muda nada. Precisa do Claude Code ou do Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 05/12/2026: 79 testes passam sem internet, e mais 3 com internet, e o kit mede sites e servidores de verdade.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 10/12/2026: 90 testes passam sem internet, e mais 3 com internet, e o kit mede sites e servidores de verdade.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="assets/hero.jpg" alt="Cadeado antigo e chave ao lado de um módulo de segurança novo numa maleta" width="1100" height="734"></figure>
@@ -771,12 +771,12 @@
   <p class="kicker">Medido</p>
   <h2>Medido em sites e servidores de verdade</h2>
   <div class="numeros">
-    <div class="numero"><b>82</b><span>testes passam (79 sem internet e 3 com internet): chaves, certificados, código, a regra de Mosca, a descoberta, o escopo, a regressão, sites, e-mails e bancos simulados, 1 site real (cloudflare.com), 1 servidor SSH real (github.com) e 1 servidor de e-mail real (Gmail).</span></div>
+    <div class="numero"><b>93</b><span>testes passam (90 sem internet e 3 com internet): chaves, certificados, a cadeia de certificados do Chrome, código, a regra de Mosca, a descoberta, o escopo, a regressão, sites, e-mails e bancos simulados, 1 site real (cloudflare.com), 1 servidor SSH real (github.com) e 1 servidor de e-mail real (Gmail).</span></div>
     <div class="numero"><b>4 de 4</b><span>sites medidos já usam o modo híbrido: cloudflare.com, google.com, example.com e inema.club.</span></div>
     <div class="numero"><b>6.800×</b><span>mais rápido gerar a chave pós-quântica (0,02 ms) do que uma RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2,8×</b><span>maior o pacote: 1.088 bytes contra 384 do RSA. O custo da troca está no tamanho, não no processador.</span></div>
   </div>
-  <p class="sub">Testes rodados em 05/12/2026. As medições de sites, de velocidade e de tamanho foram feitas nesta máquina em 03/12/2026. No SSH, o GitHub já usa o modo híbrido e o GitLab ainda não; a medição depende da versão do seu programa de SSH, e o relatório avisa quando ela é antiga.</p>
+  <p class="sub">Testes rodados em 10/12/2026. As medições de sites, de velocidade e de tamanho foram feitas nesta máquina em 03/12/2026. No SSH, o GitHub já usa o modo híbrido e o GitLab ainda não; a medição depende da versão do seu programa de SSH, e o relatório avisa quando ela é antiga.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
@@ -789,6 +789,7 @@
     <details><summary>Sou pessoa física. Preciso disso?</summary><p>Para você, o principal é deixar tudo atualizar sozinho e desconfiar de mensagens sobre "segurança quântica". O kit é para quem tem site, servidor, sistema ou dado de vida longa.</p></details>
     <details><summary>Ele pode testar um servidor que não é meu?</summary><p>Só se você puser esse servidor na lista do que pode ser medido. O que ele acha e não está na lista fica como pendente, sem nenhuma conexão. Uma linha "fora" na lista bloqueia de vez.</p></details>
     <details><summary>Dá para deixar rodando sozinho?</summary><p>Dá. O kit traz o modelo para rodar uma vez por semana, sem IA e sem gastar a sua assinatura. Se algo que estava protegido piorar, ele grava um alerta. Os sites que ficam fora da máquina ficam guardados na lista do que pode ser medido, e a rodada agendada mede todos sem você repetir nada; se um deles deixar de ser medido, o relatório continua cobrando a cada rodada.</p></details>
+    <details><summary>O Chrome vai bloquear o meu site em março de 2027?</summary><p>Pode bloquear, se o seu certificado vier de uma cadeia com autoridade de chave P-256. A partir de 15/03/2027, o Chrome deixa de confiar nessas cadeias e mostra erro para quem visita o site. A chave P-256 do próprio site continua valendo: o problema é a autoridade que emitiu o certificado. O kit lê a cadeia inteira e marca CHROME-2027 quando há uma autoridade P-256. Se o seu certificado vence antes do prazo, basta conferir se a renovação já sai por outra cadeia. Se não vence, peça à empresa que emite o certificado (ou ao seu provedor) um certificado novo, de uma cadeia RSA ou P-384. Isso deixa o site compatível com o Chrome, mas não deixa o site pós-quântico: são dois resultados separados no relatório. Em 10/12/2026, google.com, cloudflare.com e github.com ainda saíam por uma autoridade P-256, com certificados que vencem antes do prazo.</p></details>
     <details><summary>Trocar RSA por Ed25519 resolve?</summary><p>Não. Ed25519 é uma curva elíptica, outro cadeado clássico que o computador quântico também abre. O kit marca os dois.</p></details>
   </div>
 </div></div></section>
@@ -803,7 +804,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Rodapé">
-    <span>Kit pós-quântico · versão 1.2.2 · kit do INEMA</span>
+    <span>Kit pós-quântico · versão 1.3.2 · kit do INEMA</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
   </nav>

@@ -41,7 +41,7 @@ O kit só mede o que está no `escopo.txt` (modelo em `modelos/escopo.exemplo.tx
 
 ```bash
 cd pos-quantico && git pull
-./pqc versao         # → 1.2.2
+./pqc versao         # → 1.3.2
 ./pqc teste          # → 79/79 ok
 ./pqc descobre       # o que ele acha, sem medir nada
 ```
@@ -77,7 +77,7 @@ Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A p
 - não vê por dentro de aparelhos e programas fechados (VPN de fábrica, firewall, HSM, firmware, sistema de terceiro): para esses, use o e-mail de `modelos/perguntas-fornecedor.md`;
 - mede TLS direto em qualquer porta (sites, e-mail 993/465, VPN SSL na 443), STARTTLS de e-mail (SMTP 25/587, IMAP 143, POP3 110), Postgres e SSH. Não mede VPN IPsec, WireGuard ou OpenVPN, nem MySQL, Redis, LDAP, RDP ou VNC: esses aparecem como "não mensurável";
 - no SSH, usa o cliente da sua máquina: com OpenSSH < 9.9 (Ubuntu 24.04 traz o 9.6), um servidor que só ofereça `mlkem768x25519` aparece como vulnerável; meça de um cliente 9.9+;
-- não troca certificados (o certificado pós-quântico para a Web pública está previsto para 2027);
+- não troca certificados (o certificado pós-quântico para a Web pública está previsto para 2027). Avisa quando a cadeia precisa trocar por causa do Chrome, mas o certificado novo vem da CA ou do provedor;
 - não é certificação de conformidade com a ordem americana nem com o FIPS;
 - não protege o que já foi gravado: protege daqui para frente.
 
@@ -109,7 +109,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `kit/auditoria.mjs` | três eixos por endpoint (escopo, cobertura, resultado por uso), histórico em `saida/historico.jsonl`, regressão × perda de cobertura, aviso local e Telegram opcional |
 | `kit/lib/escopo.mjs` | regras `dentro`/`fora` do `escopo.txt`: domínio, `*.domínio`, IP, faixa `/NN`, `host:porta`; e as linhas `site`, `ssh` e `codigo`, medidas e procuradas em toda rodada |
 | `kit/inventario.mjs` | versões (OpenSSL, OpenSSH, Node), chaves de host e de usuário SSH, `authorized_keys`, `sshd_config`, certificados, chaves GPG e uso de RSA/ECDH/ECDSA no código |
-| `kit/checa-tls.mjs` | o site aceita `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` ou `nao-testado`. Também STARTTLS: `smtp://`, `imap://`, `pop3://`, `postgres://` (ou as portas 25/587, 143, 110 e 5432) |
+| `kit/checa-tls.mjs` | o site aceita `X25519MLKEM768`? Responde `pq-hibrido`, `vulneravel` ou `nao-testado`. Também STARTTLS: `smtp://`, `imap://`, `pop3://`, `postgres://` (ou as portas 25/587, 143, 110 e 5432). Lê também a cadeia de certificados e marca **CHROME-2027** quando alguma autoridade usa chave P-256 |
 | `kit/checa-ssh.sh` | qual troca de chave o servidor SSH negocia (para antes do login) |
 | `kit/relatorio.mjs` | junta tudo em Markdown, por prioridade, com o que fazer. Com `--segredo` aplica a regra de Mosca alvo por alvo |
 | `kit/demo-pqc.mjs` | como trocar RSA no **seu código**: cifra híbrida X25519 + ML-KEM-768 → AES-256-GCM, assinatura ML-DSA-65 e comparação com RSA |
@@ -119,7 +119,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # e diga o que pode ser medido
 | `configs/agendamento/` | timer do systemd e linha do cron para rodar a auditoria toda semana, sem IA |
 | `modelos/segredo.exemplo.txt` | modelo do `segredo.txt`: por quantos anos o dado de cada site, servidor ou pasta precisa ficar secreto (o X da regra de Mosca) |
 | `modelos/perguntas-fornecedor.md` | e-mail pronto para banco, nuvem, VPN e ERP, com tabela de como avaliar a resposta |
-| `testes/rodar.sh` | 82 testes: 79 sem internet (5 servidores TLS locais, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 3 com `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 93 testes: 90 sem internet (5 servidores TLS locais, 11 do CHROME-2027 com cadeias montadas na hora, 13 da regra de Mosca, 5 de escopo, 10 de descoberta e vazamento de segredo, 27 de auditoria com servidores STARTTLS locais, regressão e Telegram falso) + 3 com `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
 
 ## Como ler o resultado
 
@@ -190,6 +190,21 @@ $ ./pqc demo   (comparação)
 |                      | ML-DSA-65     | chave 1974 B | assin. 3309 B  |
 ```
 
+### CHROME-2027: a cadeia de certificados (desde a 1.3.2)
+
+A partir de **15/03/2027**, o Chrome deixa de confiar em cadeias em que alguma **autoridade** (a raiz ou uma intermediária) usa chave ECDSA **P-256** ([comunicado do Google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). A chave P-256 do próprio site continua valendo. O kit lê a cadeia inteira e dá um resultado à parte da troca de chave:
+
+| Resultado | O que quer dizer | Prioridade |
+|---|---|---|
+| `incompativel` | alguma autoridade da cadeia é P-256 e o certificado do site vale além do prazo | **alta** |
+| `incompativel` | igual, mas o certificado atual vence antes do prazo: o que importa é a renovação sair por outra cadeia | média |
+| `compativel` | nenhuma autoridade P-256 | — |
+| `nao-testado` | o servidor não mandou autoridade nenhuma (certificado autoassinado) | — |
+
+Correção: pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo. **P-384 resolve o Chrome, mas não é pós-quântico.** Um site pode estar `pq-hibrido` na troca de chave e `incompativel` no Chrome ao mesmo tempo: são dois resultados, e a auditoria mostra os dois em colunas separadas. Se a cadeia passar de compatível para P-256 entre duas rodadas, é regressão (`ALERTA.md` e código 3).
+
+Medido em 10/12/2026: google.com e cloudflare.com (intermediárias WE1/WE2 do Google) e github.com (Sectigo E36) ainda saíam por intermediária P-256, com o certificado do site vencendo antes do prazo.
+
 Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assinaturas são **maiores**. O trabalho da migração está em pacotes, certificados e campos de banco, quase nada em CPU.
 
 ## Limites conhecidos
@@ -204,6 +219,7 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
 - O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.
+- O CHROME-2027 avalia a cadeia que o servidor manda, completada com a raiz que o Node conhece. O repositório de raízes do Chrome é outro: uma raiz que o Node não tem e o servidor não manda fica de fora.
 - Certificado pós-quântico ainda não está em produção na Web pública (o Chrome prefere Merkle Tree Certificates; o Let's Encrypt prevê produção em 2027). O kit não tenta trocar certificados.
 
 ## Como atualizar quando o sistema é antigo

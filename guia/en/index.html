@@ -396,7 +396,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free, open kit. No coding needed: you paste a request.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It only looks, it changes nothing. You need Claude Code or Codex.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 5, 2026: 79 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 10, 2026: 90 tests pass offline, plus 3 more online, and the kit measures real sites and servers.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Old lock and key next to a new security module in a briefcase" width="1100" height="734"></figure>
@@ -771,12 +771,12 @@
   <p class="kicker">Measured</p>
   <h2>Measured on real sites and servers</h2>
   <div class="numeros">
-    <div class="numero"><b>82</b><span>tests pass (79 offline and 3 online): keys, certificates, code, Mosca's rule, discovery, scope, regression, simulated sites, email services, and databases, 1 real site (cloudflare.com), 1 real SSH server (github.com), and 1 real email server (Gmail).</span></div>
+    <div class="numero"><b>93</b><span>tests pass (90 offline and 3 online): keys, certificates, Chrome’s certificate chain, code, Mosca’s rule, discovery, scope, regression, simulated websites, emails and banks, 1 real website (cloudflare.com), 1 real SSH server (github.com) and 1 real mail server (Gmail).</span></div>
     <div class="numero"><b>4 of 4</b><span>measured sites already use hybrid mode: cloudflare.com, google.com, example.com and inema.club.</span></div>
     <div class="numero"><b>6,800×</b><span>faster to generate the post-quantum key (0.02 ms) than an RSA-3072 (136 ms).</span></div>
     <div class="numero"><b>2.8×</b><span>bigger packet: 1,088 bytes against RSA's 384. The cost of the swap is in size, not in the processor.</span></div>
   </div>
-  <p class="sub">Tests run on Dec 5, 2026. The measurements of sites, speed and size were taken on this machine on Dec 3, 2026. On SSH, GitHub already uses hybrid mode and GitLab does not yet; the measurement depends on the version of your SSH program, and the report warns you when it is old.</p>
+  <p class="sub">Tests run on Dec 10, 2026. The measurements of sites, speed and size were taken on this machine on Dec 3, 2026. On SSH, GitHub already uses hybrid mode and GitLab does not yet; the measurement depends on the version of your SSH program, and the report warns you when it is old.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
@@ -789,6 +789,7 @@
     <details><summary>I am an individual. Do I need this?</summary><p>For you, the main thing is to let everything update on its own and to distrust messages about "quantum security". The kit is for people who have a site, server, system or long-lived data.</p></details>
     <details><summary>Can it test a server that isn't mine?</summary><p>Only if you put that server on the list of what may be measured. What it finds that is not on the list stays pending, with no connection at all. A "fora" line on the list blocks it for good.</p></details>
     <details><summary>Can I leave it running on its own?</summary><p>Yes. The kit includes a template to run once a week, without AI and without using your subscription. If something that was protected gets worse, it writes an alert. Sites that live outside the machine are kept in the list of what can be measured, and the scheduled run measures all of them without you repeating anything. If one of them stops being measured, the report keeps flagging it on every run.</p></details>
+    <details><summary>Will Chrome block my website in March 2027?</summary><p>It may block it if your certificate comes from a chain with a certificate authority that uses a P-256 key. Starting on March 15, 2027, Chrome will stop trusting these chains and show an error to anyone who visits the site. The website’s own P-256 key will still work: the issue is with the authority that issued the certificate. The kit checks the entire chain and flags CHROME-2027 when it finds a P-256 authority. If your certificate expires before the deadline, just check whether the renewed certificate will use a different chain. If it doesn’t expire before then, ask your certificate issuer or provider for a new certificate from an RSA or P-384 chain. This makes the website compatible with Chrome, but it doesn’t make the website post-quantum: the report shows those as two separate results. On Dec 10, 2026, google.com, cloudflare.com and github.com were still using certificates issued through a P-256 authority, with certificates expiring before the deadline.</p></details>
     <details><summary>Does swapping RSA for Ed25519 solve it?</summary><p>No. Ed25519 is an elliptic curve, another classic lock that the quantum computer also opens. The kit flags both.</p></details>
   </div>
 </div></div></section>
@@ -803,7 +804,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Footer">
-    <span>Post-quantum kit · version 1.2.2 · INEMA kit</span>
+    <span>Post-quantum kit · version 1.3.2 · INEMA kit</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/pos-quantico" target="_blank" rel="noopener">GitHub</a>
   </nav>
