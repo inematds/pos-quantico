@@ -2,6 +2,7 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-12-10 | CHROME-2027: cadeia incompleta (raiz P-256 que não veio) saía 'compativel', e certificado vencendo antes do prazo caía para média (revisor 6) | só afirma compatível com cadeia completa até a raiz (repositório do Node, raiz cruzada pela chave); P-256 é sempre alta; PQC_HOJE nos testes | prompt |
 | 2026-12-05 | OnFailure= do modelo systemd estava em [Service] (ignorado): aviso de regressão nunca dispararia (revisor PLAYBOOK 7,5) | movido para [Unit], conferido com systemd-analyze verify | prompt |
 | 2026-12-05 | site medido só com --sites sumia sem aviso na 2ª rodada sem ele (revisor guia 7) | memoria cobra perda de cobertura em toda rodada + teste de 3 rodadas | prompt |
 | 2026-12-05 | pedido do guia não perguntava pelos sites fora da máquina (site num provedor): ficavam sem medição e sem aviso (revisor 7,5) | pedido pergunta e passa --sites/--ssh; 'já tem o kit' avisa | prompt |
