@@ -199,7 +199,7 @@ A partir de **15/03/2027**, o Chrome deixa de confiar em cadeias em que alguma *
 | `incompativel` | alguma autoridade da cadeia é P-256. Vale também quando o certificado atual vence antes do prazo: a renovação automática costuma sair da mesma autoridade | **alta** |
 | `incompativel` | igual, mas a raiz é própria, fora do repositório público (PKI interna): a regra fala das raízes que o Chrome traz, então confira com quem cuida dessa raiz | média |
 | `compativel` | a cadeia chegou até a raiz e nenhuma autoridade é P-256 | — |
-| `nao-testado` | certificado autoassinado, ou cadeia incompleta: o servidor não mandou a intermediária, ou a raiz não veio e o Node não a conhece. Sem a cadeia inteira, o kit não afirma que está compatível | — |
+| `nao-testado` | certificado autoassinado, ou cadeia incompleta sem nenhuma autoridade P-256 à vista: o servidor não mandou a intermediária, ou a raiz não veio e o Node não a conhece. Sem a cadeia inteira, o kit não afirma que está compatível (se já apareceu uma autoridade P-256, o resultado é `incompativel` mesmo com a cadeia incompleta) | — |
 | `nao-se-aplica` | e-mail (STARTTLS, 465, 993, 995), Postgres e outras portas que o navegador não abre | — |
 
 Correção: pedir à CA ou ao provedor um certificado emitido por cadeia RSA ou P-384 e instalar antes do prazo; se a renovação automática continuar saindo da autoridade P-256, trocar de CA ou de perfil. **P-384 resolve o Chrome, mas não é pós-quântico.** O Google também recomenda tirar a chave do próprio site de P-256 e preferir CA no padrão CNSA 1.0 (P-384, ou RSA de 3072 bits ou mais); isso é recomendação, não a regra de março. Um site pode estar `pq-hibrido` na troca de chave e `incompativel` no Chrome ao mesmo tempo: são dois resultados, e a auditoria mostra os dois em colunas separadas. Se a cadeia passar de compatível para P-256 entre duas rodadas, é regressão (`ALERTA.md` e código 3).
@@ -220,6 +220,7 @@ Leitura: o pós-quântico é **mais rápido** que RSA, mas as chaves e as assina
 - `checa-ssh.sh` usa o **seu** cliente. Com OpenSSH < 9.9, um servidor que só tenha `mlkem768x25519` aparece como clássico (o relatório avisa).
 - A busca no código é por padrão de texto: encontra os usos comuns em JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust e C#, mas não substitui revisão.
 - O arquivo `.pqc` da demo é didático (JSON). Em produção, use HPKE (RFC 9180) **com KEM híbrido ou ML-KEM** (as suítes clássicas do HPKE não protegem contra o quântico), ou a API da sua plataforma.
+- A regra do Chrome vale pela porta: STARTTLS e as portas 465, 993, 995, 636, 853 e afins saem `nao-se-aplica`; qualquer outra porta (443, 8443, 3000…) conta como site.
 - O CHROME-2027 avalia a cadeia que o servidor manda, completada com a raiz que o Node conhece (raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz, e a leitura para na primeira raiz pública). O Chrome monta o caminho com o repositório de raízes dele, que não é igual ao do Node: uma raiz que o Node não conhece e o servidor não manda deixa o resultado como `nao-testado`.
 - Certificado pós-quântico ainda não está em produção na Web pública (o Chrome prefere Merkle Tree Certificates; o Let's Encrypt prevê produção em 2027). O kit não tenta trocar certificados.
 

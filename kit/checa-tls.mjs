@@ -107,7 +107,8 @@ async function aperto(host, porta, grupos, proto = null) {
         vistos.add(p.fingerprint256);
         let x; try { x = new crypto.X509Certificate(p.raw); } catch { break; } // erro de leitura: cadeia fica incompleta
         let autoassinado = false; try { autoassinado = x.subject === x.issuer && x.verify(x.publicKey); } catch {}
-        cadeia.push(descreve(x, autoassinado)); ultimo = x;
+        let item; try { item = descreve(x, autoassinado); } catch { break; } // chave que o Node não entende: cadeia fica incompleta
+        cadeia.push(item); ultimo = x;
         if (cadeia.length > 1 && ehRaizPublica(x)) { completa = true; publica = true; break; }
         if (autoassinado) { completa = true; publica = cadeia.length > 1 ? false : null; break; } // raiz própria (PKI interna?)
       }
