@@ -119,7 +119,7 @@ cp modelos/escopo.exemplo.txt escopo.txt          # y di qué se puede medir
 | `configs/agendamento/` | timer de systemd y línea de cron para correr la auditoría cada semana, sin IA |
 | `modelos/segredo.exemplo.txt` | modelo de `segredo.txt`: por cuántos años el dato de cada sitio, servidor o carpeta necesita permanecer secreto (la X de la regla de Mosca; comentarios en portugués) |
 | `modelos/perguntas-fornecedor.md` | correo listo para banco, nube, VPN y ERP, con tabla para evaluar la respuesta (en portugués) |
-| `testes/rodar.sh` | 93 pruebas: 90 sin internet (5 servidores TLS locales, 11 de CHROME-2027 con cadenas montadas en el momento, 13 de la regla de Mosca, 5 de alcance, 10 de descubrimiento y fuga de secretos, 27 de auditoría con servidores STARTTLS locales, regresión y Telegram falso) + 3 con `--rede` (cloudflare.com, github.com, smtp.gmail.com:587) |
+| `testes/rodar.sh` | 97 pruebas: 93 sin internet (5 servidores TLS locales, 14 de CHROME-2027 con cadenas montadas en el momento, 13 de la regla de Mosca, 5 de alcance, 10 de descubrimiento y fuga de secretos, 27 de auditoría con servidores STARTTLS locales, regresión y Telegram falso) + 4 con `--rede` (cloudflare.com, con la cadena; github.com; smtp.gmail.com:587) |
 
 ## Cómo leer el resultado
 
@@ -192,18 +192,17 @@ $ ./pqc demo   (comparação)
 
 ### CHROME-2027: la cadena de certificados (desde la versión 1.3.2)
 
-A partir del **15/03/2027**, Chrome dejará de confiar en las cadenas en las que alguna **autoridad de certificación** (la raíz o una intermedia) use una clave ECDSA **P-256** ([comunicado de Google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). La clave P-256 del propio sitio sigue siendo válida. El kit lee la cadena completa y presenta un resultado independiente del resultado del intercambio de claves:
+A partir del **15/03/2027**, Chrome dejará de confiar en las cadenas en las que alguna **autoridad de certificación** (la raíz o una intermedia) use una clave ECDSA **P-256** ([comunicado de Google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)). La clave P-256 del propio sitio seguirá siendo válida. El kit revisa la cadena completa e informa del resultado por separado del resultado del intercambio de claves:
 
 | Resultado | Qué significa | Prioridad |
 |---|---|---|
-| `incompativel` | alguna autoridad de la cadena usa P-256 y el certificado del sitio sigue siendo válido después de la fecha límite | **alta** |
-| `incompativel` | igual que en el caso anterior, pero el certificado actual vence antes de la fecha límite: la renovación debe usar otra cadena | media |
-| `compativel` | ninguna autoridad usa P-256 | — |
-| `nao-testado` | el servidor no envió ningún certificado de autoridad (certificado autofirmado) | — |
+| `incompativel` | alguna autoridad de la cadena usa P-256. Esto también se aplica si el certificado actual vence antes de la fecha límite, ya que la renovación automática suele proceder de la misma autoridad | **alta** |
+| `compativel` | la cadena llega hasta la raíz y ninguna autoridad usa P-256 | — |
+| `nao-testado` | el certificado está autofirmado o la cadena está incompleta: el servidor omitió el certificado intermedio, o faltaba la raíz y Node no la reconoce. El kit necesita la cadena completa para confirmar la compatibilidad | — |
 
-Corrección: pedir a la CA o al proveedor un certificado emitido a través de una cadena RSA o P-384 e instalarlo antes de la fecha límite. **P-384 cumple el requisito de Chrome, pero no es poscuántico.** Un sitio puede ser `pq-hibrido` en el intercambio de claves e `incompativel` en Chrome al mismo tiempo: son dos resultados y la auditoría los muestra en columnas separadas. Si entre dos ejecuciones la cadena pasa de ser compatible a usar P-256, se considera una regresión (`ALERTA.md` y código de salida 3).
+Para corregirlo, solicita a tu autoridad de certificación (CA) o a tu proveedor un certificado emitido mediante una cadena RSA o P-384 e instálalo antes de la fecha límite. Si la renovación automática sigue procediendo de la autoridad P-256, cambia de CA o de perfil de certificado. **P-384 resuelve el problema de compatibilidad con Chrome, pero no es poscuántico.** Un sitio puede estar `pq-hibrido` en el intercambio de claves e `incompativel` en Chrome al mismo tiempo. La auditoría muestra los dos resultados en columnas separadas. Si una cadena compatible pasa a usar P-256 entre dos auditorías, el kit señala una regresión (`ALERTA.md` y código de salida 3).
 
-Medición del 10/12/2026: google.com y cloudflare.com (autoridades intermedias WE1/WE2 de Google) y github.com (Sectigo E36) todavía servían cadenas con una autoridad intermedia P-256, y el certificado de cada sitio vencía antes de la fecha límite.
+En la medición del 10/12/2026, google.com y cloudflare.com (intermedias WE1/WE2 de Google), github.com (Sectigo E36) y example.com (Cloudflare TLS Issuing ECC CA 3) todavía usaban certificados emitidos por autoridades intermedias P-256. Los certificados de los cuatro sitios vencen antes de la fecha límite, así que lo que importa es que el próximo certificado se emita mediante otra cadena.
 
 Lectura: lo poscuántico es **más rápido** que RSA, pero las claves y las firmas son **más grandes**. El trabajo de la migración está en paquetes, certificados y campos de base de datos, casi nada en CPU.
 
@@ -219,7 +218,7 @@ Lectura: lo poscuántico es **más rápido** que RSA, pero las claves y las firm
 - `checa-ssh.sh` usa **su** cliente. Con OpenSSH < 9.9, un servidor que solo tenga `mlkem768x25519` aparece como clásico (el informe lo advierte).
 - La búsqueda en el código es por patrón de texto: encuentra los usos comunes en JS/TS, Python, Go, Java, C/C++, PHP, Ruby, Rust y C#, pero no sustituye una revisión.
 - El archivo `.pqc` de la demo es didáctico (JSON). En producción, use HPKE (RFC 9180) **con KEM híbrido o ML-KEM** (las suites clásicas de HPKE no protegen contra lo cuántico), o la API de su plataforma.
-- CHROME-2027 evalúa la cadena que envía el servidor, completada con el certificado raíz que conoce Node. Chrome usa un almacén de certificados raíz distinto: si Node no tiene un certificado raíz y el servidor no lo envía, queda fuera.
+- CHROME-2027 evalúa la cadena que envía el servidor y la completa con una raíz que Node reconoce (una raíz con firma cruzada que tiene la misma clave que una raíz conocida cuenta como raíz). Chrome construye la ruta de certificación con su propio almacén de raíces: si el servidor envía innecesariamente una raíz P-256 con firma cruzada, el kit puede mostrar una alerta que Chrome no mostraría. Si Node no reconoce la raíz, el resultado es `nao-testado`.
 - El certificado poscuántico aún no está en producción en la Web pública (Chrome prefiere Merkle Tree Certificates; Let's Encrypt prevé producción en 2027). El kit no intenta cambiar certificados.
 
 ## Cómo actualizar cuando el sistema es antiguo

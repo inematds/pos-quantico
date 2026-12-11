@@ -6,14 +6,16 @@ Versão do kit instalado: `./pqc versao`. Para atualizar: `git pull` e depois `.
 
 **Novo**
 - O `checa-tls` lê a cadeia inteira de certificados (site, intermediárias e raiz), não só o certificado do site.
-- Regra **CHROME-2027**: a partir de 15/03/2027 o Chrome deixa de confiar em cadeias com autoridade (raiz ou intermediária) de chave P-256. Autoridade P-256 na cadeia = `incompativel`, prioridade alta. Se o certificado atual vence antes do prazo, fica média: o que importa é a renovação sair por cadeia RSA ou P-384. A chave P-256 do próprio site não conta.
+- Regra **CHROME-2027**: a partir de 15/03/2027 o Chrome deixa de confiar em cadeias com autoridade (raiz ou intermediária) de chave P-256. Autoridade P-256 na cadeia = `incompativel`, prioridade alta, mesmo quando o certificado atual vence antes do prazo (a renovação automática costuma sair da mesma autoridade). A chave P-256 do próprio site não conta.
+- Cadeia incompleta (falta a intermediária, ou a raiz não veio e o Node não a conhece) e certificado autoassinado saem `nao-testado`: sem a cadeia inteira, o kit não afirma que está compatível. Raiz cruzada com a mesma chave de uma raiz conhecida conta como raiz.
+- `PQC_HOJE=AAAA-MM-DD` fixa a data da regra (os testes usam).
 - O resultado sai separado da troca de chave: a auditoria ganhou a coluna "Chrome 15/03/2027" e um bloco próprio na seção 2. O relatório ganhou o item `chrome-2027`, com o que fazer.
 - Cadeia que passa de compatível para P-256 entre duas rodadas é regressão (`ALERTA.md`, código 3).
 
 **Igual a antes**
 - O estado pós-quântico (`pq-hibrido`, `vulneravel`) não muda. P-384 resolve o Chrome, mas não é pós-quântico.
 
-**Testes:** 93 no total, 90 sem internet e 3 com `--rede`.
+**Testes:** 97 no total, 93 sem internet e 4 com `--rede`.
 
 ## 1.2.2 (05/12/2026): o escopo.txt guarda o que procurar
 

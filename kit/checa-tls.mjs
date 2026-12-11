@@ -25,6 +25,8 @@ let saida = null; const alvos = [];
 for (let i = 0; i < args.length; i++) { if (args[i] === '--saida') saida = args[++i]; else alvos.push(args[i]); }
 if (!alvos.length) { console.error('uso: node kit/checa-tls.mjs host[:porta] ... [--saida arq.json]'); process.exit(2); }
 
+// PQC_HOJE=AAAA-MM-DD fixa a data da regra CHROME-2027 (para os testes não dependerem do relógio)
+const HOJE = process.env.PQC_HOJE ? new Date(`${process.env.PQC_HOJE}T00:00:00Z`) : new Date();
 let clientePq = true;
 try { crypto.generateKeyPairSync('ml-kem-768'); } catch { clientePq = false; }
 
@@ -64,6 +66,17 @@ function preambulo(host, porta, proto) {
   });
 }
 
+const descreve = (x, autoassinado) => { const d = x.publicKey.asymmetricKeyDetails || {}; return { assunto: (x.subject.match(/CN=([^\n]+)/) || [])[1] || x.subject.split('\n')[0], chave: x.publicKey.asymmetricKeyType === 'ec' ? `ecdsa-${d.namedCurve}` : x.publicKey.asymmetricKeyType, bits: d.modulusLength || null, ca: x.ca, autoassinado, vence: new Date(x.validTo).toISOString().slice(0, 10) }; };
+let raizes = null;
+function raizDoNode(x) {
+  raizes ??= tls.rootCertificates.flatMap(pem => { try { return [new crypto.X509Certificate(pem)]; } catch { return []; } });
+  // mesma chave e mesmo nome de uma raiz conhecida (raiz cruzada): a própria peça já é a âncora
+  const spki = (k) => k.export({ type: 'spki', format: 'der' });
+  for (const r of raizes) { try { if (r.subject === x.subject && spki(r.publicKey).equals(spki(x.publicKey))) return 'ancora'; } catch {} }
+  for (const r of raizes) { try { if (x.checkIssued(r) && x.verify(r.publicKey)) return { ...descreve(r, true), do_node: true }; } catch {} }
+  return null;
+}
+
 async function aperto(host, porta, grupos, proto = null) {
   let socket = null;
   if (proto) {
@@ -79,14 +92,17 @@ async function aperto(host, porta, grupos, proto = null) {
       const r = { protocolo: s.getProtocol(), grupo, cifra };
       // a cadeia que o servidor mandou (o Node completa a raiz quando ela está no repositório dele),
       // o certificado do site primeiro; para na raiz autoassinada
-      const cadeia = []; const vistos = new Set();
+      const cadeia = []; const vistos = new Set(); let completa = false, ultimo = null;
       for (let p = s.getPeerCertificate(true); p && p.raw && !vistos.has(p.fingerprint256); p = p.issuerCertificate) {
         vistos.add(p.fingerprint256);
-        let x; try { x = new crypto.X509Certificate(p.raw); } catch { break; }
-        const d = x.publicKey.asymmetricKeyDetails || {};
-        cadeia.push({ assunto: (x.subject.match(/CN=([^\n]+)/) || [])[1] || x.subject.split('\n')[0], chave: x.publicKey.asymmetricKeyType === 'ec' ? `ecdsa-${d.namedCurve}` : x.publicKey.asymmetricKeyType, bits: d.modulusLength || null, ca: x.ca, vence: new Date(x.validTo).toISOString().slice(0, 10) });
+        let x; try { x = new crypto.X509Certificate(p.raw); } catch { break; } // erro de leitura: cadeia fica incompleta
+        let autoassinado = false; try { autoassinado = x.subject === x.issuer && x.verify(x.publicKey); } catch {}
+        cadeia.push(descreve(x, autoassinado));
+        ultimo = x; if (autoassinado) { completa = true; break; }
       }
-      if (cadeia.length) { const { assunto, ca, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.chrome_2027 = chrome2027(cadeia); }
+      // a última peça não é raiz (raiz cruzada, ou a raiz não veio): procura quem a emitiu no repositório do Node
+      if (!completa && ultimo) { const r = raizDoNode(ultimo); if (r) { if (r !== 'ancora') cadeia.push(r); completa = true; } }
+      if (cadeia.length) { const { assunto, ca, autoassinado, ...cert } = cadeia[0]; r.cert = cert; r.cadeia = cadeia; r.cadeia_completa = completa; r.chrome_2027 = chrome2027(cadeia, HOJE, completa); }
       fim = true; s.end(); ok({ ok: true, ...r });
     });
     s.on('timeout', () => { if (!fim) { fim = true; s.destroy(); ok({ ok: false, erro: 'timeout' }); } });
@@ -106,10 +122,10 @@ for (const alvo of alvos) {
   // 1) oferece SÓ os híbridos (X25519 e curvas NIST): se fechar, o servidor suporta PQ.
   const pq = await aperto(host, porta, 'X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024', proto);
   if (pq.semTls) { itens.push({ ...base, algoritmo: 'sem TLS', estado: 'vulneravel', prioridade: 'alta', fraco_hoje: true, motivo: `${pq.semTls}: o dado passa sem cifra nenhuma, já hoje` }); continue; }
-  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}${via}`, cert: pq.cert, cadeia: pq.cadeia, chrome_2027: pq.chrome_2027 }); continue; }
+  if (pq.ok) { itens.push({ ...base, algoritmo: pq.grupo, ...classifica({ algoritmo: pq.grupo, uso: 'troca-de-chave' }), detalhe: `${pq.protocolo} ${pq.cifra}${via}`, cert: pq.cert, cadeia: pq.cadeia, cadeia_completa: pq.cadeia_completa, chrome_2027: pq.chrome_2027 }); continue; }
   // 2) não fechou: tenta clássico para separar "servidor clássico" de "não consegui conectar".
   const cl = await aperto(host, porta, 'X25519:P-256:P-384:P-521:ffdhe2048:ffdhe3072', proto);
-  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra}${via} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert, cadeia: cl.cadeia, chrome_2027: cl.chrome_2027 });
+  if (cl.ok) itens.push({ ...base, algoritmo: cl.grupo, ...classifica({ algoritmo: cl.grupo, uso: 'troca-de-chave' }), detalhe: `${cl.protocolo} ${cl.cifra}${via} · recusou os grupos híbridos (${pq.erro})`, cert: cl.cert, cadeia: cl.cadeia, cadeia_completa: cl.cadeia_completa, chrome_2027: cl.chrome_2027 });
   else itens.push({ ...base, algoritmo: '?', estado: 'nao-testado', prioridade: 'info', motivo: `sem conexão${via}: ${cl.erro}` });
 }
 

@@ -73,21 +73,25 @@ cadeia() { local d="$T/ch-$1"; mkdir -p "$d"
   openssl x509 -req -in "$d/int.csr" -CA "$d/raiz.crt" -CAkey "$d/raiz.key" -CAcreateserial -days 3650 -extfile "$d/ca.ext" -out "$d/int.crt" 2>/dev/null
   openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$d/site.key" -subj /CN=localhost -out "$d/site.csr" 2>/dev/null
   openssl x509 -req -in "$d/site.csr" -CA "$d/int.crt" -CAkey "$d/int.key" -CAcreateserial -days $4 -out "$d/site.crt" 2>/dev/null
-  cat "$d/site.crt" "$d/int.crt" "$d/raiz.crt" > "$d/cadeia.pem"; }
+  cat "$d/site.crt" "$d/int.crt" "$d/raiz.crt" > "$d/cadeia.pem"; cat "$d/site.crt" "$d/int.crt" > "$d/sem-raiz.pem"; }
 cadeia ruim P-384 P-256 800      # intermediária P-256, site vale depois do prazo
 cadeia curta P-384 P-256 20      # intermediária P-256, site vence antes do prazo
 cadeia boa P-384 P-384 800       # nenhuma autoridade P-256 (o site é P-256 e tudo bem)
 cadeia raiz P-256 P-384 800      # só a raiz é P-256
-for c in ruim curta boa raiz; do
-  PC=$(porta_livre 5)
-  node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$c/cadeia.pem" "$T/ch-$c/site.key" $PC > "$T/srv-$c.log" 2>&1 & S=$!
-  for _ in $(seq 50); do grep -q pronto "$T/srv-$c.log" 2>/dev/null && break; sleep 0.1; done
-  node "$RAIZ/kit/checa-tls.mjs" 127.0.0.1:$PC --saida "$T/ch-$c.json" 2>/dev/null; kill $S 2>/dev/null
+export PQC_HOJE=2026-12-10   # data fixa: o teste não muda de resultado com o relógio
+# <nome> <diretório da cadeia> <arquivo servido>
+for t in "ruim ruim cadeia.pem" "curta curta cadeia.pem" "boa boa cadeia.pem" "raiz raiz cadeia.pem" "incompleta raiz sem-raiz.pem" "so-site boa site.crt"; do
+  read -r nome dir arq <<< "$t"; PC=$(porta_livre 5)   # (sem 'set --': ele apagaria o --rede)
+  node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-$dir/$arq" "$T/ch-$dir/site.key" $PC > "$T/srv-$nome.log" 2>&1 & S=$!
+  for _ in $(seq 50); do grep -q pronto "$T/srv-$nome.log" 2>/dev/null && break; sleep 0.1; done
+  node "$RAIZ/kit/checa-tls.mjs" 127.0.0.1:$PC --saida "$T/ch-$nome.json" 2>/dev/null; kill $S 2>/dev/null
 done
 chr() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));const c=j.itens[0].chrome_2027||{};console.log(c[process.argv[2]])' "$T/ch-$1.json" "$2"; }
 confere "cadeia inteira lida (site, inter, raiz)" '[ "$(node -e "console.log(require(\"$T/ch-ruim.json\").itens[0].cadeia.length)")" = 3 ]'
 confere "intermediária P-256 = incompatível/alta" '[ "$(chr ruim estado)" = incompativel ] && [ "$(chr ruim prioridade)" = alta ] && [[ "$(chr ruim motivo)" == *"Inter ruim"* ]]'
-confere "site vence antes do prazo = média"       '[ "$(chr curta estado)" = incompativel ] && [ "$(chr curta prioridade)" = media ] && [[ "$(chr curta motivo)" == *"renovação"* ]]'
+confere "site vence antes do prazo continua alta" '[ "$(chr curta estado)" = incompativel ] && [ "$(chr curta prioridade)" = alta ] && [[ "$(chr curta motivo)" == *"renovação automática"* ]]'
+confere "raiz P-256 que não veio: não diz compatível" '[ "$(chr incompleta estado)" = nao-testado ] && [[ "$(chr incompleta motivo)" == *"cadeia incompleta"* ]]'
+confere "só o site, emitido por CA: falta a intermediária" '[ "$(chr so-site estado)" = nao-testado ] && [[ "$(chr so-site motivo)" == *"intermediária"* ]] && [[ "$(chr so-site motivo)" != *"autoassinado"* ]]'
 confere "site P-256 com autoridades P-384 = ok"   '[ "$(chr boa estado)" = compativel ]'
 confere "raiz P-256 enviada também conta"         '[ "$(chr raiz estado)" = incompativel ] && [[ "$(chr raiz motivo)" == *"Raiz raiz"* ]]'
 confere "híbrido e Chrome são eixos separados"    '[ "$(campo $T/ch-ruim.json 127.0.0.1 estado)" = pq-hibrido ] && [ "$(chr ruim estado)" = incompativel ]'
@@ -105,6 +109,15 @@ done
 CR=$(ls -d "$T"/cr/saida/2* | tail -1)
 confere "auditoria: coluna e seção CHROME-2027"   'grep -q "Chrome 15/03/2027" "$CR/auditoria.md" && grep -q "CHROME-2027: autoridade P-256" "$CR/auditoria.md"'
 confere "cadeia que passa a ter P-256 = regressão" '[ "$(cat $T/cr/c-ruim)" = 3 ] && grep -q "chrome 2027" "$CR/ALERTA.md" && [ "$(cat $T/cr/c-boa)" = 0 ]'
+# auditoria anterior de uma versão sem o campo chrome_2027: a comparação não quebra nem inventa regressão
+node "$RAIZ/testes/servidor-tls.mjs" "$T/ch-ruim/cadeia.pem" "$T/ch-ruim/site.key" $PC > "$T/cr/v.log" 2>&1 & S=$!
+for _ in $(seq 50); do grep -q pronto "$T/cr/v.log" 2>/dev/null && break; sleep 0.1; done
+mkdir -p "$T/cv/saida"; PQC_SAIDA="$T/cv/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1
+node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f));for(const e of j.endpoints)delete e.chrome_2027;for(const m of Object.values(j.memoria))delete m.chrome_2027;require("fs").writeFileSync(f,JSON.stringify(j))' "$(ls -d "$T"/cv/saida/2*)/auditoria.json"
+PQC_SAIDA="$T/cv/saida" "$RAIZ/pqc" auditoria --sem-sistema --ssh-dir "$T/cr/vazio" --sites 127.0.0.1:$PC > /dev/null 2>&1; CV=$?
+kill $S 2>/dev/null; wait $S 2>/dev/null
+confere "auditoria antiga sem chrome_2027 não quebra" '[ $CV = 0 ] && grep -q "\"chrome_2027\"" "$(ls -d "$T"/cv/saida/2* | tail -1)/auditoria.json"'
+unset PQC_HOJE
 
 echo "== demo pós-quântica"
 node "$RAIZ/kit/demo-pqc.mjs" gerar "$T/ch" >/dev/null
@@ -311,6 +324,7 @@ if [ "${1:-}" = "--rede" ]; then
   echo "== com rede"
   node "$RAIZ/kit/checa-tls.mjs" cloudflare.com --saida "$T/tls2.json" 2>/dev/null
   confere "cloudflare.com negocia X25519MLKEM768" '[ "$(campo $T/tls2.json cloudflare estado)" = pq-hibrido ]'
+  confere "cloudflare.com: cadeia completa e CHROME-2027 avaliado" '[ "$(node -e "const i=require(\"$T/tls2.json\").itens[0];console.log(i.cadeia_completa+\" \"+i.chrome_2027.estado)")" = "true incompativel" ] || [ "$(node -e "const i=require(\"$T/tls2.json\").itens[0];console.log(i.cadeia_completa+\" \"+i.chrome_2027.estado)")" = "true compativel" ]'
   "$RAIZ/kit/checa-ssh.sh" github.com --saida "$T/ssh2.json" 2>/dev/null
   confere "github.com SSH é híbrido"       '[ "$(campo $T/ssh2.json github estado)" = pq-hibrido ]'
   node "$RAIZ/kit/checa-tls.mjs" smtp://smtp.gmail.com:587 --saida "$T/tls3.json" 2>/dev/null
