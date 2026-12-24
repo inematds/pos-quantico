@@ -83,6 +83,28 @@ Your reports in `saida/` and your `segredo.txt` stay as they are. The first audi
 
 Sources: [CISA, category list](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [order deadlines (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [OMB M-26-15 (official PDF)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) · [the order (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare on the order](https://blog.cloudflare.com/post-quantum-eo-2026) · [Central Bank studies the topic (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
 
+## What’s in the kit
+
+This kit helps you find where you still use the locks that the quantum computer will open and know what to swap first. Here’s what you get:
+
+**The main pieces**
+
+- **[Single command (pqc)](pqc)**: runs each piece below with one command: test, discovery, audit, diagnosis, and demo.
+- **[Automatic discovery](kit/descobre.mjs)**: lists the sites, servers, and databases that show up on the machine and in the code, and says where each one came from, without measuring anything.
+- **[Connection meters](kit/checa-tls.mjs)**: test whether sites, email, Postgres databases, and remote access (SSH) already accept the new lock, without logging in.
+- **[Machine and code inventory](kit/inventario.mjs)**: looks for keys, certificates, program versions, and common uses of the old lock in your code.
+- **[Audit with comparison](kit/auditoria.mjs)**: measures only what you authorized, compares it with the previous run, and creates an alert when a protection gets worse.
+- **[Report by priority](kit/relatorio.mjs)**: gathers the results, puts the most urgent at the top, and suggests what to do for each kind of problem.
+- **[Code demo](kit/demo-pqc.mjs)**: shows how to encrypt and sign a file with the new standard and compares sizes and times with the old one.
+
+**What comes with it**
+
+- **[Scope and deadline sheets](modelos/)**: keep what the kit may measure and for how many years each piece of data needs to stay secret.
+- **[Migration plan and email to vendors](modelos/)**: organize the swap into five phases and bring eight ready-made questions for your bank, cloud, and VPN, and teach you how to evaluate the answer.
+- **[Ready-made configurations](configs/)**: bring templates to turn on the new lock on sites and in SSH, and to schedule the audit every week.
+- **[Playbook and study guide (in Portuguese)](PLAYBOOK.md)**: teach you how to build the kit from an empty folder and explain the subject step by step.
+- **[Kit tests](testes/rodar.sh)**: check whether the measurement works on your machine, with examples and local test servers.
+
 ---
 
 ## Technical installation

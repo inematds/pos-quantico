@@ -83,6 +83,28 @@ Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A p
 
 Fontes: [CISA, lista de categorias](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [prazos da ordem (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [OMB M-26-15 (PDF oficial)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) · [a ordem (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare sobre a ordem](https://blog.cloudflare.com/post-quantum-eo-2026) · [Banco Central estuda o tema (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
 
+## O que vem no kit
+
+Este kit serve para você descobrir onde ainda usa os cadeados que o computador quântico vai abrir e saber o que trocar primeiro. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Comando único (pqc)](pqc)**: roda cada peça abaixo com um comando só: teste, descoberta, auditoria, diagnóstico e demonstração.
+- **[Descoberta automática](kit/descobre.mjs)**: lista os sites, servidores e bancos que aparecem na máquina e no código, e diz de onde veio cada um, sem medir nada.
+- **[Medidores de conexão](kit/checa-tls.mjs)**: testam se sites, e-mail, banco Postgres e acesso remoto (SSH) já aceitam o cadeado novo, sem fazer login.
+- **[Inventário da máquina e do código](kit/inventario.mjs)**: procura chaves, certificados, versões de programas e usos comuns do cadeado antigo no seu código.
+- **[Auditoria com comparação](kit/auditoria.mjs)**: mede só o que você autorizou, compara com a rodada anterior e cria um alerta quando uma proteção piora.
+- **[Relatório por prioridade](kit/relatorio.mjs)**: junta os resultados, põe o mais urgente no topo e sugere o que fazer em cada tipo de problema.
+- **[Demonstração de código](kit/demo-pqc.mjs)**: mostra como cifrar e assinar um arquivo com o padrão novo e compara tamanhos e tempos com o antigo.
+
+**O que vem junto**
+
+- **[Fichas de escopo e de prazos](modelos/)**: guardam o que o kit pode medir e por quantos anos cada dado precisa ficar secreto.
+- **[Plano de migração e e-mail para fornecedores](modelos/)**: organizam a troca em cinco fases e trazem oito perguntas prontas para banco, nuvem e VPN, e ensinam a avaliar a resposta.
+- **[Configurações prontas](configs/)**: trazem modelos para ligar o cadeado novo em sites e no SSH, e para agendar a auditoria toda semana.
+- **[Playbook e roteiro de estudo](PLAYBOOK.md)**: ensinam a construir o kit a partir de uma pasta vazia e explicam o assunto passo a passo.
+- **[Testes do kit](testes/rodar.sh)**: conferem se a medição funciona na sua máquina, com exemplos e servidores de teste locais.
+
 ---
 
 ## Instalação técnica
