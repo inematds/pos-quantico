@@ -83,6 +83,14 @@ Os seus relatórios em `saida/` e o seu `segredo.txt` continuam como estão. A p
 
 Fontes: [CISA, lista de categorias](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [prazos da ordem (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [OMB M-26-15 (PDF oficial)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) · [a ordem (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare sobre a ordem](https://blog.cloudflare.com/post-quantum-eo-2026) · [Banco Central estuda o tema (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
 
+## Quanto custa
+
+O guia e o kit são gratuitos, e a medição roda no seu computador sem cobrança por uso. Para a IA conduzir e explicar tudo, você precisa ter a assinatura do Claude Code ou do Codex: confira o preço no site oficial. O uso gasta o limite do seu plano.
+
+- **🧠 IA:** Roda o kit por você, faz as perguntas, explica o relatório, monta o plano e prepara cada troca. Isso gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** Teste, descoberta, medição, comparação, relatório e demonstração rodam em Node e nas ferramentas do sistema, sem gastar IA. Dá para agendar.
+- **🔌 Serviço externo:** Nenhuma API de IA. O único serviço externo é o aviso por Telegram: opcional, desligado de fábrica e feito com o seu próprio bot, sem cobrança do kit.
+
 ## O que vem no kit
 
 Este kit serve para você descobrir onde ainda usa os cadeados que o computador quântico vai abrir e saber o que trocar primeiro. Para isso, você recebe:

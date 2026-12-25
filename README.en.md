@@ -83,6 +83,14 @@ Your reports in `saida/` and your `segredo.txt` stay as they are. The first audi
 
 Sources: [CISA, category list](https://www.cisa.gov/news-events/news/cisa-releases-product-categories-list-propel-post-quantum-cryptography-adoption-pursuant-president) · [order deadlines (Cybersecurity Dive)](https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/) · [OMB M-26-15 (official PDF)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) · [the order (Center for Cybersecurity Policy)](https://www.centerforcybersecuritypolicy.org/insights-and-research/from-strategy-to-implementation-the-white-house-accelerates-the-federal-transition-to-post-quantum-cryptography) · [Cloudflare on the order](https://blog.cloudflare.com/post-quantum-eo-2026) · [Central Bank studies the topic (Finsiders)](https://finsidersbrasil.com.br/tecnologia-para-fintechs/bc-estuda-regulacao-para-ia-e-criptografia-quantica/)
 
+## How much it costs
+
+The guide and the kit are free, and the measuring runs on your computer with no charge per use. For the AI to lead and explain everything, you need a Claude Code or Codex subscription: check the price on the official site. Using it counts against your plan's limit.
+
+- **🧠 AI:** Runs the kit for you, asks the questions, explains the report, builds the plan, and prepares each swap. This counts against your plan's limit.
+- **⚙️ Software, no AI:** Testing, discovery, measuring, comparison, report, and demo run on Node and the system's tools, without using any AI. You can schedule it.
+- **🔌 External service:** No AI API. The only outside service is the Telegram alert: optional, off by default, and done with your own bot, with no charge from the kit.
+
 ## What’s in the kit
 
 This kit helps you find where you still use the locks that the quantum computer will open and know what to swap first. Here’s what you get:
